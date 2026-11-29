@@ -129,10 +129,12 @@ deja como estaba). El menú toma el color de la consola marcada, pero sus sonido
   recientes** (oro, plata o bronce según qué tan raros son; salen de los últimos juegos con logros que jugaste), el vinilo
   de la música (gira mientras suena; con el mouse: anterior, pausa y siguiente), las fotos de los amigos de Steam en
   línea, la radio del **Grupo** de Discord (late la ficha de quien habla) y tus horas de la semana día por día.
-- **Panel** (oscuro): la lista de consolas a la izquierda (↑ ↓ o ← →; ↓ desde la última baja a **Resumen**, **Ordenar** y
-  **Ajustes**), la consola marcada en grande al centro con sus colores y los juegos que jugaste hace poco, y a la derecha la
-  hora, la canción que suena (con sus botones, para el mouse), los amigos de Steam en línea y tus horas de la semana. Aquí los
-  Ajustes se abren al centro, con las secciones como pestañas (← →).
+- **Guía de canales** (oscuro; antes "Panel"): como la guía de una tele, las consolas son los canales a la izquierda (↑ ↓
+  o ← →; ↓ desde el último baja a **Resumen**, **Ordenar** y **Ajustes**). Al centro, la pantalla "en el aire" con el color,
+  el nombre y el modelo de la consola marcada (al cambiar de canal parpadea como una tele), los juegos que jugaste hace poco
+  y tus **logros recientes** (con cuántos sacaste esta semana y el total). A la derecha, en vivo: la hora, la canción que
+  suena (con sus botones, para el mouse), los amigos de Steam en línea, el **Grupo** de Discord y tus horas de la semana.
+  Aquí los Ajustes se abren al centro, con las secciones como pestañas (← →).
 - **Línea de tiempo**: las consolas ordenadas por año en una línea abajo (siempre por fecha de salida: aquí no se ordenan ni
   se mueven). ← → recorren los años; arriba, la ficha de la consola marcada (qué tiene su menú, sus años, su generación y
   cuándo entraste por última vez) y su imagen o modelo 3D sobre un pedestal. ↑ sube a **Resumen** y **Ajustes**.
@@ -229,7 +231,7 @@ NostalHub. También puedes poner los archivos a mano:
 | `caratula.jpg` / `caratula.png` | Xbox 360 (y PS Vita) | Carátula vertical de la caja (2:3, ej. 600×900). En la Vita se usa para la burbuja si no hay `burbuja.png` |
 | `burbuja.png` / `burbuja.jpg` | PS Vita | La imagen de la **burbuja redonda** (cuadrada, ej. 512×512; se recorta en círculo) |
 | `cuadrado.png` / `cuadrado.jpg` | Switch y 3DS | El **cuadro del juego** en la Switch y su **icono** en la 3DS (cuadrado, ej. 1024×1024). Si no está, se arma con el fondo y el logo |
-| `miniatura.png` / `miniatura.jpg` | Menú principal (Panel, Vitrina…) | El **cuadro del juego** en el menú principal, sin entrar a una consola (cuadrado, ej. 600×600). Si no está, se arma con el fondo y el logo |
+| `miniatura.png` / `miniatura.jpg` | Menú principal (Vitrina, Guía de canales…) | El **cuadro del juego** en el menú principal, sin entrar a una consola (cuadrado, ej. 600×600). Si no está, se arma con el fondo y el logo |
 | `icono.png` / `icono.jpg` | PS3 | El **icono del juego** en el menú de la PS3 (rectangular, **320×176**). Si no está, se usa la cabecera de Steam |
 | `musica.mp3` | Wii y PS3 | La música del juego, en vez de la de la consola: en la Wii suena en la **pantalla de su canal**, y en la PS3 **al quedarte sobre el juego**. También `.ogg`, `.m4a`, `.wav`. Ideal 30 a 60 segundos; se repite |
 | `descripcion.txt` | Todas | La descripción del juego (reemplaza la de Steam) |

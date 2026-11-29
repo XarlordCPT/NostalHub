@@ -228,10 +228,10 @@ const GENERALES = {
   'ajustes-salir': { pasos: [k('a'), espera(600), k('Enter'), k('ArrowDown', 3), k('Enter')], ve: '.hc-opt.ask' },
   'ajustes-estilo': { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight'), k('ArrowRight')], ve: '.hc-opt.pending' }, // elegido, sin aplicar
   'ajustes-estilo-esc': { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight'), k('ArrowRight'), k('Escape'), k('Escape'), espera(700)], ve: '#selector[data-style="estanteria"] .vit-caja.sel' }, // Esc: queda como estaba
-  // Estilo Panel (index.html?estilo=panel)
-  panel: { query: { estilo: 'panel' }, pasos: [], ve: '.hp-c.sel' },
-  'panel-derecha': { query: { estilo: 'panel' }, pasos: [k('ArrowRight', 3), espera(500)], ve: '.hp-c.sel[data-id="ps4"]' },
-  'panel-botones': { query: { estilo: 'panel' }, pasos: [k('ArrowDown', 9), k('ArrowDown', 2)], ve: '.hp-f.kf[data-a="cfg"]' },
+  // Estilo Guía de canales (antes Panel; index.html?estilo=panel)
+  panel: { query: { estilo: 'panel' }, pasos: [], ve: '.gu-canal.sel' },
+  'panel-derecha': { query: { estilo: 'panel' }, pasos: [k('ArrowRight', 3), espera(500)], ve: '.gu-canal.sel[data-id="ps4"]' },
+  'panel-botones': { query: { estilo: 'panel' }, pasos: [k('ArrowDown', 9), k('ArrowDown', 2)], ve: '.gu-at.kf[data-a="cfg"]' },
   'panel-ajustes': { query: { estilo: 'panel' }, pasos: [k('a'), espera(600), k('ArrowRight', 2), k('ArrowDown'), k('ArrowRight')], ve: '.look-panel .hc-opt.pending' },
   // Estilo Línea de tiempo (siempre por año; si empatan, por nombre: PS2, Xbox 360, PS3, Wii, 3DS, PS Vita, PS4, Xbox One, Switch)
   linea: { query: { estilo: 'linea' }, pasos: [], ve: '.hl-c.sel' },
@@ -244,7 +244,7 @@ const GENERALES = {
   'rueda-barra': { query: { estilo: 'rueda' }, pasos: [k('ArrowLeft'), k('ArrowDown', 3)], ve: '.hr-r.kf[data-a="cfg"]' },
   'rueda-ajustes': { query: { estilo: 'rueda' }, pasos: [k('a'), espera(600), k('ArrowDown', 3), k('Enter')], ve: '.look-rueda .hc-opt.kf' },
   // Clic derecho sobre un juego del menú principal → Cambiar imágenes (la miniatura es el Canal)
-  'panel-imagen': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.hp-g').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(400), clic('.ge-ci[data-i="0"]')], ve: '#selector .ge-wrap .ge-slot' },
+  'panel-imagen': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.gu-juego').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(400), clic('.ge-ci[data-i="0"]')], ve: '#selector .ge-wrap .ge-slot' },
   // Abrir la app con el Clásico ya guardado (pasó: el selector quedaba vacío, solo el fondo)
   'inicio-clasico': { query: { estilo: 'clasico' }, pasos: [], ve: '#selector[data-style="clasico"] .sel-item.active' },
   // ← desde la Vitrina: el último estilo (Clásico)

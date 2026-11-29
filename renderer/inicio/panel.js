@@ -1,168 +1,190 @@
-/* Menú principal, estilo "Panel" (oscuro): a la izquierda la lista de consolas y abajo Resumen / Ordenar / Ajustes; al
-   centro la consola marcada en grande, con su propio fondo, colores y letra (como en el Clásico) y los juegos que jugaste
-   hace poco; a la derecha la hora, la canción que suena (con sus botones), los amigos en línea y tus horas de la semana.
-   Consola nueva: no necesita nada propio. Revisar que se lea su nombre sobre su fondo (look.background / look.text) y que
-   su color de la lista (look.accent) se vea sobre fondo oscuro.
-   Teclas: ↑ ↓ y ← → cambian de consola; ↓ desde la última baja a los botones de abajo. Contrato: ver estanteria.js. */
+/* Menú principal, estilo "Guía de canales" (NostalHub 2.0; antes "Panel": el id sigue siendo 'panel' para no perder el
+   estilo guardado). Como la guía de una tele: las consolas son los canales (izquierda, con Resumen / Ordenar / Ajustes
+   abajo), al centro la pantalla "en el aire" teñida con el color de la consola (al cambiar de canal parpadea como una
+   tele), los juegos jugados hace poco y los logros recientes; a la derecha lo que pasa en vivo: la hora, la música, los
+   amigos en línea, el Grupo de Discord y la semana. Los paneles van hundidos en el marco, como en un aparato.
+   Consola nueva: no necesita nada propio. Revisar que su color (uiAccent) se vea sobre fondo oscuro, que su nombre quepa en
+   la pantalla (se achica solo) y que su icono.png / modelo.glb se vean arriba a la derecha de la pantalla.
+   Teclas: ↑ ↓ y ← → cambian de canal; ↓ desde el último baja a los atajos de abajo. Contrato: ver estanteria.js. */
 (() => {
   const U = window.NostalHubUtil;
   const K = window.HomeKit;
   const esc = U.escapeHtml;
   window.MenuStyles = window.MenuStyles || {};
 
-  const FOOT = [
+  const ATAJOS = [
     { a: 'stats', label: 'Resumen de horas', key: 'R' },
-    { a: 'sort', label: 'Ordenar consolas', key: 'O' },
+    { a: 'sort', label: 'Ordenar canales', key: 'O' },
     { a: 'cfg', label: 'Ajustes', key: 'A', pad: 'Options' },
   ];
-  const RECENT = 4; // juegos en "Jugados hace poco"
-  const FRIENDS = 4; // amigos en línea a la derecha
+  const RECIENTES = 4; // juegos en "Jugados hace poco"
+  const AMIGOS = 3; // amigos en línea a la derecha
+  const IC = {
+    juegos: '<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M14 4h36a12 12 0 0 1 11.6 9l2 9.6A9 9 0 0 1 48 29.4L44 25H20l-4 4.4A9 9 0 0 1 .4 22.6l2-9.6A12 12 0 0 1 14 4Z"/><path d="M16 12v10M11 17h10" stroke-linecap="round"/></svg>',
+    trofeo: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M14 6h20v12a10 10 0 0 1-20 0Z"/><path d="M14 10H7v3a7 7 0 0 0 7 7M34 10h7v3a7 7 0 0 1-7 7M24 28v8M16 42h16M18 36h12v6H18z"/></svg>',
+    amigos: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="18" cy="17" r="7"/><path d="M5 40c1.5-8 7-12 13-12s11.5 4 13 12"/><circle cx="34" cy="15" r="5.5"/><path d="M33 26c5 0 9 3.5 10 10"/></svg>',
+    grupo: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/></svg>',
+  };
+  // El color de la consola tal cual (sobre fondo oscuro se leen bien también los claros, como la PS3 y la PS4)
+  const acentoOscuro = (c) => (c.look && c.look.accent) || '#4cc2ff';
+  const inicial = (s) => esc(String(s || '?').trim().charAt(0).toUpperCase() || '?');
 
   window.MenuStyles.panel = {
-    name: 'Panel',
+    name: 'Guía de canales',
     mount(root, ctx) {
       const { api } = ctx;
       root.innerHTML = `
-        <div class="hp">
-          <aside class="hp-side">
-            <div class="hp-brand">Nostal<b>Hub</b></div>
-            <h4>CONSOLAS</h4>
-            <div class="hp-list"></div>
-            <div class="hp-foot">${FOOT.map((f) => `<button class="hp-f" data-a="${f.a}">${K.ICON[f.a]}<span>${f.label}</span><kbd${f.pad ? ` data-pad="${f.pad}"` : ''}>${f.key}</kbd></button>`).join('')}</div>
+        <div class="gu">
+          <aside class="gu-canales">
+            <div class="gu-marca">NostalHub</div>
+            <div class="gu-lista"><div class="gu-indicador"></div></div>
+            <div class="gu-atajos">${ATAJOS.map((b) => `<button class="gu-at" data-a="${b.a}">${K.ICON[b.a]}<span>${b.label}</span><kbd${b.pad ? ` data-pad="${b.pad}"` : ''}>${b.key}</kbd></button>`).join('')}</div>
           </aside>
-          <main class="hp-main">
-            <section class="hp-hero">
-              <div class="hp-hero-bg"></div>
-              <div class="hp-hero-ic"></div>
-              <div class="hp-hero-tx">
-                <small class="hp-co"></small>
-                <h1 class="hp-name"></h1>
-                <button class="hp-go">Entrar</button>
+          <main class="gu-centro">
+            <section class="gu-aire">
+              <div class="gu-aire-fondo"></div>
+              <div class="gu-senal"><i><b style="height:6px"></b><b style="height:10px"></b><b style="height:14px"></b><b style="height:18px"></b></i><span></span></div>
+              <div class="gu-modelo"></div>
+              <div class="gu-contenido">
+                <h1 class="gu-nombre"></h1>
+                <p class="gu-frase"></p>
+                <div class="gu-fila"><button class="gu-entrar" tabindex="-1">Entrar <kbd>Enter</kbd></button><div class="gu-dato"></div></div>
               </div>
             </section>
-            <h3 class="hp-h">JUGADOS HACE POCO</h3>
-            <div class="hp-games"></div>
+            <div class="gu-bloques">
+              <section class="gu-hueco gu-bloque"><h3>${IC.juegos}Jugados hace poco</h3><div class="gu-juegos"></div></section>
+              <section class="gu-hueco gu-bloque"><h3>${IC.trofeo}Logros recientes</h3><div class="gu-logros"></div></section>
+            </div>
           </main>
-          <aside class="hp-now">
-            ${U.clockHtml('hp-clock')}
-            <section class="hp-w hp-song"></section>
-            <section class="hp-w hp-fr"></section>
-            <section class="hp-w hp-week"></section>
+          <aside class="gu-vivo">
+            ${U.clockHtml('gu-reloj')}
+            <section class="gu-hueco gu-panel gu-musica"></section>
+            <section class="gu-hueco gu-panel gu-amigos"></section>
+            <section class="gu-hueco gu-panel gu-grupo"></section>
+            <section class="gu-hueco gu-panel gu-semana"></section>
           </aside>
         </div>`;
       const $ = (s) => root.querySelector(s);
-      const list = $('.hp-list');
-      const kf = { area: 'list', foot: 0 }; // ↓ desde la última consola baja a los botones de abajo
+      const lista = $('.gu-lista');
+      const kf = { area: 'lista', at: 0 }; // ↓ desde el último canal baja a los atajos
       let ids = ''; // las consolas dibujadas
-      let heroId = null;
+      let enAire = null; // la consola que está en la pantalla
+      let juegos = [];
       let data = null;
-      let song = null;
+      let social = null;
+      let cancion = null;
 
-      // ---------- Lista de consolas ----------
+      // ---------- Canales ----------
       function render() {
         const consoles = ctx.consoles();
         ids = consoles.map((c) => c.id).join();
-        list.innerHTML = consoles
-          .map((c) => `<button class="hp-c" data-id="${esc(c.id)}" style="--c:${esc((c.look && c.look.accent) || '#4cc2ff')}"><i></i><span>${esc(c.name)}</span><small>${c.year || ''}</small></button>`)
-          .join('');
-        list.querySelectorAll('.hp-c').forEach((b) =>
+        lista.querySelectorAll('.gu-canal').forEach((el) => el.remove());
+        lista.insertAdjacentHTML(
+          'beforeend',
+          consoles.map((c, i) => `<button class="gu-canal" data-id="${esc(c.id)}" style="--c:${esc(acentoOscuro(c))}"><span class="gu-n">${i + 1}</span><span class="gu-c"></span><span class="gu-cn">${esc(c.name)}</span><span class="gu-a">${c.year || ''}</span></button>`).join('')
+        );
+        lista.querySelectorAll('.gu-canal').forEach((b) =>
           b.addEventListener('click', () => {
             const n = ctx.consoles().findIndex((x) => x.id === b.dataset.id);
             if (n === ctx.index()) ctx.enter();
             else ctx.select(n);
           })
         );
-        heroId = null;
+        enAire = null;
         update(false);
       }
-
-      function update() {
+      function update(animate = true) {
         const consoles = ctx.consoles();
         if (consoles.map((c) => c.id).join() !== ids) return render(); // cambió el orden (Ordenar o Mover)
-        const c = consoles[ctx.index()];
-        list.querySelectorAll('.hp-c').forEach((b) => {
+        const index = ctx.index();
+        const c = consoles[index];
+        let sel = null;
+        lista.querySelectorAll('.gu-canal').forEach((b) => {
           const on = c && b.dataset.id === c.id;
           b.classList.toggle('sel', on);
-          if (on) b.scrollIntoView({ block: 'nearest' });
+          if (on) sel = b;
         });
-        if (c && c.id !== heroId) paintHero(c);
+        const ind = $('.gu-indicador');
+        ind.style.transition = animate ? '' : 'none';
+        if (sel) ind.style.top = `${sel.offsetTop}px`;
+        if (!animate) void ind.offsetWidth;
+        if (c && c.id !== enAire) sintonizar(c, index, animate && enAire !== null);
         paintKf();
         if (data && data.shown()) data.refresh();
       }
 
-      // ---------- La consola marcada, en grande ----------
-      function paintHero(c) {
-        heroId = c.id;
-        const look = c.look || {};
+      // ---------- En el aire: la consola marcada ----------
+      function sintonizar(c, index, animar) {
+        enAire = c.id;
         const a = ctx.assets()[c.id] || {};
-        const hero = $('.hp-hero');
-        hero.style.setProperty('--c', ctx.uiAccent(look));
-        hero.style.setProperty('--text', look.text || '#fff');
-        hero.style.setProperty('--sub', look.subtext || 'rgba(255,255,255,0.7)');
-        hero.style.setProperty('--font', look.font || 'inherit');
-        hero.style.setProperty('--weight', look.nameWeight || 700);
-        hero.style.setProperty('--shadow', look.nameShadow || 'none');
-        $('.hp-hero-bg').style.background = a.background ? `center / cover no-repeat url("${a.background}")` : look.background || look.base || '#1d2635';
-        $('.hp-co').textContent = c.year ? `${c.company} · ${c.year}` : c.company;
-        const name = $('.hp-name');
-        name.classList.toggle('has-logo', !!a.logo);
-        name.innerHTML = a.logo ? `<img src="${esc(a.logo)}" alt="${esc(c.name)}" draggable="false" />` : esc(c.name);
-        name.style.fontSize = a.logo ? '' : `${Math.max(64, Math.min(120, Math.floor(1100 / Math.max(c.name.length, 7))))}px`;
-        const img = name.querySelector('img');
-        if (img) img.onerror = () => ((name.textContent = c.name), name.classList.remove('has-logo'));
-        // Imagen o modelo 3D de la consola (arriba a la derecha)
-        K.showConsole($('.hp-hero-ic'), ctx, c);
-        hero.classList.remove('hp-in');
-        void hero.offsetWidth;
-        hero.classList.add('hp-in');
+        const acento = acentoOscuro(c);
+        root.style.setProperty('--gu-acento', acento);
+        const fondo = $('.gu-aire-fondo');
+        fondo.style.backgroundImage = a.background ? `url("${a.background}")` : '';
+        fondo.classList.toggle('on', !!a.background);
+        $('.gu-senal span').textContent = `Canal ${index + 1} · ${c.company}${c.year ? `, ${c.year}` : ''}`;
+        const nombre = $('.gu-nombre');
+        nombre.classList.toggle('logo', !!a.logo);
+        nombre.innerHTML = a.logo ? `<img src="${esc(a.logo)}" alt="${esc(c.name)}" draggable="false" />` : `<span class="fit" data-min="64">${esc(c.name)}</span>`;
+        const img = nombre.querySelector('img');
+        if (img) img.onerror = () => ((nombre.innerHTML = `<span class="fit" data-min="64">${esc(c.name)}</span>`), nombre.classList.remove('logo'), K.fit(nombre));
+        const t = K.visits()[c.id];
+        $('.gu-frase').textContent = t ? `Entraste ${U.ago(t)}.` : 'Todavía no entras a este canal.';
+        K.showConsole($('.gu-modelo'), ctx, c);
+        K.fit($('.gu-aire'));
+        if (animar && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const aire = $('.gu-aire');
+          aire.classList.remove('gu-zap');
+          void aire.offsetWidth;
+          aire.classList.add('gu-zap');
+        }
       }
-      $('.hp-go').addEventListener('click', (e) => {
+      $('.gu-entrar').addEventListener('click', (e) => {
         e.stopPropagation();
         ctx.enter();
       });
 
-      // ---------- Botones de abajo (Resumen, Ordenar, Ajustes) ----------
+      // ---------- Atajos de abajo (Resumen, Ordenar, Ajustes) ----------
       function paintKf() {
-        root.querySelectorAll('.hp-f').forEach((b, i) => b.classList.toggle('kf', kf.area === 'foot' && i === kf.foot));
-        root.classList.toggle('hp-at-foot', kf.area === 'foot');
+        root.querySelectorAll('.gu-at').forEach((b, i) => b.classList.toggle('kf', kf.area === 'atajos' && i === kf.at));
+        root.classList.toggle('gu-en-atajos', kf.area === 'atajos');
       }
-      function runFoot(a) {
+      function runAtajo(a) {
         if (a === 'stats') ctx.openStats();
         else if (a === 'sort') ctx.openSort();
         else if (a === 'cfg') ctx.openSettings();
       }
-      root.querySelectorAll('.hp-f').forEach((b) =>
+      root.querySelectorAll('.gu-at').forEach((b) =>
         b.addEventListener('click', (e) => {
           e.stopPropagation();
-          runFoot(b.dataset.a);
+          runAtajo(b.dataset.a);
         })
       );
-
       function key(e) {
         const k = e.key;
         const n = ctx.consoles().length;
-        if (kf.area === 'foot') {
-          if (k === 'ArrowDown') kf.foot = Math.min(FOOT.length - 1, kf.foot + 1);
+        if (kf.area === 'atajos') {
+          if (k === 'ArrowDown') kf.at = Math.min(ATAJOS.length - 1, kf.at + 1);
           else if (k === 'ArrowUp') {
-            if (kf.foot > 0) kf.foot--;
-            else kf.area = 'list';
-          } else if (k === 'Escape' || k === 'Backspace') kf.area = 'list';
+            if (kf.at > 0) kf.at--;
+            else kf.area = 'lista';
+          } else if (k === 'Escape' || k === 'Backspace') kf.area = 'lista';
           else if (k === 'Enter' || k === ' ') {
             e.preventDefault();
-            kf.area = 'list';
+            kf.area = 'lista';
             paintKf();
-            runFoot(FOOT[kf.foot].a);
+            runAtajo(ATAJOS[kf.at].a);
             return true;
           } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
-            kf.area = 'list';
+            kf.area = 'lista';
             ctx.select(ctx.index() + (k === 'ArrowRight' ? 1 : -1));
           } else return false;
           paintKf();
           return true;
         }
         if (k === 'ArrowDown' && ctx.index() >= n - 1) {
-          kf.area = 'foot';
-          kf.foot = 0;
+          kf.area = 'atajos';
+          kf.at = 0;
           paintKf();
           return true;
         }
@@ -173,81 +195,118 @@
         return false;
       }
 
-      // ---------- Jugados hace poco ----------
-      function paintGames(games) {
-        const rec = K.recent(games).slice(0, RECENT);
-        const box = $('.hp-games');
-        if (!rec.length) {
-          box.innerHTML = '<div class="hp-empty">Todavía no juegas nada: entra a una consola y elige un juego.</div>';
-          return;
+      // ---------- Jugados hace poco y logros recientes ----------
+      function paintJuegos(games) {
+        juegos = games || [];
+        const rec = K.recent(juegos).slice(0, RECIENTES);
+        const box = $('.gu-juegos');
+        const g = rec[0];
+        $('.gu-dato').innerHTML = g ? `Lo último que jugaste: <b>${esc(g.name)}</b>, ${esc(U.ago(g.lastPlayed))}` : '';
+        if (!rec.length) box.innerHTML = '<div class="gu-vacio">Todavía no juegas nada: entra a un canal y elige un juego.</div>';
+        else {
+          box.innerHTML = rec
+            .map((x) => `<div class="gu-juego" data-game-id="${esc(x.id)}" title="${esc(x.name)}"><div class="gu-juego-arte"></div>${x.playtimeMin ? `<small>${esc(U.hours(x.playtimeMin).replace(' jugadas', '').replace(' jugados', ''))}</small>` : ''}<span>${esc(x.name)}</span></div>`)
+            .join('');
+          box.querySelectorAll('.gu-juego').forEach((el, i) => K.paintThumb(el.querySelector('.gu-juego-arte'), rec[i]));
         }
-        box.innerHTML = rec
-          .map((g) => `<div class="hp-g" data-game-id="${esc(g.id)}" title="${esc(g.name)}"><div class="hp-g-art"></div>${g.playtimeMin ? `<em>${esc(U.hours(g.playtimeMin).replace(' jugadas', '').replace(' jugados', ''))}</em>` : ''}<span>${esc(g.name)}</span></div>`)
+        paintLogros();
+      }
+      let logrosReq = 0;
+      async function paintLogros() {
+        const req = ++logrosReq;
+        const r = await K.recentAchievements(api, juegos, 3).catch(() => null);
+        if (req !== logrosReq || !root.isConnected) return;
+        const list = (r && r.list) || [];
+        const box = $('.gu-logros');
+        const filas = list
+          .map((a) => `<div class="gu-logro ${K.achTier(a)}" data-game-id="${esc(a.gameId)}"><div class="gu-ic">${a.icon ? `<img src="${esc(a.icon)}" alt="" draggable="false" />` : IC.trofeo}</div><div class="gu-lt"><b class="fit" data-min="13">${esc(a.name)}</b><span class="fit" data-min="11">${esc([a.game, K.achRarity(a)].filter(Boolean).join(' · '))}</span></div><em>${esc(U.ago(a.unlockTime))}</em></div>`)
           .join('');
-        box.querySelectorAll('.hp-g').forEach((el, i) => K.paintThumb(el.querySelector('.hp-g-art'), rec[i]));
+        const pct = r && r.total ? Math.round((r.done / r.total) * 100) : 0;
+        box.innerHTML = `${filas || '<div class="gu-vacio">Sin logros recientes: juega algo con logros y aparecen aquí.</div>'}
+          ${r && r.total ? `<div class="gu-res"><div><b>${r.week}</b><span>esta semana</span></div><div class="gu-barra"><i style="width:${pct}%"></i></div><div><b>${r.done}</b><span>de ${r.total} en total</span></div></div>` : ''}`;
+        box.querySelectorAll('.gu-ic img').forEach((img) => (img.onerror = () => (img.outerHTML = IC.trofeo)));
+        K.fit(box);
       }
 
-      // ---------- Derecha: música, amigos y la semana ----------
-      function paintSong(st) {
-        if (st) song = st;
-        const v = U.spotifyView(song || {});
-        const box = $('.hp-song');
-        box.innerHTML = `<h5>${v.on ? `SUENA AHORA · ${esc(v.app.toUpperCase())}` : 'MÚSICA'}</h5>
-          <div class="hp-s"><div class="hp-cov"${v.cover ? ` style="background-image:url('${esc(v.cover)}')"` : ''}>${v.cover ? '' : K.ICON.music}</div><div class="hp-s-tx"><b>${esc(v.title)}</b><span>${esc(v.artist)}</span></div></div>
-          ${U.progressHtml(v, 'hp-prog')}
-          ${v.on ? `<div class="hp-ctl"><button data-m="prev">${U.npIcon('prev')}</button><button class="big" data-m="toggle">${U.npIcon(v.playing ? 'pause' : 'play')}</button><button data-m="next">${U.npIcon('next')}</button></div>` : ''}`;
+      // ---------- En vivo: música, amigos, Grupo y la semana ----------
+      function paintMusica(st) {
+        if (st) cancion = st;
+        const v = U.spotifyView(cancion || {});
+        const box = $('.gu-musica');
+        box.innerHTML = `<h3>${K.ICON.music}<span class="fit" data-min="14">${v.on ? `${v.playing ? 'Suena' : 'En pausa'} en ${esc(v.app)}` : 'Música'}</span>${v.on && v.playing ? '<span class="gu-eq"><i></i><i></i><i></i><i></i></span>' : ''}</h3>
+          <div class="gu-m"><div class="gu-cov"${v.cover ? ` style="background-image:url('${esc(v.cover)}')"` : ''}>${v.cover ? '' : K.ICON.music}</div><div class="gu-mt"><b class="fit" data-min="14">${esc(v.title)}</b><span class="fit" data-min="12">${esc(v.artist)}</span></div></div>
+          ${U.progressHtml(v, 'gu-prog')}
+          ${v.on ? `<div class="gu-ctrl"><button data-m="prev" title="Anterior">${U.npIcon('prev')}</button><button class="big" data-m="toggle" title="${v.playing ? 'Pausar' : 'Reproducir'}">${U.npIcon(v.playing ? 'pause' : 'play')}</button><button data-m="next" title="Siguiente">${U.npIcon('next')}</button></div>` : ''}`;
         box.querySelectorAll('[data-m]').forEach((b) =>
           b.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (api.spotifyControl) api.spotifyControl(b.dataset.m);
-            if (b.dataset.m === 'toggle' && song && song.running) paintSong({ ...song, playing: !song.playing }); // se ve al tiro
+            K.musicKey(api, b.dataset.m);
+            if (b.dataset.m === 'toggle' && cancion && cancion.running) paintMusica({ ...cancion, playing: !cancion.playing }); // se ve al tiro
           })
         );
+        K.fit(box);
       }
-      const feed = U.friendsFeed(api);
-      function paintFriends() {
-        const box = $('.hp-fr');
-        const d = feed.data;
-        const on = feed.online || [];
-        if (d.status !== 'ok') {
-          const m = U.friendsMessage(d.status);
-          box.innerHTML = `<h5>AMIGOS</h5><div class="hp-msg">${esc(m.t)}</div>`;
-          return;
-        }
-        box.innerHTML = `<h5>AMIGOS EN LÍNEA · ${on.length}</h5>${
-          on.length
-            ? on
-                .slice(0, FRIENDS)
-                .map((f) => `<div class="hp-f1"><span class="hp-av ${U.friendClass(f)}">${f.avatar ? `<img src="${esc(f.avatar)}" alt="" />` : `<b>${esc((f.name || '?').trim().charAt(0).toUpperCase())}</b>`}<i></i></span><div><b>${esc(f.name)}</b><span class="${U.friendClass(f)}">${esc(U.friendStatus(f))}</span></div></div>`)
-                .join('') + (on.length > FRIENDS ? `<div class="hp-more">y ${on.length - FRIENDS} más</div>` : '')
-            : '<div class="hp-msg">Nadie conectado ahora</div>'
-        }`;
+      function paintAmigos({ status, online, list }) {
+        const box = $('.gu-amigos');
+        const head = `<h3>${IC.amigos}Amigos${status === 'ok' ? `<small>${online.length} en línea</small>` : ''}</h3>`;
+        if (status !== 'ok') return (box.innerHTML = `${head}<div class="gu-msg">${esc(U.friendsMessage(status).t)}</div>`);
+        if (!online.length) return (box.innerHTML = `${head}<div class="gu-msg">${list.length ? 'Nadie conectado ahora' : 'Todavía no tienes amigos en Steam'}</div>`);
+        box.innerHTML =
+          head +
+          online
+            .slice(0, AMIGOS)
+            .map((f) => `<div class="gu-amigo${f.game ? ' juega' : ''}"><i>${f.avatar ? `<img src="${esc(f.avatar)}" alt="" draggable="false" />` : inicial(f.name)}</i><div><b class="fit" data-min="13">${esc(f.name)}</b><span class="fit" data-min="11">${esc(U.friendStatus(f))}</span></div></div>`)
+            .join('');
+        K.fit(box);
       }
-      feed.onChange(paintFriends);
-      feed.load();
-      function paintWeek(w) {
+      function paintGrupo(p) {
+        const box = $('.gu-grupo');
+        if (!p || !p.channel) return (box.innerHTML = `<h3>${IC.grupo}Grupo</h3><div class="gu-msg">${esc((p && p.message) || 'Conectando con Discord…')}</div>`);
+        const gente = p.members || [];
+        const habla = gente.find((m) => m.speaking);
+        box.innerHTML = `<h3>${IC.grupo}<span class="fit" data-min="14">Grupo · ${esc(p.channel)}</span><small>${gente.length}</small></h3>
+          <div class="gu-voces">${gente
+            .slice(0, 5)
+            .map((m) => `<i class="${m.speaking ? 'habla' : ''}${m.muted || m.deafened ? ' muda' : ''}" title="${esc(m.name)}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="" draggable="false" />` : inicial(m.name)}</i>`)
+            .join('')}<span class="fit" data-min="12">${esc(habla ? `Habla ${habla.name}` : p.guild || '')}</span></div>`;
+        K.fit(box);
+      }
+      function paintSemana(w) {
+        const b = (w && w.ok && w.buckets) || [];
+        const max = Math.max(1, ...b.map((x) => x.sec));
         const top = w && w.top && w.top[0];
-        const days = ((w && w.ok && w.buckets) || []).map((b) => `<span>${esc(String(b.label || '').charAt(0))}</span>`).join('');
-        $('.hp-week').innerHTML = `<h5>ESTA SEMANA</h5><div class="hp-big">${K.hoursText(w && w.ok ? w.totalSec : 0)}${top ? `<span>· Más jugado: ${esc(top.name)}</span>` : ''}</div><div class="hp-bars">${K.weekBars(w)}</div><div class="hp-days">${days}</div>`;
+        $('.gu-semana').innerHTML = `<h3>${K.ICON.stats}Esta semana</h3>
+          <div class="gu-tot"><b>${K.hoursText(w && w.ok ? w.totalSec : 0)}</b><span class="fit" data-min="11">${top ? `Más jugado: ${esc(top.name)}` : ''}</span></div>
+          <div class="gu-barras">${b.map((x) => `<div class="${x.now ? 'hoy' : ''}"><i style="height:${Math.max(5, Math.round((x.sec / max) * 52))}px"></i>${esc(String(x.label || '').charAt(0))}</div>`).join('')}</div>`;
+        K.fit($('.gu-semana'));
       }
+
+      const reajustar = () => setTimeout(() => root.isConnected && K.fit(root), 60);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(reajustar);
 
       render();
-      data = K.live(api, { data: ({ games, week }) => (paintGames(games), paintWeek(week)), games: paintGames, music: paintSong });
+      paintSemana(null);
+      paintGrupo(null);
+      data = K.live(api, { data: ({ games, week }) => (paintJuegos(games), paintSemana(week)), games: paintJuegos, music: paintMusica });
+      social = K.social(api, { friends: paintAmigos, party: paintGrupo });
 
       return {
-        vertical: true, // la lista va de arriba abajo (Mover usa ↑ ↓)
+        vertical: true, // los canales van de arriba abajo (Mover usa ↑ ↓)
         render,
         update,
         key,
         visible(on) {
           data.visible(on);
-          if (on) feed.load();
+          social.visible(on);
+          if (on) reajustar();
         },
         unmount() {
+          logrosReq++;
           data.dispose();
-          feed.dispose();
+          social.dispose();
           root.innerHTML = '';
-          root.classList.remove('hp-at-foot');
+          root.style.removeProperty('--gu-acento');
+          root.classList.remove('gu-en-atajos');
         },
       };
     },

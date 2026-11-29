@@ -15,7 +15,7 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
       Guía de canales, Museo y Dial; los diseños antiguos se borran.
 - [ ] Mejor diseño y estética, cada estilo con su propia forma.
   - [x] Estantería → **Vitrina**
-  - [ ] Panel → **Guía de canales**
+  - [x] Panel → **Guía de canales**
   - [ ] Línea de tiempo → **Museo**
   - [ ] Rueda y vista previa → **Dial**
 - [ ] Los 4 muestran **la misma información**:

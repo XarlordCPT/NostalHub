@@ -88,10 +88,10 @@
   --hc-text: #e9edf5;
   --hc-soft: #8a96a8;
   --hc-acc: #4cc2ff;
-  --hc-font: 'Segoe UI', 'Selawik', sans-serif;
+  --hc-font: 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
 }
-.look-panel .hc-veil { left: 400px; right: 470px; background: rgba(13, 17, 24, 0.55); }
-.look-panel .hc-panel { left: 450px; right: 520px; top: 44px; bottom: 44px; width: auto; display: flex; flex-direction: column; border: 0; border-radius: 34px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5); animation: home-cfg-pop 0.25s var(--ease) backwards; }
+.look-panel .hc-veil { left: 372px; right: 420px; background: rgba(13, 17, 24, 0.55); }
+.look-panel .hc-panel { left: 410px; right: 458px; top: 44px; bottom: 44px; width: auto; display: flex; flex-direction: column; border: 0; border-radius: 34px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5); animation: home-cfg-pop 0.25s var(--ease) backwards; }
 @keyframes home-cfg-pop { from { opacity: 0; transform: scale(0.97); } }
 .home-cfg.look-panel.leave .hc-panel { transform: scale(0.97); opacity: 0; transition: transform 0.2s ease-in, opacity 0.2s; }
 .look-panel .hc-nav { flex: none; padding: 46px 54px 0; border: 0; display: block; }
