@@ -304,6 +304,13 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - Las pruebas de pantallas mandan las teclas directo a `window`: así una ventanita que bloquea las teclas (U.musicSheet,
   lyricsSheet, hotkeysSheet…) no alcanza a frenarlas y le llegan también a la consola de atrás. Con el teclado o el control
   de verdad sí se frenan. En esas pruebas, elegir con clic.
+- **Saltos de línea**: el repo tiene archivos con CRLF y otros con LF (`git ls-files --eol`). `sed -i` de Git Bash deja LF y
+  Python en modo texto escribe CRLF: cualquiera de los dos puede cambiar el archivo entero y el commit sale con miles de
+  líneas. Edita con la herramienta Edit, o con Python en binario respetando lo que ya tenía (`'\r\n' in s`), y revisa
+  `git diff --stat` antes de dar los comandos de git.
+- Switch, ficha de un juego: los logros se comparaban con el objeto del juego (`gameCur !== g`) y la lista de juegos al día
+  lo cambia por otra copia: quedaba "Cargando…" para siempre. Se compara por `id` y un repintado espera la misma petición
+  (`achReq`). Con datos de prueba no se veía: se probó con la app real (abriendo la ficha con clics, sin Enter).
 - Toda pantalla tiene que poder usarse solo con flechas + Enter + Esc (el control llega así). Filas de botones
   horizontales se mueven con ← → (ver `moveQmSub` en la PS4), no con ↑ ↓.
 - Con Steam abierto, el DualSense queda en modo 0x31 y la Gamepad API no lo ve: por eso `gamepad.js` lo lee por HID.

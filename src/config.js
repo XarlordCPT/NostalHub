@@ -118,6 +118,8 @@ function normalizeGame(g, i) {
     // Juego de Riot: cuál (valorant, league_of_legends, teamfighttactics) y su versión (live)
     product: g.product || undefined,
     patchline: g.patchline || undefined,
+    // Modpack de Modrinth: su carpeta (sin esto, al reabrir la app se perdía y sus progresos se buscaban en .minecraft)
+    gameDir: g.gameDir || undefined,
   };
 }
 

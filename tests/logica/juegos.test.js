@@ -21,6 +21,9 @@ test('normalizeGame: id, número de Steam y datos de emulador', () => {
   assert.equal(normalizeGame({ name: 'Pokémon Rojo!' }, 0).id, 'juego-pokemon-rojo');
   const emu = normalizeGame({ id: 'gba-x', name: 'X', type: 'emulator', emulator: 'gba', rom: 'C:\\x.gba', raId: 515 });
   assert.deepEqual([emu.emulator, emu.rom, emu.raId], ['gba', 'C:\\x.gba', 515]);
+  // Modpack de Modrinth: su carpeta no se pierde al leer config.json (antes sí, y sus progresos dejaban de salir)
+  const pack = normalizeGame({ id: 'minecraft-modrinth-x', name: 'Minecraft: X', type: 'minecraft', gameDir: 'C:\\ModrinthApp\\profiles\\X' });
+  assert.equal(pack.gameDir, 'C:\\ModrinthApp\\profiles\\X');
 });
 
 test('config.json roto: se respalda y no se guarda encima', (t) => {

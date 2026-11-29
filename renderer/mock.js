@@ -131,6 +131,7 @@
     device: { id: 'pc', name: 'MI-PC', type: 'Computer', volume: 70, canVolume: true }, queue: mockQueue,
   };
   const spCbs = new Set();
+  const gamesCbs = new Set();
   const MB_DEFAULT = { toggle: 'Control+Alt+B', lyrics: 'Control+Alt+L', play: 'Control+Alt+P', next: 'Control+Alt+Right', prev: 'Control+Alt+Left', like: 'Control+Alt+Up' };
   const mbKeys = { ...MB_DEFAULT };
   const barCbs = new Set();
@@ -172,7 +173,10 @@
       if (id === 'musicbar') setTimeout(() => barCbs.forEach((cb) => cb()), 50);
       return mockMenu();
     },
-    onGamesUpdated: noop,
+    // (las pruebas pueden mandar la lista de juegos de nuevo con __pushGames(), como hace la app real seguido)
+    onGamesUpdated: (cb) => (gamesCbs.add(cb), () => gamesCbs.delete(cb)),
+    __pushGames: () => gamesCbs.forEach((cb) => cb(games.map((g) => ({ ...g })))),
+    __slowAch: 0, // ms que tardan los logros (como Steam la primera vez); lo cambian las pruebas
     onGameEnded: (cb) => ((endedCb = cb), () => {}),
     onToast: noop,
     getConsoleAssets: async (ids) => ({ assets: {}, last: 'wii' }),
@@ -288,6 +292,7 @@
     },
     // Con sets (juego base + DLC + desafío), menos el juego 1001 (un solo set, como la mayoría)
     getAchievements: async (appId) => {
+      if (window.mockNostalHub.__slowAch) await new Promise((r) => setTimeout(r, window.mockNostalHub.__slowAch));
       if (appId === '1003') return { status: 'none', list: [] };
       const list = appId === '1001' ? fakeAch : fakeAchSets; // el total es de todos los sets
       return { status: 'ok', list, done: list.filter((a) => a.done).length, total: list.length };

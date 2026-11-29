@@ -190,6 +190,14 @@
       else if (s.view === 'game') html = h('Esc', 'Atrás') + h('Enter', 'Aceptar');
       else html = h('Esc', 'Atrás') + h('Enter', 'Aceptar');
       $('.sw-hints').innerHTML = html;
+      s.animar();
+    };
+    // La única imagen animada: la del juego marcado en el inicio o en Todo el software, o la de la ficha abierta
+    s.animar = () => {
+      const v = s.view;
+      U.liveBackground(v === 'home' ? $('.sw-track > button.sel .sw-art') : null, 'switch-inicio', 300);
+      U.liveBackground(v === 'library' ? $('.sw-cell.sel .sw-art') : null, 'switch-lib', 300);
+      U.liveBackground(v === 'game' ? $('.sw-g-art .sw-art') : null, 'switch-ficha', 0);
     };
 
     s.jugando = pantallaJugando(s);
@@ -282,6 +290,7 @@
 
     return {
       unmount() {
+        ['switch-inicio', 'switch-lib', 'switch-ficha'].forEach((grupo) => U.liveBackground(null, grupo));
         s.jugando.dispose();
         s.feed.dispose();
         s.barra.dispose();
@@ -306,15 +315,17 @@
     const el = document.createElement('div');
     el.className = 'sw-art';
     // 1) tu imagen cuadrada  2) el fondo con el logo encima, centrados  3) la carátula  4) la portada
+    // Si la imagen es animada (.webp, .gif) queda quieta (su primer cuadro) y solo se anima la del juego marcado
+    // (s.animar): con varias animaciones a la vez la biblioteca daba tirones, como pasaba en la Wii y la PS4
     if (g.square) {
-      el.style.backgroundImage = `url("${g.square}")`;
+      U.stillBackground(el, g.square);
     } else if (g.hero && g.heroIsReal && g.logo) {
-      el.style.backgroundImage = `url("${g.hero}")`;
+      U.stillBackground(el, g.hero);
       el.innerHTML = `<img src="${esc(g.logo)}" alt="" draggable="false" />`;
     } else if (g.cover) {
-      el.style.backgroundImage = `url("${g.cover}")`;
+      U.stillBackground(el, g.cover);
     } else if (g.hero || g.tile) {
-      el.style.backgroundImage = `url("${g.hero || g.tile}")`;
+      U.stillBackground(el, g.hero || g.tile);
       if (g.logo) el.innerHTML = `<img src="${esc(g.logo)}" alt="" draggable="false" />`;
       else if (!g.heroIsReal) el.classList.add('fit');
       else el.innerHTML = `<div class="sw-art-name">${esc(g.name)}</div>`;
@@ -515,6 +526,7 @@
     function setLib(i, scroll = true) {
       libSel = Math.max(0, Math.min(libList.length - 1, i));
       $$('.sw-cell').forEach((c) => c.classList.toggle('sel', Number(c.dataset.i) === libSel));
+      s.animar();
       if (scroll) {
         libFirst = U.rowWindow(libFirst, Math.floor(libSel / LIB_COLS), 2); // caben 2 filas
         $('.sw-lib-grid').style.transform = `translateY(${-libFirst * LIB_ROW}px)`;
@@ -552,6 +564,7 @@
     let gFocus = 'side'; // side | list (logros)
     let gRow = 0;
     let gToken = 0;
+    let achReq = null; // { id, p }: los logros que se están pidiendo (un repintado mientras tanto espera la misma respuesta)
     function typeLabel(g) {
       return { steam: 'Steam', exe: 'Programa', shortcut: 'Acceso directo', url: 'Otro launcher', minecraft: 'Launcher de Minecraft', emulator: 'Emulador', riot: 'Riot Games' }[g.type] || '';
     }
@@ -564,6 +577,7 @@
       const art = $('.sw-g-art');
       art.innerHTML = '';
       art.appendChild(squareArt(s, g));
+      s.animar();
       $('.sw-g-name').textContent = g.name;
       $('.sw-g-type').textContent = typeLabel(g);
       gTabs = [
@@ -606,6 +620,7 @@
       const main = $('.sw-g-main');
       const tab = gTabs[gSel] ? gTabs[gSel].id : 'info';
       const tp = trophiesOf(s, g);
+      if (tab !== 'ach') delete main.dataset.ach; // (solo marca que la lista de logros de ese juego está a la vista)
       if (tab === 'info' || tab === 'play') {
         main.innerHTML = `
           <div class="sw-g-h">Actividad de juego</div>
@@ -623,12 +638,22 @@
         main.innerHTML = `<div class="sw-g-h">Cambiar imágenes</div><div class="sw-g-desc">Cambia la carátula, el fondo, el logo o la descripción de este juego. Presiona Enter para abrir.</div>`;
         return;
       }
-      // Logros
-      main.innerHTML = '<div class="sw-msg">Cargando…</div>';
+      // Logros. Cada lista de juegos o resumen nuevo repinta la ficha: si los logros ya se ven no vuelve a "Cargando…", y si
+      // ya se estaban pidiendo espera esa misma respuesta (antes empezaba de cero cada vez y, si llegaban datos seguido,
+      // nunca terminaba)
+      if (main.dataset.ach !== g.id) main.innerHTML = '<div class="sw-msg">Cargando…</div>';
       const token = ++gToken;
-      const res = (await call('getAchievements', g.appId)) || { status: 'error' };
-      if (token !== gToken || s.view !== 'game' || gameCur !== g || gTabs[gSel].id !== 'ach') return;
-      if (res.status !== 'ok') return (main.innerHTML = `<div class="sw-msg">${U.achievementMessage(res)}</div>`);
+      if (!achReq || achReq.id !== g.id) {
+        const req = { id: g.id };
+        req.p = Promise.resolve(call('getAchievements', g.appId)).finally(() => setTimeout(() => achReq === req && (achReq = null), 0));
+        achReq = req;
+      }
+      const res = (await achReq.p) || { status: 'error' };
+      // (por id: cuando llega la lista de juegos al día, gameCur pasa a ser otra copia del mismo juego; comparando el objeto,
+      // los logros se descartaban y quedaba "Cargando…" para siempre)
+      if (token !== gToken || s.view !== 'game' || !gameCur || gameCur.id !== g.id || gTabs[gSel].id !== 'ach') return;
+      if (res.status !== 'ok') return (delete main.dataset.ach, (main.innerHTML = `<div class="sw-msg">${U.achievementMessage(res)}</div>`));
+      main.dataset.ach = g.id;
       main.innerHTML = `<div class="sw-g-h">Logros · ${res.done} de ${res.total}</div><div class="sw-bar"><i style="width:${res.total ? (res.done / res.total) * 100 : 0}%"></i></div>
         <div class="sw-g-achview"><div class="sw-ach-list">${U.withSetHeads(U.sortAchievements(res.list))
           .map((a, j) => {

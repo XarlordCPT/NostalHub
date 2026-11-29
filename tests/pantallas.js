@@ -157,6 +157,9 @@ const PANTALLAS = {
     // Lo que faltaba: Todo el software, la ficha, jugar y volver, y los botones con el mouse
     software: { pasos: [k('ArrowRight', 5), k('Enter')], ve: '.sw-cell.sel' },
     ficha: { pasos: [k('ArrowRight', 5), k('Enter'), espera(600), clic('.sw-cell[data-i="1"]'), clic('.sw-cell[data-i="1"]'), espera(600), k('ArrowDown'), espera(900)], ve: '.sw-g-list .sw-li.sel' },
+    // Logros de un juego mientras llega la lista de juegos al día: tienen que terminar de cargar. (El "Cargando…" para siempre
+    // de la app real se probó con ella; este caso con datos de prueba ya cargaba antes del arreglo, cuida que no se rompa.)
+    'ficha-logros': { pasos: [k('ArrowRight', 5), k('Enter'), espera(600), clic('.sw-cell[data-i="1"]'), clic('.sw-cell[data-i="1"]'), espera(600), ['js', 'window.mockNostalHub.__slowAch = 1500, 1'], k('ArrowDown'), ['js', 'window.__pg = setInterval(() => window.mockNostalHub.__pushGames(), 300), 1'], espera(2400), ['js', 'clearInterval(window.__pg), (window.mockNostalHub.__slowAch = 0), 1'], espera(1800)], ve: '.sw-g-main .sw-ach-row' },
     opciones: { pasos: [k('o')], ve: '.sw-pop-it.sel' },
     jugando: { pasos: [k('Enter')], ve: '.is-playing [data-p="stop"]' },
     'vuelta-con-mouse': { pasos: [k('Enter'), espera(700), clic('[data-p="stop"]'), espera(900), clic('.sw-rb[data-i="1"]')], ve: '.sw-mu' },
