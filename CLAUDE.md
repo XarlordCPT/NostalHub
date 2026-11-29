@@ -337,7 +337,7 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - Al elegir una canción de la cola se **salta hasta ella**.
 - El aviso de logro usa el estilo de la **última consola elegida**.
 - En pantalla completa la app también aparece en la barra de tareas de Windows (se puede apagar).
-- Menú principal con **estilos a elegir** (Ajustes → Pantalla): Estantería (por defecto), Panel, Línea de tiempo, Rueda y vista
+- Menú principal con **estilos a elegir** (Ajustes → Pantalla): Vitrina (por defecto; id `estanteria`, antes Estantería), Panel, Línea de tiempo, Rueda y vista
   previa y Clásico (los mockups: `mockups/menu-principal/`; el 3, Mosaico, se descartó). Los Ajustes se abren también desde ahí (A).
   - La Rueda muestra una foto real del menú de cada consola: shell.js la pide 3,5 s después de entrar (`api.captureConsoleMenu`,
     `consoles:capture` en main.js → `cacheistas\<id>.jpg`) y se la pasa al estilo con `style.preview(id, url)`.

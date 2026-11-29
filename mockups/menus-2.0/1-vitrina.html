@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Menú 2.0 · Estantería → Vitrina</title>
+<!-- Boceto del estilo Estantería renovado: consolas de pie en una repisa de vidrio y, en la repisa de abajo, lo de todos
+     los menús como objetos (caja del último juego, trofeos de los logros recientes, vinilo de la música, fotos de amigos,
+     el Grupo y la semana). Tipografía: Bahnschrift (viene con Windows).
+     Interactivo: ← → cambian de consola. Movimiento propio: la repisa se desliza y la consola elegida sale al frente bajo
+     el foco. Detalles vivos: el vinilo gira mientras suena, brilla el trofeo nuevo, late la voz del Grupo. -->
+<style>
+@property --acento { syntax: '<color>'; inherits: true; initial-value: #34bfed; }
+:root {
+  --fondo: #e9eef2;
+  --pared: #f6f8fa;
+  --tinta: #1d2731;
+  --suave: #677685;
+  --vidrio: #cfdbe4;
+  --acento: #34bfed;
+  --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  transition: --acento 0.6s ease;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; position: relative; font-family: 'Bahnschrift', 'Segoe UI', sans-serif; color: var(--tinta);
+  background: radial-gradient(ellipse 60% 55% at 50% 30%, #ffffff 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, var(--pared) 0%, var(--fondo) 100%); }
+body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.012) 0 2px, transparent 2px 160px); pointer-events: none; }
+
+/* ---------- Arriba ---------- */
+.top { position: absolute; left: 80px; right: 80px; top: 44px; height: 72px; display: flex; align-items: center; gap: 40px; }
+.marca { font-size: 34px; font-weight: 700; letter-spacing: 0.5px; font-stretch: 85%; }
+.reloj { display: flex; align-items: baseline; gap: 14px; }
+.reloj b { font-size: 52px; font-weight: 300; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.reloj b small { font-size: 22px; font-weight: 400; margin-left: 6px; }
+.reloj span { font-size: 21px; color: var(--suave); }
+.acciones { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+.btn { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 22px; border-radius: 14px; font: 500 22px 'Bahnschrift'; color: var(--tinta); background: rgba(255,255,255,0.75);
+  box-shadow: inset 0 0 0 1.5px rgba(29,39,49,0.12), 0 6px 16px -10px rgba(29,39,49,0.4); }
+.btn svg { width: 26px; height: 26px; color: var(--suave); }
+.btn kbd { font: 600 15px 'Bahnschrift'; color: var(--suave); border: 1.5px solid rgba(29,39,49,0.2); border-radius: 6px; padding: 2px 7px; }
+.yo { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font: 700 22px 'Bahnschrift'; color: #fff; background: linear-gradient(135deg, #3f8f5a, #2a4d8f); box-shadow: 0 0 0 3px #fff, 0 8px 18px -8px rgba(0,0,0,0.4); }
+
+/* ---------- Repisas ---------- */
+.repisa { position: absolute; left: 60px; right: 60px; }
+.repisa .tabla { position: absolute; left: 0; right: 0; height: 20px; border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, #e3ebf1 40%, var(--vidrio) 41%, #b9c9d5 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 18px 30px -12px rgba(40,60,80,0.35); }
+.repisa .tabla::after { content: ''; position: absolute; left: 0; right: 0; top: 20px; height: 70px; background: linear-gradient(180deg, rgba(160,185,205,0.28), transparent); clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%); }
+.r1 { top: 120px; height: 490px; overflow: visible; }
+.r1 .tabla { bottom: 0; }
+/* Las consolas van en una fila que se desliza para dejar la elegida al centro */
+.ventana { position: absolute; left: -60px; right: -60px; bottom: 20px; height: 470px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.fila { position: absolute; left: 0; bottom: 0; display: flex; align-items: flex-end; gap: 26px; transition: transform 0.65s var(--ease); }
+.caja { position: relative; flex: none; width: 170px; height: 220px; border-radius: 16px; background: linear-gradient(160deg, #ffffff, #eef3f7); box-shadow: inset 0 0 0 1.5px rgba(29,39,49,0.08), 0 14px 24px -16px rgba(29,39,49,0.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--c);
+  transition: width 0.65s var(--ease), height 0.65s var(--ease), border-radius 0.65s var(--ease), box-shadow 0.65s var(--ease), opacity 0.4s; }
+.caja svg { width: 66px; transition: width 0.65s var(--ease); }
+.caja span { font: 500 18px 'Bahnschrift'; color: var(--tinta); text-align: center; line-height: 1.15; padding: 0 10px; transition: font-size 0.65s var(--ease); }
+.caja em { display: none; font-style: normal; font-size: 19px; color: var(--suave); margin-top: -18px; }
+.caja.sel { width: 320px; height: 420px; border-radius: 24px; gap: 26px; background: linear-gradient(165deg, #ffffff 30%, #f2f8fb);
+  box-shadow: 0 0 0 4px var(--c), 0 0 0 12px color-mix(in srgb, var(--c) 22%, transparent), 0 40px 60px -30px color-mix(in srgb, var(--c) 70%, #000); }
+.caja.sel svg { width: 150px; }
+.caja.sel span { font-size: 42px; font-weight: 700; }
+.caja.sel em { display: block; }
+/* Sale al frente: sube un poco y vuelve (solo la que llega) */
+.caja.llega { animation: vit-llega 0.7s var(--ease) backwards; }
+@keyframes vit-llega { 0% { transform: translateY(26px) scale(0.92); } 60% { transform: translateY(-10px) scale(1.01); } 100% { transform: none; } }
+.foco { position: absolute; top: -140px; width: 560px; height: 660px; left: 50%; transform: translateX(-50%); background: radial-gradient(ellipse 50% 60% at 50% 0%, color-mix(in srgb, var(--acento) 26%, transparent), transparent 70%); pointer-events: none; }
+.foco.parpadea { animation: vit-foco 0.6s ease backwards; }
+@keyframes vit-foco { 0% { opacity: 0.15; } 40% { opacity: 0.6; } 55% { opacity: 0.35; } 100% { opacity: 1; } }
+/* Placa en el borde de la repisa */
+.placa { position: absolute; left: 50%; transform: translateX(-50%); top: 618px; width: 980px; display: flex; align-items: center; gap: 22px; padding: 10px 12px 10px 26px; border-radius: 12px;
+  background: linear-gradient(180deg, #2a3642, #1c252e); color: #fff; box-shadow: 0 10px 24px -14px rgba(0,0,0,0.6); }
+.placa .texto { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 18px; }
+.placa .texto.cambia { animation: vit-placa 0.5s var(--ease) backwards; }
+@keyframes vit-placa { from { opacity: 0; transform: translateY(8px); } }
+.placa b { font-size: 26px; font-weight: 600; white-space: nowrap; }
+.placa span { font-size: 19px; color: #a9b8c6; flex: 1; min-width: 0; }
+.placa .entrar { flex: none; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 9px; background: var(--acento); color: #0b2430; font: 700 20px 'Bahnschrift'; }
+.placa .entrar kbd { font: 600 14px 'Bahnschrift'; border: 1.5px solid rgba(11,36,48,0.35); border-radius: 5px; padding: 1px 6px; }
+
+/* ---------- Repisa de abajo: lo de todos los menús, como objetos ---------- */
+.r2 { top: 688px; height: 300px; }
+.r2 .tabla { bottom: 64px; }
+.objetos { position: absolute; left: 30px; right: 30px; bottom: 84px; display: flex; align-items: flex-end; justify-content: space-between; }
+.obj { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tag { position: absolute; top: calc(100% + 26px); left: 50%; transform: translateX(-50%); width: max-content; min-width: 100%; max-width: 300px; padding: 6px 12px 7px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(29,39,49,0.1), 0 6px 12px -8px rgba(0,0,0,0.35); text-align: center; }
+.tag::before { content: ''; position: absolute; left: 50%; top: -9px; width: 2px; height: 9px; background: rgba(29,39,49,0.25); }
+.tag b { display: block; font-size: 17px; font-weight: 600; }
+.tag span { display: block; font-size: 14px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.juego { width: 128px; height: 176px; border-radius: 6px 10px 10px 6px; box-shadow: inset 7px 0 0 rgba(0,0,0,0.18), 0 16px 22px -14px rgba(0,0,0,0.55); display: grid; place-items: center; color: #fff; font: 700 italic 17px 'Bahnschrift'; text-align: center; padding: 8px; text-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+/* Trofeos de los logros recientes (lo llamativo); el más nuevo brilla de vez en cuando */
+.trofeos { flex-direction: row; align-items: flex-end; gap: 18px; }
+.trofeo { display: flex; flex-direction: column; align-items: center; position: relative; }
+.trofeo svg { color: var(--m); filter: drop-shadow(0 6px 6px rgba(0,0,0,0.18)); }
+.trofeo .copa { width: var(--t); }
+.trofeo .base { min-width: 104px; height: 34px; margin-top: -4px; border-radius: 4px; background: linear-gradient(180deg, #3a4651, #232c35); color: #e8edf2; font: 500 13px 'Bahnschrift'; display: grid; place-items: center; padding: 0 8px; text-align: center; line-height: 1.1; }
+.trofeo.nuevo::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--t) * 0.9); -webkit-mask: radial-gradient(ellipse at center, #000 40%, transparent 70%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.85) 50%, transparent 65%) -150% 0 / 200% 100% no-repeat; animation: vit-brillo 5s ease-in-out infinite; }
+@keyframes vit-brillo { 0%, 70% { background-position: -150% 0; } 85%, 100% { background-position: 150% 0; } }
+.oro { --m: #e0b43c; } .plata { --m: #a9b4be; } .bronce { --m: #c9864f; }
+/* Vinilo: el disco gira mientras suena */
+.vinilo { width: 150px; height: 150px; position: relative; margin-right: 40px; }
+.vinilo .disco { position: absolute; right: -40px; top: 6px; width: 138px; height: 138px; border-radius: 50%; background: repeating-radial-gradient(circle, #1b1b1f 0 2px, #26262c 2px 4px); box-shadow: 0 10px 18px -10px rgba(0,0,0,0.6); animation: vit-gira 3.2s linear infinite; }
+.vinilo .disco::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 30deg, rgba(255,255,255,0.12) 40deg, transparent 60deg 200deg, rgba(255,255,255,0.08) 215deg, transparent 230deg); }
+.vinilo .disco::after { content: ''; position: absolute; inset: 44px; border-radius: 50%; background: var(--acento); box-shadow: inset 0 0 0 20px rgba(255,255,255,0.25); }
+@keyframes vit-gira { to { transform: rotate(360deg); } }
+.vinilo .funda { position: absolute; inset: 0; border-radius: 6px; box-shadow: 0 14px 22px -14px rgba(0,0,0,0.55); display: grid; place-items: center; align-content: space-between; padding: 22px 0 10px; color: #fff; }
+.vinilo .funda > svg { width: 56px; opacity: 0.9; }
+.ctrl { display: flex; gap: 8px; justify-content: center; }
+.ctrl i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.85); color: var(--tinta); }
+.ctrl i svg { width: 14px; }
+.ctrl i.big { background: var(--tinta); color: #fff; }
+.barra { height: 5px; border-radius: 3px; background: #e2e8ee; margin: 6px 0 2px; overflow: hidden; }
+.barra i { display: block; height: 100%; width: 33%; background: var(--tinta); }
+.fotos { flex-direction: row; gap: 8px; align-items: flex-end; }
+.foto { width: 62px; height: 74px; padding: 5px 5px 14px; background: #fff; border-radius: 4px; box-shadow: 0 8px 14px -8px rgba(0,0,0,0.45); transform: rotate(var(--r)); }
+.foto i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 6px; color: #fff; font: 700 22px 'Bahnschrift'; font-style: normal; position: relative; }
+.foto i::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: #3ac06a; box-shadow: 0 0 0 2px #fff; }
+.foto.juega i::after { background: #2f8dff; }
+.radio { width: 150px; height: 110px; border-radius: 14px; background: linear-gradient(180deg, #2d3a46, #1d2630); box-shadow: 0 14px 22px -14px rgba(0,0,0,0.6); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+.radio .rejilla { height: 34px; border-radius: 6px; background: repeating-linear-gradient(90deg, #4b5a68 0 3px, transparent 3px 7px); }
+.radio .voces { display: flex; gap: 6px; }
+.radio .voces i { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font: 700 13px 'Bahnschrift'; color: #fff; font-style: normal; }
+.radio .voces i.habla { animation: vit-voz 1.4s ease-in-out infinite; }
+@keyframes vit-voz { 0%, 100% { box-shadow: 0 0 0 2.5px #3ac06a, 0 0 4px #3ac06a; } 50% { box-shadow: 0 0 0 2.5px #3ac06a, 0 0 16px #3ac06a; } }
+.taco { width: 210px; height: 120px; border-radius: 10px; background: linear-gradient(180deg, #ffffff, #e9eff4); box-shadow: inset 0 0 0 1.5px rgba(29,39,49,0.1), 0 14px 22px -14px rgba(0,0,0,0.45); padding: 12px 16px; display: flex; align-items: flex-end; gap: 10px; }
+.taco div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 12px 'Bahnschrift'; color: var(--suave); }
+.taco div i { width: 100%; border-radius: 4px; background: #cfdae3; }
+.taco div.hoy i { background: var(--acento); }
+.taco div.hoy { color: var(--tinta); font-weight: 700; }
+.pista { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 17px; color: var(--suave); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="marca">NostalHub</div>
+  <div class="reloj"><b id="hora"></b><span id="fecha"></span></div>
+  <div class="acciones" id="acciones"></div>
+</div>
+
+<div class="repisa r1"><div class="foco" id="foco"></div><div class="ventana"><div class="fila" id="fila"></div></div><div class="tabla"></div></div>
+<div class="placa"><div class="texto" id="placa"></div><div class="entrar">Entrar <kbd>Enter</kbd></div></div>
+
+<div class="repisa r2"><div class="objetos" id="objetos"></div><div class="tabla"></div></div>
+<div class="pista">← → elegir consola · Enter entrar · ↓ la repisa de abajo · A ajustes · R resumen · O ordenar</div>
+
+<script src="datos.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+$('#hora').innerHTML = `${D.hora}<small>${D.ampm}</small>`;
+$('#fecha').textContent = D.fecha;
+$('#acciones').innerHTML = [['resumen', 'Resumen', 'R'], ['ordenar', 'Ordenar', 'O'], ['ajustes', 'Ajustes', 'A']].map(([i, t, k]) => `<div class="btn">${I[i]}${t}<kbd>${k}</kbd></div>`).join('') + '<div class="yo">CM</div>';
+
+// Las consolas: siempre en el mismo orden; la fila se corre para dejar la elegida al centro de la repisa
+$('#fila').innerHTML = D.consolas.map((x) => `<div class="caja" style="--c:${x.color}">${I.pad}<span>${x.nombre}</span><em>${x.empresa}, ${x.anio}</em></div>`).join('');
+const cajas = [...document.querySelectorAll('.caja')];
+const ANCHO = 170, ANCHO_SEL = 320, GAP = 26;
+function elegir(i, animar) {
+  const c = D.consolas[i];
+  document.documentElement.style.setProperty('--acento', c.color);
+  cajas.forEach((el, k) => el.classList.toggle('sel', k === i));
+  const centro = i * (ANCHO + GAP) + ANCHO_SEL / 2; // dónde queda el centro de la elegida dentro de la fila
+  $('#fila').style.transform = `translateX(${1920 / 2 - centro}px)`;
+  $('#placa').innerHTML = `<b>${c.nombre}</b><span class="fit" data-min="14">${c.frase}</span>`;
+  if (animar && !quieto) {
+    for (const [el, cls] of [[cajas[i], 'llega'], [$('#foco'), 'parpadea'], [$('#placa'), 'cambia']]) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+  }
+  ajustar($('#placa'));
+}
+$('#fila').style.transition = 'none';
+elegir(D.marcada, false);
+requestAnimationFrame(() => requestAnimationFrame(() => ($('#fila').style.transition = '')));
+navegar((antes, ahora) => elegir(ahora, true));
+
+const max = Math.max(...D.semana.dias);
+const trofeos = D.logros.map((l, i) => `<div class="trofeo ${l.tipo}${i === 0 ? ' nuevo' : ''}" style="--t:${[92, 76, 66][i]}px"><svg class="copa" viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M14 10H7v3a7 7 0 0 0 7 7M34 10h7v3a7 7 0 0 1-7 7" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M21 28h6v8h-6zM16 36h16v6H16z" fill="currentColor"/></svg><div class="base">${l.juego}</div></div>`).join('');
+$('#objetos').innerHTML = `
+  <div class="obj"><div class="juego" style="${portada(D.ultimo.colores)}">${D.ultimo.nombre}</div>
+    <div class="tag"><b class="fit">${D.ultimo.nombre}</b><span>Jugado ${D.ultimo.cuando} · ${D.ultimo.horas}</span></div></div>
+  <div class="obj trofeos">${trofeos}
+    <div class="tag"><b class="fit">${D.logros[0].nombre}</b><span>Último logro, ${D.logros[0].cuando} · ${D.logros[0].rareza}</span></div></div>
+  <div class="obj"><div class="vinilo"><div class="disco"></div><div class="funda" style="${portada(D.musica.colores)}">${I.musica}<div class="ctrl"><i>${I.ant}</i><i class="big">${I.pausa}</i><i>${I.sig}</i></div></div></div>
+    <div class="tag" style="width:260px"><b class="fit">${D.musica.titulo}</b><span>${D.musica.artista} · ${D.musica.avance} de ${D.musica.total}</span><div class="barra"><i></i></div></div></div>
+  <div class="obj fotos">${D.amigos.lista.map((a, i) => `<div class="foto${a.juega ? ' juega' : ''}" style="--r:${[-5, 3, -2, 4][i]}deg"><i style="background:${a.color}">${a.nombre[0]}</i></div>`).join('')}
+    <div class="tag"><b>${D.amigos.total} amigos en línea</b><span>${D.amigos.lista[0].nombre}: ${D.amigos.lista[0].estado}</span></div></div>
+  <div class="obj"><div class="radio"><div class="rejilla"></div><div class="voces">${D.grupo.personas.map((p) => `<i class="${p.habla ? 'habla' : ''}" style="background:${p.color}">${p.nombre[0]}</i>`).join('')}</div></div>
+    <div class="tag"><b>Grupo · ${D.grupo.canal}</b><span>${D.grupo.personas.length} personas · habla ${D.grupo.personas[0].nombre}</span></div></div>
+  <div class="obj"><div class="taco">${D.semana.dias.map((h, i) => `<div class="${i === D.semana.hoy ? 'hoy' : ''}"><i style="height:${Math.max(4, (h / max) * 74)}px"></i>${D.semana.letras[i]}</div>`).join('')}</div>
+    <div class="tag"><b>${D.semana.total} horas esta semana</b><span>Más jugado: ${D.semana.mas}</span></div></div>`;
+ajustar();
+</script>
+</body>
+</html>

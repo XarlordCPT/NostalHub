@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Menú 2.0 · Rueda → Dial</title>
+<!-- Boceto del estilo Rueda y vista previa renovado, como el dial de una radio antigua: los nombres de las consolas van en
+     un arco con sus marcas y una aguja en la marcada; a la derecha, la foto real del menú de la consola como una tele, con
+     lo de todos los menús debajo y en las píldoras de abajo. Tipografías: Segoe UI Variable y Bahnschrift (Windows).
+     Interactivo: ↑ ↓ giran el dial. Movimiento propio: el arco gira con sus marcas (la aguja queda fija) y el nombre que
+     pasa por la aguja crece de a poco; la tele cambia con un fundido. Detalles vivos: ecualizador de la música y la voz de
+     quien habla en el Grupo. -->
+<style>
+@property --acento { syntax: '<color>'; inherits: true; initial-value: #34bfed; }
+:root {
+  --noche: #0b1420;
+  --noche2: #10243a;
+  --tinta: #eaf2fa;
+  --suave: #8ea1b6;
+  --marca-dial: rgba(234, 242, 250, 0.22);
+  --acento: #34bfed;
+  --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  transition: --acento 0.6s ease;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; position: relative; color: var(--tinta); font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  background: radial-gradient(ellipse 50% 70% at 72% 45%, color-mix(in srgb, var(--acento) 16%, transparent), transparent 70%), radial-gradient(ellipse 80% 90% at 0% 50%, #13263d, transparent 60%), linear-gradient(160deg, var(--noche2), var(--noche)); }
+.num { font-family: 'Bahnschrift', sans-serif; font-variant-numeric: tabular-nums; }
+
+/* ---------- Barra de íconos ---------- */
+.riel { position: absolute; left: 34px; top: 34px; bottom: 34px; width: 108px; border-radius: 54px; background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07); display: flex; flex-direction: column; align-items: center; padding: 26px 0; gap: 18px; z-index: 3; }
+.riel .yo { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font: 700 22px 'Bahnschrift'; color: #fff; background: linear-gradient(135deg, #3f8f5a, #2a4d8f); }
+.riel .b { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: var(--suave); position: relative; }
+.riel .b svg { width: 32px; height: 32px; }
+.riel .b.sel { background: #fff; color: #0b1420; }
+.riel .b kbd { position: absolute; right: 2px; bottom: 4px; font: 600 11px 'Bahnschrift'; color: var(--suave); }
+.riel .fin { margin-top: auto; }
+
+/* ---------- El dial (las posiciones las calcula el script en cada cuadro mientras gira) ---------- */
+.dial { position: absolute; left: 0; top: 0; width: 900px; height: 1080px; -webkit-mask: linear-gradient(90deg, transparent 0 150px, #000 230px); }
+.dial svg.arco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nombre { position: absolute; transform: translateY(-50%); white-space: nowrap; font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif; color: var(--tinta); will-change: left, top, font-size; }
+.nombre small { display: inline-block; margin-left: 14px; font: 400 18px 'Bahnschrift'; color: var(--suave); vertical-align: middle; }
+.aguja { position: absolute; left: 0; top: 0; }
+.marcada-info { position: absolute; left: 330px; top: 600px; }
+.marcada-info .emp { font: 400 22px 'Bahnschrift'; color: var(--suave); }
+.marcada-info .fila { display: flex; align-items: center; gap: 22px; margin-top: 22px; }
+.marcada-info.cambia .emp { animation: dial-fundido 0.45s ease backwards; }
+@keyframes dial-fundido { from { opacity: 0; transform: translateY(6px); } }
+.entrar { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 32px; border-radius: 31px; background: #fff; color: #0b1420; font: 700 24px 'Segoe UI Variable Display'; }
+.entrar kbd { font: 600 13px 'Bahnschrift'; border: 1.5px solid rgba(11,20,32,0.3); border-radius: 6px; padding: 1px 7px; }
+.marcada-info .dato { font-size: 18px; color: var(--suave); }
+
+/* ---------- La tele con la foto del menú ---------- */
+.tele { position: absolute; right: 100px; top: 110px; width: 900px; height: 540px; perspective: 1600px; }
+.tele .pantalla { position: absolute; inset: 0; border-radius: 34px; transform: rotateY(-12deg) rotateX(3deg); transform-origin: left center; overflow: hidden;
+  background: radial-gradient(circle at 75% 25%, rgba(255,255,255,0.55), transparent 40%), linear-gradient(160deg, #e9f6fd 0%, #bfe4f5 100%);
+  box-shadow: 0 0 0 12px #1c2b3d, 0 0 0 14px rgba(255,255,255,0.08), 0 60px 90px -30px rgba(0,0,0,0.8), 0 0 120px -20px color-mix(in srgb, var(--acento) 40%, transparent); }
+.tele .pantalla::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0.28) 0%, transparent 35%); }
+.tele .pantalla.cambia .imagen { animation: dial-tele 0.5s ease backwards; }
+@keyframes dial-tele { from { opacity: 0; filter: blur(8px) brightness(1.3); } }
+.tele .imagen { position: absolute; inset: 0; }
+.tele .canales { position: absolute; left: 50px; top: 50px; right: 50px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.tele .canales i { height: 110px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 3px #cfe3ee; }
+.tele .canales i:nth-child(1) { background: linear-gradient(135deg, #f2709c, #7b3fa0); }
+.tele .canales i:nth-child(2) { background: linear-gradient(135deg, #00c6ff, #0f3a8a); }
+.tele .canales i:nth-child(3) { background: linear-gradient(135deg, #6ee7a8, #1f6b4f); }
+.tele .titulo { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font: 300 64px 'Bahnschrift'; color: #8a9aa5; }
+.tele .pie { position: absolute; left: 30px; bottom: -48px; font-size: 17px; color: var(--suave); }
+.franja { position: absolute; right: 100px; top: 712px; width: 900px; display: grid; grid-template-columns: 1.2fr 1fr 1.3fr; border-radius: 20px; background: rgba(255,255,255,0.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+.franja > div { padding: 18px 22px; display: flex; gap: 14px; align-items: center; min-width: 0; }
+.franja > div + div { border-left: 1px solid rgba(255,255,255,0.08); }
+.franja .cov { width: 58px; height: 58px; border-radius: 12px; flex: none; }
+.franja .ic { width: 58px; height: 58px; border-radius: 14px; flex: none; display: grid; place-items: center; background: rgba(255,255,255,0.06); color: var(--suave); }
+.franja .ic svg { width: 30px; }
+.franja .ic.oro { color: #e8b93c; background: rgba(232,185,60,0.12); }
+.franja small { display: block; font-size: 15px; color: var(--suave); }
+.franja b { display: block; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.franja span { display: block; font-size: 15px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barras { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin-top: 4px; }
+.barras i { width: 10px; border-radius: 2px; background: rgba(255,255,255,0.15); }
+.barras i.hoy { background: var(--acento); }
+.pildoras { position: absolute; right: 100px; bottom: 62px; display: flex; gap: 14px; }
+.pildora { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 22px 0 10px; border-radius: 38px; background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09); min-width: 0; }
+.pildora .cov { width: 56px; height: 56px; border-radius: 50%; flex: none; position: relative; }
+.pildora .cov .eq { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 16px; }
+.pildora .cov .eq i { width: 4px; height: 22px; border-radius: 1px; background: #fff; transform-origin: bottom; animation: dial-eq 0.9s ease-in-out infinite alternate; }
+.pildora .cov .eq i:nth-child(2) { animation-delay: -0.3s; } .pildora .cov .eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes dial-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.pildora > div:not(.cov):not(.ctrl):not(.caras) { min-width: 0; }
+.pildora b { display: block; font-size: 19px; font-weight: 600; }
+.pildora span { display: block; font-size: 15px; color: var(--suave); white-space: nowrap; }
+.pildora .ctrl { display: flex; gap: 6px; margin-left: 6px; flex: none; }
+.pildora .ctrl i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.08); }
+.pildora .ctrl i.big { background: #fff; color: #0b1420; }
+.pildora .ctrl i svg { width: 15px; }
+.caras { display: flex; flex: none; }
+.caras i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 700 16px 'Bahnschrift'; font-style: normal; color: #fff; box-shadow: 0 0 0 3px #13253a; margin-left: -10px; }
+.caras i:first-child { margin-left: 0; }
+.caras i.habla { animation: dial-voz 1.4s ease-in-out infinite; }
+@keyframes dial-voz { 0%, 100% { box-shadow: 0 0 0 3px #3ac06a; } 50% { box-shadow: 0 0 0 3px #3ac06a, 0 0 16px #3ac06a; } }
+.pista { position: absolute; right: 100px; bottom: 22px; font: 400 17px 'Bahnschrift'; color: #5f7287; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<nav class="riel" id="riel"></nav>
+<div class="dial" id="dial"><svg class="arco" viewBox="0 0 900 1080" id="arco"></svg></div>
+<div class="marcada-info" id="info"></div>
+<div class="tele"><div class="pantalla" id="pantalla"><div class="imagen"><div class="canales"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="titulo" id="teleTitulo"></div></div></div><div class="pie" id="pie"></div></div>
+<div class="franja" id="franja"></div>
+<div class="pildoras" id="pildoras"></div>
+<div class="pista">↑ ↓ girar el dial · Enter entrar · ← la barra de la izquierda · A ajustes</div>
+
+<script src="datos.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+$('#riel').innerHTML = `<div class="yo">CM</div><div class="b sel">${I.pad}</div><div class="b">${I.resumen}<kbd>R</kbd></div><div class="b">${I.ordenar}<kbd>O</kbd></div><div class="b fin">${I.ajustes}<kbd>A</kbd></div>`;
+
+// ---------- El dial: centro del círculo fuera de la pantalla, a la izquierda ----------
+const N = D.consolas.length;
+const CX = -420, CY = 540, R = 860;
+const pos = (deg, r = R) => [CX + r * Math.cos((deg * Math.PI) / 180), CY + r * Math.sin((deg * Math.PI) / 180)];
+// Ángulo según la distancia a la aguja (k puede tener decimales mientras gira): la marcada es grande, sus vecinas van a 18°
+const ang = (k) => Math.sign(k) * (18 * Math.min(Math.abs(k), 1) + Math.max(Math.abs(k) - 1, 0) * 15);
+// Marcas del dial (giran con el arco) y la aguja (fija)
+let marcas = '';
+for (let d = -90; d <= 90; d += 3) marcas += `<line data-d="${d}" stroke-width="${d % 15 === 0 ? 3 : 2}" />`;
+const [ax1, ay1] = pos(0, R - 150);
+const [ax2, ay2] = pos(0, R - 30);
+$('#arco').innerHTML = `<circle cx="${CX}" cy="${CY}" r="${R - 40}" fill="none" stroke="rgba(234,242,250,0.14)" stroke-width="2"/><g id="marcas" stroke="var(--marca-dial)">${marcas}</g>
+  <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="var(--acento)" stroke-width="5" stroke-linecap="round"/><circle cx="${ax2}" cy="${ay2}" r="7" fill="var(--acento)"/>`;
+$('#dial').insertAdjacentHTML('beforeend', D.consolas.map((x) => `<div class="nombre">${x.nombre}<small>${x.anio}</small></div>`).join(''));
+const nombres = [...document.querySelectorAll('.nombre')];
+// Tamaño máximo de cada nombre al pasar por la aguja: 118 px, o menos si es largo (no puede pasar de 420 px de ancho: después viene la tele)
+const TOPE = nombres.map((el) => {
+  el.style.fontSize = '118px';
+  el.style.fontWeight = 600;
+  el.querySelector('small').style.display = 'none';
+  const w = el.getBoundingClientRect().width;
+  el.querySelector('small').style.display = '';
+  return Math.min(118, Math.floor(118 * (420 / w)));
+});
+const lineas = [...document.querySelectorAll('#marcas line')];
+
+let giro = D.marcada; // dónde está el dial (con decimales mientras gira)
+function dibujar() {
+  nombres.forEach((el, i) => {
+    let k = i - giro;
+    k = ((k + N / 2) % N + N) % N - N / 2; // da la vuelta: el dial no tiene fin
+    const d = ang(k);
+    const cerca = Math.max(0, 1 - Math.abs(k)); // 1 en la aguja, 0 a una consola de distancia
+    const [x, y] = pos(d, R + 14);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - cerca * 16}px`;
+    el.style.fontSize = `${40 + cerca * (TOPE[i] - 40)}px`;
+    el.style.fontWeight = cerca > 0.5 ? 600 : 300;
+    el.style.letterSpacing = `${-cerca * 3}px`;
+    el.style.opacity = Math.abs(d) > 52 ? 0 : Math.max(0.14, 1 - Math.abs(d) / 56);
+    el.querySelector('small').style.opacity = 1 - cerca;
+  });
+  // Las marcas giran con el dial (15° por consola)
+  const off = -giro * 15;
+  lineas.forEach((l) => {
+    const d = Number(l.dataset.d) + (((off % 3) + 3) % 3);
+    const largo = (Math.round(Number(l.dataset.d) + off) % 15 === 0) ? 26 : 12;
+    const [x1, y1] = pos(d, R - 40);
+    const [x2, y2] = pos(d, R - 40 - largo);
+    l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+  });
+}
+// Gira de a poco hasta la consola elegida
+let anim = null;
+function girarA(destino) {
+  cancelAnimationFrame(anim);
+  const desde = giro;
+  let hasta = destino;
+  if (hasta - desde > N / 2) hasta -= N; // por el camino más corto
+  if (desde - hasta > N / 2) hasta += N;
+  if (quieto) return (giro = destino), dibujar();
+  const t0 = performance.now();
+  const T = 620;
+  const paso = (t) => {
+    const p = Math.min(1, (t - t0) / T);
+    const e = 1 - Math.pow(1 - p, 3);
+    giro = desde + (hasta - desde) * e;
+    dibujar();
+    if (p < 1) anim = requestAnimationFrame(paso);
+    else (giro = ((destino % N) + N) % N), dibujar();
+  };
+  anim = requestAnimationFrame(paso);
+}
+function marcar(i, animar) {
+  const c = D.consolas[i];
+  document.documentElement.style.setProperty('--acento', c.color);
+  $('#info').innerHTML = `<div class="emp">${c.empresa} · ${c.anio}</div><div class="fila"><div class="entrar">Entrar <kbd>Enter</kbd></div><div class="dato">Último aquí: ${D.ultimo.nombre}</div></div>`;
+  $('#pie').textContent = `Así se ve el menú de la ${c.nombre}`;
+  $('#teleTitulo').textContent = `Menú de ${c.nombre}`;
+  if (animar && !quieto) {
+    for (const el of [$('#info'), $('#pantalla')]) {
+      el.classList.remove('cambia');
+      void el.offsetWidth;
+      el.classList.add('cambia');
+    }
+  }
+}
+dibujar();
+marcar(D.marcada, false);
+navegar((a, ahora) => (marcar(ahora, true), girarA(ahora)), ['ArrowUp', 'ArrowDown']);
+
+const max = Math.max(...D.semana.dias);
+$('#franja').innerHTML = `
+  <div><div class="cov" style="${portada(D.ultimo.colores)}"></div><div style="min-width:0"><small>Lo último que jugaste</small><b class="fit" data-min="15">${D.ultimo.nombre}</b><span>${D.ultimo.cuando} · ${D.ultimo.horas}</span></div></div>
+  <div><div class="ic">${I.resumen}</div><div><small>Esta semana</small><b class="num">${D.semana.total} h</b><div class="barras">${D.semana.dias.map((h, i) => `<i class="${i === D.semana.hoy ? 'hoy' : ''}" style="height:${Math.max(3, (h / max) * 30)}px"></i>`).join('')}</div></div></div>
+  <div><div class="ic oro">${I.trofeo}</div><div style="min-width:0"><small>Último logro · ${D.logros[0].cuando}</small><b class="fit" data-min="15">${D.logros[0].nombre}</b><span>${D.logros[0].juego} · 7 esta semana</span></div></div>`;
+$('#pildoras').innerHTML = `
+  <div class="pildora" style="max-width:520px"><div class="cov" style="${portada(D.musica.colores)}"><div class="eq"><i></i><i></i><i></i></div></div><div><b class="fit" data-min="14" style="max-width:250px">${D.musica.titulo}</b><span>${D.musica.artista} · ${D.musica.avance}</span></div><div class="ctrl"><i>${I.ant}</i><i class="big">${I.pausa}</i><i>${I.sig}</i></div></div>
+  <div class="pildora"><div class="caras">${D.amigos.lista.map((a) => `<i style="background:${a.color}">${a.nombre[0]}</i>`).join('')}</div><div><b>${D.amigos.total} amigos</b><span>${D.amigos.lista[0].nombre} juega</span></div></div>
+  <div class="pildora"><div class="caras">${D.grupo.personas.map((p) => `<i class="${p.habla ? 'habla' : ''}" style="background:${p.color}">${p.nombre[0]}</i>`).join('')}</div><div><b>Grupo · ${D.grupo.canal}</b><span>Habla ${D.grupo.personas[0].nombre}</span></div></div>`;
+ajustar();
+</script>
+</body>
+</html>

@@ -122,9 +122,13 @@ menú principal**: con ← → eliges el estilo y con **Enter** lo confirmas (se
 deja como estaba). El menú toma el color de la consola marcada, pero sus sonidos son propios: los de cada consola
 (`mover.wav`, `elegir.wav`…) suenan recién dentro de ella.
 
-- **Estantería** (el que viene puesto): las consolas en una fila de tarjetas; la marcada crece y tiñe el fondo con su
-  color. ← → (o la rueda) para cambiar; Enter o clic para entrar. ↑ sube a los botones de arriba (**Resumen**,
-  **Ordenar** y **Ajustes**). Abajo: lo último que jugaste, tus horas de la semana y la canción que suena.
+- **Vitrina** (el que viene puesto; antes "Estantería"): las consolas de pie en una repisa de vidrio. ← → (o la rueda)
+  corren la repisa y la consola marcada sale al frente bajo un foco, con su placa (cuándo entraste por última vez) y el
+  botón **Entrar**; Enter o clic para entrar. ↑ sube a los botones de arriba (**Resumen**, **Ordenar** y **Ajustes**). En
+  la repisa de abajo, como objetos: la caja de lo último que jugaste (su carátula), tres trofeos con tus **logros más
+  recientes** (oro, plata o bronce según qué tan raros son; salen de los últimos juegos con logros que jugaste), el vinilo
+  de la música (gira mientras suena; con el mouse: anterior, pausa y siguiente), las fotos de los amigos de Steam en
+  línea, la radio del **Grupo** de Discord (late la ficha de quien habla) y tus horas de la semana día por día.
 - **Panel** (oscuro): la lista de consolas a la izquierda (↑ ↓ o ← →; ↓ desde la última baja a **Resumen**, **Ordenar** y
   **Ajustes**), la consola marcada en grande al centro con sus colores y los juegos que jugaste hace poco, y a la derecha la
   hora, la canción que suena (con sus botones, para el mouse), los amigos de Steam en línea y tus horas de la semana. Aquí los
@@ -225,7 +229,7 @@ NostalHub. También puedes poner los archivos a mano:
 | `caratula.jpg` / `caratula.png` | Xbox 360 (y PS Vita) | Carátula vertical de la caja (2:3, ej. 600×900). En la Vita se usa para la burbuja si no hay `burbuja.png` |
 | `burbuja.png` / `burbuja.jpg` | PS Vita | La imagen de la **burbuja redonda** (cuadrada, ej. 512×512; se recorta en círculo) |
 | `cuadrado.png` / `cuadrado.jpg` | Switch y 3DS | El **cuadro del juego** en la Switch y su **icono** en la 3DS (cuadrado, ej. 1024×1024). Si no está, se arma con el fondo y el logo |
-| `miniatura.png` / `miniatura.jpg` | Menú principal (Panel, Estantería…) | El **cuadro del juego** en el menú principal, sin entrar a una consola (cuadrado, ej. 600×600). Si no está, se arma con el fondo y el logo |
+| `miniatura.png` / `miniatura.jpg` | Menú principal (Panel, Vitrina…) | El **cuadro del juego** en el menú principal, sin entrar a una consola (cuadrado, ej. 600×600). Si no está, se arma con el fondo y el logo |
 | `icono.png` / `icono.jpg` | PS3 | El **icono del juego** en el menú de la PS3 (rectangular, **320×176**). Si no está, se usa la cabecera de Steam |
 | `musica.mp3` | Wii y PS3 | La música del juego, en vez de la de la consola: en la Wii suena en la **pantalla de su canal**, y en la PS3 **al quedarte sobre el juego**. También `.ogg`, `.m4a`, `.wav`. Ideal 30 a 60 segundos; se repite |
 | `descripcion.txt` | Todas | La descripción del juego (reemplaza la de Steam) |
@@ -883,7 +887,7 @@ juegos. En el selector, **△** ordena las consolas y **Options** abre los Ajust
 
 | Dónde | Teclas |
 |---|---|
-| Selector de consolas | Flechas elegir (Estantería: ← →, y ↑ a los botones de arriba) · Enter entrar · **A** ajustes · **O** ordenar las consolas · **R** resumen de horas · **Esc** pregunta si cerrar la app (Esc otra vez = cerrar) |
+| Selector de consolas | Flechas elegir (Vitrina: ← →, y ↑ a los botones de arriba) · Enter entrar · **A** ajustes · **O** ordenar las consolas · **R** resumen de horas · **Esc** pregunta si cerrar la app (Esc otra vez = cerrar) |
 | Resumen de horas | ← → semana, mes, año o todo · **Q / E** período anterior o siguiente · Esc cerrar |
 | Recortar una imagen | Flechas mover · **Q / E** o la rueda cambiar el tamaño · **O** forma · **I** usar completa · Enter recortar y guardar · Esc cancelar |
 | Cualquier consola | **Clic derecho** sobre un juego, o **I** con el juego marcado: cambiar imágenes y descripción · **F3** FPS · **Ctrl + Alt + Shift + L** logro de prueba |

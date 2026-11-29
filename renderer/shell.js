@@ -929,7 +929,7 @@
       return;
     }
     if (mode !== 'selector') return;
-    if (style && style.key(e)) return; // el estilo usa algunas teclas (por ejemplo ← → en la Estantería)
+    if (style && style.key(e)) return; // el estilo usa algunas teclas (por ejemplo ← → en la Vitrina)
     if (e.key === 'Escape') openQuit();
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') select(index - 1);
     else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') select(index + 1);

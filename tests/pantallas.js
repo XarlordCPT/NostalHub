@@ -222,12 +222,12 @@ const GENERALES = {
   selector: { pasos: [], ve: '#selector' },
   'atajos-musica': { pasos: [espera(400), ATAJOS, espera(500)], ve: '#selector .ms-keys .ms-row.sel' }, // Ajustes → Sonido → Atajos, desde el menú principal
   resumen: { pasos: [k('r')], ve: '#stats:not([hidden])' },
-  'selector-derecha': { pasos: [k('ArrowRight', 3), espera(500)], ve: '.he-card.sel[data-id="ps4"]' },
-  'selector-botones': { pasos: [k('ArrowUp'), k('ArrowRight', 2)], ve: '.he-pill.kf[data-a="cfg"]' },
+  'selector-derecha': { pasos: [k('ArrowRight', 3), espera(500)], ve: '.vit-caja.sel[data-id="ps4"]' },
+  'selector-botones': { pasos: [k('ArrowUp'), k('ArrowRight', 2)], ve: '.vit-btn.kf[data-a="cfg"]' },
   ajustes: { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight')], ve: '.hc-opt.kf' },
   'ajustes-salir': { pasos: [k('a'), espera(600), k('Enter'), k('ArrowDown', 3), k('Enter')], ve: '.hc-opt.ask' },
   'ajustes-estilo': { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight'), k('ArrowRight')], ve: '.hc-opt.pending' }, // elegido, sin aplicar
-  'ajustes-estilo-esc': { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight'), k('ArrowRight'), k('Escape'), k('Escape'), espera(700)], ve: '#selector[data-style="estanteria"] .he-card.sel' }, // Esc: queda como estaba
+  'ajustes-estilo-esc': { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight'), k('ArrowRight'), k('Escape'), k('Escape'), espera(700)], ve: '#selector[data-style="estanteria"] .vit-caja.sel' }, // Esc: queda como estaba
   // Estilo Panel (index.html?estilo=panel)
   panel: { query: { estilo: 'panel' }, pasos: [], ve: '.hp-c.sel' },
   'panel-derecha': { query: { estilo: 'panel' }, pasos: [k('ArrowRight', 3), espera(500)], ve: '.hp-c.sel[data-id="ps4"]' },
@@ -247,7 +247,7 @@ const GENERALES = {
   'panel-imagen': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.hp-g').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(400), clic('.ge-ci[data-i="0"]')], ve: '#selector .ge-wrap .ge-slot' },
   // Abrir la app con el Clásico ya guardado (pasó: el selector quedaba vacío, solo el fondo)
   'inicio-clasico': { query: { estilo: 'clasico' }, pasos: [], ve: '#selector[data-style="clasico"] .sel-item.active' },
-  // ← desde Estantería: el último estilo (Clásico)
+  // ← desde la Vitrina: el último estilo (Clásico)
   'selector-clasico': { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight'), k('ArrowLeft'), k('Enter'), espera(1200)], ve: '#selector[data-style="clasico"] .sel-item.active' },
 };
 

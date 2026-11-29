@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Menú 2.0 · Panel → Guía de canales</title>
+<!-- Boceto del estilo Panel renovado, como la guía de canales de una tele: las consolas son los canales (izquierda), al
+     centro la pantalla "en el aire" teñida con el color de la consola, y a la derecha lo que pasa en vivo. Los paneles
+     van hundidos en el marco (como en un aparato), no como tarjetas flotando. Tipografía: Segoe UI Variable (Windows).
+     Interactivo: ← → (o ↑ ↓) cambian de canal. Movimiento propio: cambio de canal con un parpadeo de tele y el color de
+     la pantalla pasa al de la consola nueva; la marca de la lista se desliza al canal elegido. Detalles vivos: ecualizador
+     de la música y la voz de quien habla en el Grupo. -->
+<style>
+@property --acento { syntax: '<color>'; inherits: true; initial-value: #34bfed; }
+:root {
+  --fondo: #0f1520;
+  --marco: #151d2b;
+  --hundido: #0b111a;
+  --tinta: #e8eef6;
+  --suave: #8b98aa;
+  --linea: rgba(255, 255, 255, 0.07);
+  --acento: #34bfed;
+  --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  transition: --acento 0.5s ease;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; display: grid; grid-template-columns: 372px 1fr 420px; background: var(--fondo); color: var(--tinta);
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; }
+.d { font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
+.hueco { background: var(--hundido); border-radius: 22px; box-shadow: inset 0 2px 0 rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.04), 0 1px 0 rgba(255,255,255,0.05); }
+h3 { margin: 0 0 14px; font-size: 19px; font-weight: 600; color: var(--suave); display: flex; align-items: center; gap: 10px; }
+h3 svg { width: 22px; height: 22px; }
+h3 small { margin-left: auto; font-weight: 500; font-size: 17px; }
+
+/* ---------- Canales ---------- */
+.canales { background: var(--marco); padding: 46px 26px 30px; display: flex; flex-direction: column; border-right: 1px solid var(--linea); }
+.marca { font-size: 34px; font-weight: 700; padding: 0 14px 22px; }
+.lista { position: relative; display: flex; flex-direction: column; gap: 4px; }
+/* La marca del canal elegido se desliza de una fila a otra */
+.indicador { position: absolute; left: 0; right: 0; height: 56px; border-radius: 14px; transition: top 0.45s var(--ease);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acento) 26%, #16202e), #1a2333); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acento) 70%, transparent); }
+.canal { position: relative; display: grid; grid-template-columns: 42px 6px 1fr auto; align-items: center; gap: 14px; height: 56px; padding: 0 16px 0 10px; border-radius: 14px; font-size: 22px; }
+.canal .n { font: 600 18px 'Segoe UI Variable Display'; color: #5e6b7d; text-align: right; font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.canal .c { width: 6px; height: 28px; border-radius: 3px; background: var(--c); }
+.canal .a { font-size: 16px; color: #5e6b7d; font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.canal.sel .n { color: var(--c); }
+.canal.sel .a { color: var(--tinta); }
+.atajos { margin-top: auto; border-top: 1px solid var(--linea); padding-top: 18px; display: flex; flex-direction: column; gap: 2px; }
+.atajo { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; font-size: 20px; color: #c7d1dd; border-radius: 12px; }
+.atajo svg { width: 24px; height: 24px; color: var(--suave); }
+.atajo kbd { margin-left: auto; font: 600 14px 'Segoe UI Variable Text'; color: var(--suave); border: 1.5px solid #334052; border-radius: 6px; padding: 1px 7px; }
+
+/* ---------- En el aire ---------- */
+.centro { padding: 40px 36px 34px; display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.aire { position: relative; height: 520px; border-radius: 30px; overflow: hidden; padding: 58px 64px; display: flex; flex-direction: column; justify-content: flex-end;
+  background: radial-gradient(ellipse 70% 90% at 78% 40%, color-mix(in srgb, var(--acento) 55%, transparent), transparent 70%), linear-gradient(135deg, #18324a, #0d1624 70%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 30px 60px -40px rgba(255,255,255,0.25), 0 30px 60px -30px rgba(0,0,0,0.7); }
+.aire::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 4px); pointer-events: none; }
+/* Estática del cambio de canal (solo durante el parpadeo) */
+.aire::after { content: ''; position: absolute; inset: -20%; opacity: 0; pointer-events: none;
+  background: repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.5) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 5px); }
+.aire .contenido { position: relative; }
+.aire.zap { animation: guia-zap 0.55s var(--ease) backwards; }
+.aire.zap::after { animation: guia-estatica 0.4s steps(4) backwards; }
+@keyframes guia-zap { 0% { transform: scaleY(0.02) scaleX(1.02); filter: brightness(3); } 18% { transform: scaleY(1.02); filter: brightness(1.8) contrast(0.7); } 40% { filter: brightness(1.15); } 100% { transform: none; filter: none; } }
+@keyframes guia-estatica { 0% { opacity: 0.9; transform: translate(0, 0); } 33% { opacity: 0.7; transform: translate(-3%, 2%); } 66% { opacity: 0.4; transform: translate(2%, -2%); } 100% { opacity: 0; } }
+.aire .pad { position: absolute; right: 64px; top: 52px; width: 270px; color: color-mix(in srgb, var(--acento) 85%, #fff); opacity: 0.95; filter: drop-shadow(0 0 30px color-mix(in srgb, var(--acento) 60%, transparent)); }
+.aire .senal { position: absolute; left: 64px; top: 52px; display: flex; align-items: center; gap: 12px; font-size: 19px; color: #d6e2ee; }
+.aire .senal i { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.aire .senal i b { width: 4px; border-radius: 1px; background: var(--acento); }
+.aire h1 { margin: 0; max-width: 760px; font: 600 132px/0.95 'Segoe UI Variable Display'; letter-spacing: -3px; white-space: nowrap; }
+.aire p { margin: 18px 0 0; font-size: 23px; color: #c3d0dd; max-width: 620px; line-height: 1.4; }
+.aire .fila { display: flex; align-items: center; gap: 24px; margin-top: 30px; }
+.aire .entrar { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 34px; border-radius: 31px; background: #fff; color: #0d1624; font: 700 25px 'Segoe UI Variable Display'; }
+.aire .entrar kbd { font: 600 14px 'Segoe UI Variable Text'; border: 1.5px solid rgba(13,22,36,0.3); border-radius: 6px; padding: 1px 7px; }
+.aire .dato { font-size: 19px; color: #c3d0dd; }
+.aire .dato b { color: #fff; font-weight: 600; }
+.bloques { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; flex: 1; min-height: 0; }
+.bloque { padding: 22px 24px; display: flex; flex-direction: column; min-width: 0; }
+.juegos { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.juego { min-height: 150px; min-width: 0; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 12px; font: 600 16px 'Segoe UI Variable Text'; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+.juego span { display: block; width: 100%; line-height: 1.2; }
+.juego small { position: absolute; top: 10px; right: 10px; font-size: 14px; padding: 2px 8px; border-radius: 8px; background: rgba(0,0,0,0.45); text-shadow: none; }
+.logro { display: grid; grid-template-columns: 50px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.logro .ic { width: 50px; height: 50px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--m) 18%, #0b111a); color: var(--m); }
+.logro .ic svg { width: 28px; }
+.logro b { display: block; font-size: 19px; font-weight: 600; }
+.logro span { font-size: 16px; color: var(--suave); }
+.logro em { font-style: normal; font-size: 15px; color: var(--suave); text-align: right; }
+.oro { --m: #e8b93c; } .plata { --m: #b7c2cc; } .bronce { --m: #d08b54; }
+.resumen-logros { margin-top: auto; display: flex; gap: 26px; padding-top: 14px; }
+.resumen-logros div b { display: block; font: 600 34px 'Segoe UI Variable Display'; }
+.resumen-logros div span { font-size: 15px; color: var(--suave); }
+.resumen-logros .barra { flex: 1; align-self: center; height: 8px; border-radius: 4px; background: #243041; overflow: hidden; }
+.resumen-logros .barra i { display: block; height: 100%; width: 44%; background: linear-gradient(90deg, #e8b93c, #f5d77a); }
+
+/* ---------- En vivo ---------- */
+.vivo-col { background: var(--marco); border-left: 1px solid var(--linea); padding: 34px 26px 26px; display: flex; flex-direction: column; gap: 14px; }
+.reloj b { display: block; font: 300 72px/1 'Segoe UI Variable Display'; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.reloj b small { font-size: 30px; letter-spacing: 0; margin-left: 8px; }
+.reloj span { font-size: 20px; color: var(--suave); }
+.panel { padding: 16px 20px; }
+.panel h3 { margin-bottom: 10px; }
+.eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; margin-left: auto; }
+.eq i { width: 4px; height: 100%; border-radius: 1px; background: var(--acento); transform-origin: bottom; animation: guia-eq 0.9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; } .eq i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes guia-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.musica .fila { display: flex; gap: 16px; align-items: center; }
+.musica .fila > div:last-child { min-width: 0; flex: 1; }
+.musica .cov { width: 68px; height: 68px; border-radius: 12px; flex: none; }
+.musica b { display: block; font-size: 21px; font-weight: 600; }
+.musica span { font-size: 17px; color: var(--suave); }
+.prog { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums; }
+.prog div { flex: 1; height: 5px; border-radius: 3px; background: #243041; }
+.prog div i { display: block; height: 100%; width: 33%; border-radius: 3px; background: var(--acento); }
+.ctrl { display: flex; justify-content: center; gap: 14px; }
+.ctrl i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #1b2535; color: var(--tinta); }
+.ctrl i svg { width: 18px; }
+.ctrl i.big { width: 56px; height: 56px; background: #fff; color: #0d1624; }
+.amigo { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 6px 0; }
+.amigo i { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font: 700 17px 'Segoe UI Variable Display'; font-style: normal; color: #fff; position: relative; }
+.amigo i::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: #3ac06a; box-shadow: 0 0 0 2.5px var(--hundido); }
+.amigo.juega i::after { background: #4f9dff; }
+.amigo b { display: block; font-size: 18px; font-weight: 600; }
+.amigo span { font-size: 15px; color: var(--suave); }
+.amigo.juega span { color: #8fc0ff; }
+.grupo .voces { display: flex; gap: 10px; align-items: center; }
+.grupo .voces i { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font: 700 16px 'Segoe UI Variable Display'; font-style: normal; color: #fff; }
+.grupo .voces i.habla { animation: guia-voz 1.4s ease-in-out infinite; }
+@keyframes guia-voz { 0%, 100% { box-shadow: 0 0 0 2.5px var(--hundido), 0 0 0 4.5px #3ac06a; } 50% { box-shadow: 0 0 0 2.5px var(--hundido), 0 0 0 4.5px #3ac06a, 0 0 18px #3ac06a; } }
+.grupo .voces span { font-size: 17px; color: var(--suave); margin-left: 6px; }
+.semana .tot { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.semana .tot b { font: 600 40px 'Segoe UI Variable Display'; }
+.semana .tot span { font-size: 16px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; }
+.semana .barras { display: flex; align-items: flex-end; gap: 10px; height: 64px; margin-top: 8px; }
+.semana .barras div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; color: var(--suave); }
+.semana .barras i { width: 100%; border-radius: 5px; background: #243041; }
+.semana .barras .hoy i { background: var(--acento); }
+.semana .barras .hoy { color: var(--tinta); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<aside class="canales">
+  <div class="marca">NostalHub</div>
+  <div class="lista" id="canales"><div class="indicador" id="indicador"></div></div>
+  <div class="atajos" id="atajos"></div>
+</aside>
+
+<main class="centro">
+  <section class="aire" id="aire"></section>
+  <div class="bloques">
+    <section class="hueco bloque" id="recientes"></section>
+    <section class="hueco bloque" id="logros"></section>
+  </div>
+</main>
+
+<aside class="vivo-col">
+  <div class="reloj"><b class="d" id="hora"></b><span id="fecha"></span></div>
+  <section class="hueco panel musica" id="musica"></section>
+  <section class="hueco panel" id="amigos"></section>
+  <section class="hueco panel grupo" id="grupo"></section>
+  <section class="hueco panel semana" id="semana"></section>
+</aside>
+
+<script src="datos.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+$('#canales').insertAdjacentHTML('beforeend', D.consolas.map((x, i) => `<div class="canal" style="--c:${x.color}"><span class="n">${i + 1}</span><span class="c"></span><span>${x.nombre}</span><span class="a">${x.anio}</span></div>`).join(''));
+const canales = [...document.querySelectorAll('.canal')];
+$('#atajos').innerHTML = [['resumen', 'Resumen de horas', 'R'], ['ordenar', 'Ordenar canales', 'O'], ['ajustes', 'Ajustes', 'A']].map(([i, t, k]) => `<div class="atajo">${I[i]}${t}<kbd>${k}</kbd></div>`).join('');
+
+function sintonizar(i, animar) {
+  const c = D.consolas[i];
+  document.documentElement.style.setProperty('--acento', c.color);
+  canales.forEach((el, k) => el.classList.toggle('sel', k === i));
+  $('#indicador').style.top = `${canales[i].offsetTop}px`;
+  const aire = $('#aire');
+  aire.innerHTML = `<div class="senal"><i><b style="height:6px"></b><b style="height:10px"></b><b style="height:14px"></b><b style="height:18px"></b></i>Canal ${i + 1} · ${c.empresa}, ${c.anio}</div><div class="pad">${I.pad}</div>
+    <div class="contenido"><h1 class="fit" data-min="80">${c.nombre}</h1><p>${c.frase}</p>
+    <div class="fila"><div class="entrar">Entrar <kbd>Enter</kbd></div><div class="dato">Último aquí: <b>${D.ultimo.nombre}</b>, ${D.ultimo.cuando}</div></div></div>`;
+  ajustar(aire);
+  if (animar && !quieto) {
+    aire.classList.remove('zap');
+    void aire.offsetWidth;
+    aire.classList.add('zap');
+  }
+}
+$('#indicador').style.transition = 'none';
+sintonizar(D.marcada, false);
+requestAnimationFrame(() => requestAnimationFrame(() => ($('#indicador').style.transition = '')));
+navegar((a, ahora) => sintonizar(ahora, true));
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: e.key === 'ArrowUp' ? 'ArrowLeft' : 'ArrowRight' }));
+});
+
+$('#recientes').innerHTML = `<h3>${I.pad}Jugados hace poco</h3><div class="juegos">${D.recientes.map((g) => `<div class="juego" style="${portada(g.colores)}"><small>${g.horas}</small><span>${g.nombre}</span></div>`).join('')}</div>`;
+$('#logros').innerHTML = `<h3>${I.trofeo}Logros recientes</h3>${D.logros.map((l) => `<div class="logro ${l.tipo}"><div class="ic">${I.trofeo}</div><div><b>${l.nombre}</b><span>${l.juego} · ${l.rareza}</span></div><em>${l.cuando}</em></div>`).join('')}
+  <div class="resumen-logros"><div><b>7</b><span>esta semana</span></div><div class="barra"><i></i></div><div><b>213</b><span>de 488 en total</span></div></div>`;
+$('#hora').innerHTML = `${D.hora}<small>${D.ampm}</small>`;
+$('#fecha').textContent = D.fecha;
+$('#musica').innerHTML = `<h3>${I.musica}Suena en ${D.musica.app}<span class="eq"><i></i><i></i><i></i><i></i></span></h3><div class="fila"><div class="cov" style="${portada(D.musica.colores)}"></div><div><b class="fit" data-min="14">${D.musica.titulo}</b><span>${D.musica.artista}</span></div></div>
+  <div class="prog">${D.musica.avance}<div><i></i></div>${D.musica.total}</div><div class="ctrl"><i>${I.ant}</i><i class="big">${I.pausa}</i><i>${I.sig}</i></div>`;
+$('#amigos').innerHTML = `<h3>${I.amigos}Amigos<small>${D.amigos.total} en línea</small></h3>` + D.amigos.lista.slice(0, 3).map((a) => `<div class="amigo${a.juega ? ' juega' : ''}"><i style="background:${a.color}">${a.nombre[0]}</i><div><b>${a.nombre}</b><span>${a.estado}</span></div></div>`).join('');
+$('#grupo').innerHTML = `<h3>${I.grupo}Grupo · ${D.grupo.canal}<small>${D.grupo.personas.length}</small></h3><div class="voces">${D.grupo.personas.map((p) => `<i class="${p.habla ? 'habla' : ''}" style="background:${p.color}">${p.nombre[0]}</i>`).join('')}<span>Habla ${D.grupo.personas[0].nombre}</span></div>`;
+const max = Math.max(...D.semana.dias);
+$('#semana').innerHTML = `<h3>${I.resumen}Esta semana</h3><div class="tot"><b class="d">${D.semana.total} h</b><span>Más jugado: ${D.semana.mas}</span></div>
+  <div class="barras">${D.semana.dias.map((h, i) => `<div class="${i === D.semana.hoy ? 'hoy' : ''}"><i style="height:${Math.max(5, (h / max) * 52)}px"></i>${D.semana.letras[i]}</div>`).join('')}</div>`;
+ajustar();
+</script>
+</body>
+</html>

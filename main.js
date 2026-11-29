@@ -1096,7 +1096,7 @@ ipcMain.handle('system:free-space', async () => {
 
 // Estilos del menú principal (renderer/inicio/ y el clásico de shell.js). El primero es el que viene puesto.
 const MENU_STYLES = [
-  ['estanteria', 'Estantería'],
+  ['estanteria', 'Vitrina'], // (antes "Estantería": el id se queda para no perder lo guardado)
   ['panel', 'Panel'],
   ['linea', 'Línea de tiempo'],
   ['rueda', 'Rueda y vista previa'],

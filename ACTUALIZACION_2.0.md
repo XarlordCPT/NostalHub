@@ -1,0 +1,144 @@
+# Actualización 2.0 de NostalHub
+
+Lista de todo lo que va en la 2.0: lo que conversó Cristóbal con Claude y lo que encontró la revisión independiente del
+proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]` cuando queda hecho y probado.
+
+**Orden acordado:** primero los bocetos de los 4 menús (lo que más interesa), después el resto.
+
+---
+
+## 1. Lo principal (conversado con Cristóbal)
+
+### Menús principales renovados
+- [x] Bocetos (mockups en HTML) de los 4 estilos: **Estantería, Panel, Línea de tiempo y Rueda y vista previa**. El
+      **Clásico queda como está** (es el primero: legado). Elegidos con nombres nuevos (`mockups/menus-2.0/`): Vitrina,
+      Guía de canales, Museo y Dial; los diseños antiguos se borran.
+- [ ] Mejor diseño y estética, cada estilo con su propia forma.
+  - [x] Estantería → **Vitrina**
+  - [ ] Panel → **Guía de canales**
+  - [ ] Línea de tiempo → **Museo**
+  - [ ] Rueda y vista previa → **Dial**
+- [ ] Los 4 muestran **la misma información**:
+  - la consola marcada
+  - el último juego
+  - las horas de la semana
+  - la música
+  - los amigos conectados
+  - el Grupo de Discord
+  - los logros recientes
+  - accesos a Ajustes, Resumen y Ordenar
+- [ ] Implementarlos después de elegir los bocetos.
+
+### Resumen de horas renovado
+- [ ] Las horas siguen en `estadisticas.db`: se cambia solo cómo se ven, **sin perder datos** (copia de la base antes de
+      tocar nada).
+- [ ] Lo que más importa: **logros sacados por día y por semana**, y los **juegos más jugados**, mejor ordenados y
+      más fáciles de leer.
+- [ ] También:
+  - horas por día
+  - a qué hora juegas más
+  - racha de días jugando
+  - horas por consola
+  - comparación con la semana anterior
+  - historial de cada juego
+
+### Radio propia (playlists de YouTube)
+- [ ] Pegar el enlace de una playlist de YouTube y que suene en NostalHub, como una "app de música" más, al lado de
+      Spotify.
+- [ ] Reproductor de YouTube **chico y visible**: YouTube no permite reproducir solo el audio con el video escondido.
+- [ ] Se controla desde el panel de música, la **barra de música encima del juego** y sus atajos. La barra muestra lo
+      que esté sonando: Spotify o la radio.
+
+### Ajustes cortos en "Jugando a…"
+- [ ] Un botón y una tecla en "Jugando a…" que abren una ventanita encima, con lo útil mientras juegas, **sin cerrar el
+      juego**:
+  - lugar, tamaño y mover la barra de música
+  - los atajos
+  - el volumen y la app de música
+
+### Revisión independiente del proyecto
+- [x] Un agente revisó el proyecto sin conocer la conversación (sus recomendaciones son las secciones 2, 3 y 4).
+- [x] Arreglado: los modpacks de Modrinth perdían su carpeta al reiniciar la app (`gameDir` en `normalizeGame` de
+      `src/config.js`), y sus progresos dejaban de salir. Se recuperó la carpeta de los dos modpacks.
+
+---
+
+## 2. Arreglos chicos
+
+- [ ] **La lista de juegos se redibuja cada 2 minutos aunque no cambie nada.**
+  - Dónde: `refreshSteamUser` → `pushGamesSoon` en `main.js`.
+  - Arreglo: mandarla solo si cambió.
+  - Por qué: así nació el "Cargando…" para siempre de la Switch, y causa tirones en todas las consolas.
+- [ ] **La barra de música y el aviso de logro salen en el mismo lugar** (arriba al centro en Wii, Xbox 360, 3DS y Xbox
+      One) y se pueden tapar. Esconder la barra mientras dura el aviso.
+- [ ] **Un logro recién ganado no aparece en la lista de logros abierta.**
+  - El aviso `steam:achievement` (`main.js`) se manda, pero nadie lo escucha: falta `onAchievement` en `preload.js`.
+  - Es también la base de "Logros del juego abierto en Jugando a…".
+- [ ] **El atajo del logro de prueba (Ctrl + Alt + Shift + L) queda tomado en todo Windows.** Se lo quita a cualquier
+      otro programa. Activarlo solo en modo desarrollo o con NostalHub activa.
+- [ ] **El reloj de "Jugando a…" vuelve a cero** al recargar o al salir y volver a entrar. Usar la hora real de inicio
+      de la sesión (`playLog`).
+- [ ] **Documentación al día con las 9 consolas.**
+  - README: Xbox One en la tabla de consolas y Dolphin (Wii) en la de emuladores.
+  - MANUAL: Xbox One en el mapa de carpetas, en los nombres de carpeta, en las tablas de Música, Grupo, Ajustes,
+    Ordenar, Logros y Amigos, y en los avisos de logro. Falta la Wii donde se habla de buscar juegos de emulador.
+  - `LEEME.txt` de `personalizar\`: falta `caratula`, `burbuja` y `cuadrado`, y `musica.mp3` también sirve en la Wii.
+  - El texto de "Logros sobre el juego" dice solo Steam: también sirve con RetroAchievements y Minecraft.
+- [ ] **Buscar juego y Juego al azar en todas las consolas.**
+  - Hoy, buscar está solo en Wii y PS4, y al azar en Wii, Xbox 360, PS4 y Vita.
+  - Hacerlo con una ventanita común, como la de la cola de música.
+- [ ] **PS4 y Xbox 360: amigos con el ayudante común.** Hoy los piden con código propio en vez de `U.friendsFeed`.
+
+---
+
+## 3. Funciones nuevas recomendadas
+
+- [ ] **Logros del juego abierto en "Jugando a…"** (mediano). Mostrar:
+  - el avance ("23 de 50")
+  - los logros sacados en esta sesión
+  - 3 o 4 de los que faltan, empezando por los más comunes
+
+  Se hace con un panel común, como el de la música.
+- [ ] **"Jugando a…" aunque el juego se abra fuera de NostalHub** (mediano). `trackTick` ya sabe qué juego de Steam está
+      abierto: avisar a la consola para que muestre su pantalla de juego (y la barra de música), sin volver a lanzarlo.
+- [ ] **Ocultar, quitar y renombrar juegos desde la app** (chico a mediano).
+  - Hoy hay que editar `config.json` a mano.
+  - Agregarlo al editor de clic derecho / tecla I.
+  - Agregar una lista "Juegos ocultos" en Ajustes → Juegos para volver a mostrarlos.
+- [ ] **Respaldo de datos** (chico a mediano).
+  - Copia diaria de `estadisticas.db` y `config.json` en `cache\respaldos`, guardando las últimas 7.
+  - "Exportar respaldo" en Ajustes → Archivos, **sin las claves**.
+- [ ] **Aviso de versión nueva** (chico). Revisar una vez al día la última versión en GitHub Releases y avisar con un
+      botón que abra la página. Además, una pantalla de "Novedades" al abrir una versión nueva.
+- [ ] **GameCube con Dolphin** (chico): consola 16 en RetroAchievements y arte de `Nintendo_-_GameCube`. **Más sistemas
+      con RetroArch** (SNES, NES, N64, GB/GBC): entradas como la de GBA, con su núcleo.
+- [ ] **Capturas de pantalla de Steam por juego** (mediano), como el Álbum de la Switch o las capturas de PS4 / Xbox One.
+      Una pestaña más en la ficha del juego. (Confirmar dónde las guarda Steam.)
+- [ ] **Agregar juegos de Epic solos** (mediano), sin acceso directo, leyendo los archivos que guarda el launcher de Epic.
+      (Confirmar dónde están.)
+
+---
+
+## 4. Riesgos
+
+- [ ] **Claves sin cifrar.**
+  - Steam, Discord, Spotify y RetroAchievements quedan en texto plano en AppData.
+  - Cifrarlas con `safeStorage` de Electron (usa la cuenta de Windows).
+  - Seguir aceptando una clave pegada a mano en el `.txt` y cifrarla al leerla, para que el manual siga valiendo.
+- [ ] **Las horas no tienen respaldo** y `node:sqlite` todavía no es definitivo en Node. Con el respaldo de la sección 3,
+      y probando la app empaquetada cada vez que se suba Electron.
+- [ ] **Sin aviso de actualizaciones y sin firma digital.** Lo primero lo resuelve el aviso de versión nueva. Firmar el
+      instalador es opcional y cuesta plata.
+- [ ] **Permisos del navegador sin limitar.** No hay `setPermissionRequestHandler`, así que Electron acepta solo pedidos
+      de micrófono, cámara o notificaciones. Negarlos por defecto (una línea).
+- [ ] **El editor de imágenes acepta cualquier ruta de archivo** (`game:custom-from` en `src/editor-juegos.js`). Hoy el
+      riesgo es bajo. Limitarlo a archivos arrastrados o elegidos en la ventana de Windows.
+- [ ] **Capturas de referencia de las pruebas.** No están en git y una mal guardada no se nota (pasó con la Xbox One).
+      Antes de la 2.0, revisarlas a ojo una vez en las 9 consolas.
+
+---
+
+## 5. Al terminar
+
+- [ ] `npm test` entero, y probar con la app real lo que toca `main.js` / `src/`.
+- [ ] Subir `version` a `2.0.0` en `package.json`, `MANUAL.md` con las novedades, `git tag v2.0.0`.

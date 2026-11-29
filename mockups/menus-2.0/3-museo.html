@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Menú 2.0 · Línea de tiempo → Museo</title>
+<!-- Boceto del estilo Línea de tiempo renovado, como una sala de museo: el nombre de la consola es el título de la sala
+     (serif grande), la consola en su pedestal, lo de todos los menús en fichas de sala al costado y los años grandes en
+     la línea de abajo. Tipografías: Sitka (serif) y Bahnschrift para los números (vienen con Windows).
+     Interactivo: ← → recorren los años. Movimiento propio: un punto de luz recorre la línea hasta la sala elegida, el
+     título aparece con un fundido y la consola sube a su pedestal. Detalles vivos: la luz del pedestal respira, el
+     ecualizador de la música y la voz de quien habla en el Grupo. -->
+<style>
+@property --acento { syntax: '<color>'; inherits: true; initial-value: #34bfed; }
+:root {
+  --muro: #241a15;
+  --muro2: #1a1310;
+  --papel: #f0e4cf;
+  --tinta-ficha: #2b211b;
+  --suave: #a8937a;
+  --bronce: #c9a45c;
+  --acento: #34bfed;
+  --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  transition: --acento 0.7s ease;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; position: relative; color: var(--papel); font-family: 'Sitka Text', Georgia, serif;
+  background: radial-gradient(ellipse 34% 60% at 52% 18%, rgba(255, 214, 150, 0.16), transparent 70%), linear-gradient(180deg, var(--muro) 0%, var(--muro2) 100%); }
+body::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: linear-gradient(180deg, #120d0b, #0d0907); border-top: 2px solid rgba(201, 164, 92, 0.25); }
+.num { font-family: 'Bahnschrift', sans-serif; font-variant-numeric: tabular-nums; }
+
+/* ---------- Arriba ---------- */
+.top { position: absolute; left: 110px; right: 110px; top: 50px; display: flex; align-items: center; gap: 30px; z-index: 2; }
+.marca { font: 600 30px 'Sitka Banner', Georgia, serif; letter-spacing: 1px; }
+.marca small { font: 400 17px 'Sitka Text'; color: var(--suave); margin-left: 14px; letter-spacing: 0; }
+.reloj { margin-left: auto; text-align: right; }
+.reloj b { font: 300 40px 'Bahnschrift'; }
+.reloj span { display: block; font-size: 17px; color: var(--suave); }
+.btn { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 20px; border-radius: 27px; font: 600 19px 'Bahnschrift'; color: var(--papel); box-shadow: inset 0 0 0 1.5px rgba(201, 164, 92, 0.45); }
+.btn svg { width: 22px; height: 22px; color: var(--bronce); }
+.btn kbd { font: 600 13px 'Bahnschrift'; color: var(--suave); border: 1.5px solid rgba(201, 164, 92, 0.4); border-radius: 5px; padding: 1px 6px; }
+
+/* ---------- La sala ---------- */
+.sala { position: absolute; left: 110px; top: 190px; width: 720px; z-index: 2; }
+.sala .rotulo { font: 400 22px 'Sitka Text'; color: var(--bronce); font-style: italic; }
+.sala h1 { margin: 6px 0 0; max-width: 700px; font: 600 178px/0.92 'Sitka Banner', Georgia, serif; letter-spacing: -4px; white-space: nowrap; }
+.sala p { margin: 26px 0 0; font-size: 25px; line-height: 1.5; color: #d9c9ae; max-width: 600px; }
+.sala .datos { display: flex; gap: 44px; margin-top: 30px; }
+.sala .datos div b { display: block; font: 600 40px 'Bahnschrift'; color: var(--papel); }
+.sala .datos div span { font-size: 17px; color: var(--suave); }
+.sala .cambia { animation: mus-titulo 0.7s var(--ease) backwards; }
+.sala .cambia + .cambia { animation-delay: 0.08s; }
+@keyframes mus-titulo { from { opacity: 0; filter: blur(6px); letter-spacing: 6px; } }
+.entrar { display: inline-flex; align-items: center; gap: 14px; margin-top: 36px; height: 66px; padding: 0 38px; border-radius: 33px; font: 700 25px 'Bahnschrift'; color: #2b1e10;
+  background: linear-gradient(180deg, #e7c98b, var(--bronce)); box-shadow: 0 14px 30px -14px rgba(201, 164, 92, 0.8); }
+.entrar kbd { font: 600 14px 'Bahnschrift'; border: 1.5px solid rgba(43, 30, 16, 0.35); border-radius: 6px; padding: 1px 7px; }
+
+/* Pedestal: la luz respira; la consola sube a su lugar al cambiar de sala */
+.pedestal { position: absolute; left: 860px; top: 280px; width: 360px; height: 490px; z-index: 1; }
+.pedestal .luz { position: absolute; left: 50%; top: -290px; width: 480px; height: 640px; transform: translateX(-50%); background: radial-gradient(ellipse 40% 55% at 50% 0%, rgba(255, 220, 160, 0.22), transparent 70%); animation: mus-respira 6s ease-in-out infinite; }
+@keyframes mus-respira { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+.pedestal .pieza { position: absolute; left: 50%; top: 70px; width: 250px; margin-left: -125px; color: var(--acento); filter: drop-shadow(0 0 34px color-mix(in srgb, var(--acento) 55%, transparent)); }
+.pedestal .pieza.sube { animation: mus-sube 0.8s var(--ease) 0.12s backwards; }
+@keyframes mus-sube { from { opacity: 0; transform: translateY(46px) scale(0.9); } }
+.pedestal .columna { position: absolute; left: 50%; bottom: 0; width: 230px; height: 210px; transform: translateX(-50%);
+  background: linear-gradient(90deg, #3a2c22, #5a4535 45%, #3a2c22); border-radius: 6px 6px 0 0; box-shadow: inset 0 14px 0 rgba(255,255,255,0.06); }
+.pedestal .columna::before { content: ''; position: absolute; left: -14px; right: -14px; top: -16px; height: 18px; border-radius: 4px; background: linear-gradient(180deg, #6d5442, #4a382b); }
+.pedestal .placa { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); min-width: 160px; padding: 6px 12px; border-radius: 3px; text-align: center; white-space: nowrap; background: linear-gradient(180deg, #d9b977, #a98846); color: #2b1e10; font: 600 15px 'Sitka Text'; }
+
+/* ---------- Fichas de sala (lo de todos los menús) ---------- */
+.fichas { position: absolute; right: 110px; top: 150px; width: 580px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; z-index: 2; }
+.ficha { background: var(--papel); color: var(--tinta-ficha); border-radius: 4px; padding: 12px 16px 12px; box-shadow: 0 16px 26px -18px rgba(0,0,0,0.85); position: relative; min-width: 0; }
+.ficha.ancha { grid-column: span 2; }
+.ficha h4 { margin: 0 0 6px; font: italic 400 16px 'Sitka Text'; color: #8a6d4a; display: flex; gap: 8px; align-items: center; }
+.ficha h4 svg { width: 18px; height: 18px; color: #8a6d4a; }
+.ficha b { display: block; font: 600 19px/1.2 'Sitka Text'; }
+.ficha span { display: block; font-size: 15px; color: #6f5c47; margin-top: 3px; }
+.ficha .fila { display: flex; gap: 12px; align-items: center; }
+.ficha .fila > div:not(.cov):not(.ctrl) { min-width: 0; flex: 1; }
+.cov { width: 50px; height: 50px; border-radius: 3px; flex: none; }
+.mini { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: 500 13px 'Bahnschrift'; color: #6f5c47; }
+.mini div { flex: 1; height: 4px; background: #d8c8ad; border-radius: 2px; }
+.mini div i { display: block; height: 100%; width: 33%; background: var(--tinta-ficha); border-radius: 2px; }
+.ctrl { display: flex; gap: 8px; margin-left: auto; flex: none; }
+.ctrl i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #e3d4ba; color: var(--tinta-ficha); }
+.ctrl i.big { background: var(--tinta-ficha); color: var(--papel); }
+.ctrl i svg { width: 14px; }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; margin-left: auto; }
+.eq i { width: 3px; height: 100%; background: #8a6d4a; transform-origin: bottom; animation: mus-eq 0.9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; } .eq i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes mus-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.caras { display: flex; gap: 6px; margin-top: 6px; }
+.caras i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font: 700 14px 'Bahnschrift'; font-style: normal; color: #fff; position: relative; }
+.caras i.habla { animation: mus-voz 1.4s ease-in-out infinite; }
+@keyframes mus-voz { 0%, 100% { box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px #3a9e5a; } 50% { box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px #3a9e5a, 0 0 12px #3a9e5a; } }
+.logro { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid #dccbae; }
+.logro:first-of-type { border-top: 0; }
+.logro > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.logro > div b, .logro > div span { display: inline; white-space: nowrap; margin: 0; }
+.logro svg { width: 22px; color: var(--m); }
+.logro b { font-size: 17px; }
+.logro em { font: 500 13px 'Bahnschrift'; font-style: normal; color: #8a6d4a; }
+.oro { --m: #b8891f; } .plata { --m: #8a96a0; } .bronce { --m: #a8693a; }
+.barras { display: flex; align-items: flex-end; gap: 6px; height: 40px; margin-top: 6px; }
+.barras i { flex: 1; border-radius: 2px; background: #d8c8ad; }
+.barras i.hoy { background: var(--tinta-ficha); }
+
+/* ---------- La línea del tiempo: las 9 a la vista; un punto de luz recorre la línea hasta la elegida ---------- */
+.linea { position: absolute; left: 0; right: 0; bottom: 56px; height: 170px; z-index: 2; }
+.linea .eje { position: absolute; left: 70px; right: 70px; top: 86px; height: 2px; background: linear-gradient(90deg, transparent, var(--bronce) 5%, var(--bronce) 95%, transparent); }
+.linea .luz { position: absolute; top: 87px; width: 220px; height: 120px; margin-left: -110px; margin-top: -60px; background: radial-gradient(ellipse 50% 50%, color-mix(in srgb, var(--acento) 35%, transparent), transparent 70%); transition: left 0.7s var(--ease); pointer-events: none; }
+.hito { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: 190px; transition: transform 0.5s var(--ease); }
+.hito .anio { font: 300 46px 'Bahnschrift'; color: #6e5a45; line-height: 1; transition: color 0.4s, font-size 0.5s var(--ease); }
+.hito .punto { width: 14px; height: 14px; border-radius: 50%; background: var(--bronce); margin-top: 22px; box-shadow: 0 0 0 5px var(--muro2); transition: background 0.4s, box-shadow 0.4s, transform 0.4s; }
+.hito .nom { margin-top: 18px; font: 400 18px 'Sitka Text'; color: var(--suave); white-space: nowrap; transition: color 0.4s; }
+.hito.sel { transform: translateX(-50%) translateY(-14px); }
+.hito.sel .anio { font-size: 60px; color: var(--papel); font-weight: 400; }
+.hito.sel .punto { background: var(--acento); box-shadow: 0 0 0 5px var(--muro2), 0 0 18px var(--acento); transform: scale(1.5); }
+.hito.sel .nom { color: var(--papel); font-weight: 600; }
+.pista { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font: 400 16px 'Bahnschrift'; color: #7d6a55; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<section class="sala" id="sala"></section>
+<div class="pedestal" id="pedestal"><div class="luz"></div><div class="pieza" id="pieza"></div><div class="columna"></div><div class="placa" id="placaPed"></div></div>
+<section class="fichas" id="fichas"></section>
+<div class="linea" id="linea"><div class="eje"></div><div class="luz" id="luzLinea"></div></div>
+<div class="pista">← → recorrer los años · Enter entrar · ↑ los botones de arriba · A ajustes · R resumen</div>
+
+<script src="datos.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+$('#top').innerHTML = `<div class="marca">NostalHub<small>Sala de consolas</small></div><div class="reloj"><b>${D.hora} ${D.ampm}</b><span>${D.fecha}</span></div>
+  ${[['resumen', 'Resumen', 'R'], ['ajustes', 'Ajustes', 'A']].map(([i, t, k]) => `<div class="btn">${I[i]}${t}<kbd>${k}</kbd></div>`).join('')}`;
+$('#pieza').innerHTML = I.pad;
+
+// La línea del tiempo, por año: las 9 a la vista, repartidas a lo ancho
+const porAnio = [...D.consolas].sort((a, b) => a.anio - b.anio);
+const X = (i) => 170 + i * ((1920 - 340) / (porAnio.length - 1));
+$('#linea').insertAdjacentHTML('beforeend', porAnio.map((x, i) => `<div class="hito" style="left:${X(i)}px"><div class="anio">${x.anio}</div><div class="punto"></div><div class="nom">${x.nombre}</div></div>`).join(''));
+const hitos = [...document.querySelectorAll('.hito')];
+let pos = porAnio.indexOf(D.consolas[D.marcada]);
+
+function sala(i, animar) {
+  const c = porAnio[i];
+  document.documentElement.style.setProperty('--acento', c.color);
+  hitos.forEach((h, k) => h.classList.toggle('sel', k === i));
+  $('#luzLinea').style.left = `${X(i)}px`;
+  const cls = animar && !quieto ? 'cambia' : '';
+  $('#sala').innerHTML = `<div class="rotulo ${cls}">Sala ${c.anio} · ${c.empresa}</div><h1 class="fit ${cls}" data-min="96">${c.nombre}</h1><p class="${cls}">${c.frase}</p>
+    <div class="datos"><div><b>${2026 - c.anio}</b><span>años</span></div><div><b>${c.anio >= 2011 ? '8.ª' : c.anio >= 2005 ? '7.ª' : '6.ª'}</b><span>generación</span></div><div><b>${D.ultimo.horas}</b><span>jugadas aquí</span></div></div>
+    <div class="entrar">Entrar a la sala <kbd>Enter</kbd></div>`;
+  $('#placaPed').textContent = `${c.nombre}, ${c.anio}`;
+  if (cls) {
+    const p = $('#pieza');
+    p.classList.remove('sube');
+    void p.offsetWidth;
+    p.classList.add('sube');
+  }
+  ajustar($('#sala'));
+}
+$('#luzLinea').style.transition = 'none';
+sala(pos, false);
+requestAnimationFrame(() => requestAnimationFrame(() => ($('#luzLinea').style.transition = '')));
+window.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!d) return;
+  pos = Math.max(0, Math.min(porAnio.length - 1, pos + d)); // la línea del tiempo no da la vuelta
+  sala(pos, true);
+});
+
+const max = Math.max(...D.semana.dias);
+$('#fichas').innerHTML = `
+  <div class="ficha"><h4>${I.pad}Lo último que jugaste</h4><div class="fila"><div class="cov" style="${portada(D.ultimo.colores)}"></div><div><b class="fit" data-min="14">${D.ultimo.nombre}</b><span>${D.ultimo.cuando} · ${D.ultimo.horas}</span></div></div></div>
+  <div class="ficha"><h4>${I.resumen}Esta semana</h4><b class="num" style="font-size:26px">${D.semana.total} horas</b><div class="barras">${D.semana.dias.map((h, i) => `<i class="${i === D.semana.hoy ? 'hoy' : ''}" style="height:${Math.max(3, (h / max) * 40)}px"></i>`).join('')}</div></div>
+  <div class="ficha ancha"><h4>${I.musica}Suena en ${D.musica.app}<span class="eq"><i></i><i></i><i></i><i></i></span></h4><div class="fila"><div class="cov" style="${portada(D.musica.colores)}"></div><div><b class="fit" data-min="14">${D.musica.titulo}</b><span>${D.musica.artista}</span></div>
+    <div class="ctrl"><i>${I.ant}</i><i class="big">${I.pausa}</i><i>${I.sig}</i></div></div><div class="mini">${D.musica.avance}<div><i></i></div>${D.musica.total}</div></div>
+  <div class="ficha ancha"><h4>${I.trofeo}Logros recientes</h4>${D.logros.map((l) => `<div class="logro ${l.tipo}">${I.trofeo}<div><b>${l.nombre}</b><span>${l.juego}</span></div><em>${l.cuando}</em></div>`).join('')}</div>
+  <div class="ficha"><h4>${I.amigos}Amigos en línea</h4><b>${D.amigos.total} conectados</b><span>${D.amigos.lista[0].nombre} juega Baldur's Gate 3</span><div class="caras">${D.amigos.lista.map((a) => `<i style="background:${a.color}">${a.nombre[0]}</i>`).join('')}</div></div>
+  <div class="ficha"><h4>${I.grupo}Grupo</h4><b>${D.grupo.canal}</b><span>${D.grupo.servidor} · habla ${D.grupo.personas[0].nombre}</span><div class="caras">${D.grupo.personas.map((p) => `<i class="${p.habla ? 'habla' : ''}" style="background:${p.color}">${p.nombre[0]}</i>`).join('')}</div></div>`;
+ajustar();
+</script>
+</body>
+</html>

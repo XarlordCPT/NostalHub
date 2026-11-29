@@ -132,5 +132,114 @@
     else showImage();
   }
 
-  window.HomeKit = { ICON, paintThumb, showConsole, visits, visit, recent, playedLine, hoursText, weekBars, live, profile };
+  // ---------- Menús 2.0 (Vitrina, Guía, Museo, Dial): lo que muestran todos ----------
+
+  // Texto que se achica solo: cada .fit de root baja su letra hasta caber en una línea (sin bajar de data-min px, o del
+  // 55 %); si igual no cabe, termina en "…". Llamarlo después de cambiar el texto (y al volver a mostrarse: escondido no
+  // se puede medir).
+  function fit(root) {
+    if (!root) return;
+    root.querySelectorAll('.fit').forEach((el) => {
+      el.style.fontSize = '';
+      el.style.whiteSpace = 'nowrap';
+      if (!el.clientWidth) return;
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      const min = Number(el.dataset.min) || Math.round(base * 0.55);
+      // El ancho real del texto (scrollWidth redondea y a veces medio píxel de más igual dejaba el "…"); la escala del
+      // escenario se descuenta
+      const range = document.createRange();
+      const escala = el.getBoundingClientRect().width / el.clientWidth || 1;
+      const sobra = () => {
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().width / escala > el.clientWidth - 0.5;
+      };
+      let size = base;
+      while (sobra() && size > min) {
+        size -= 1;
+        el.style.fontSize = `${size}px`;
+      }
+      el.style.overflow = 'hidden';
+      el.style.textOverflow = 'ellipsis';
+    });
+  }
+
+  // Logros recientes de los últimos juegos que jugaste (Steam y RetroAchievements). Usa la misma lista de logros de
+  // cada juego que las consolas (api.getAchievements). → { list: [{ name, icon, game, gameId, unlockTime, percent }],
+  // week (cuántos esta semana), done, total }
+  const ACH_GAMES = 6; // cuántos juegos recientes se revisan
+  const ACH_MS = 5 * 60 * 1000;
+  let achCache = null; // { key, at, value }
+  async function recentAchievements(api, games, max = 3) {
+    if (!api.getAchievements) return { list: [], week: 0 };
+    const pick = recent(games).filter((g) => g.hasAch && g.appId).slice(0, ACH_GAMES);
+    const key = pick.map((g) => `${g.appId}:${g.lastPlayed}`).join();
+    if (achCache && achCache.key === key && Date.now() - achCache.at < achCache.ms) return achCache.value;
+    const lists = await Promise.all(pick.map((g) => api.getAchievements(g.appId).catch(() => null)));
+    const fallo = lists.some((r) => !r || r.status === 'error'); // (Steam no respondió por un juego: se pregunta de nuevo pronto)
+    const all = [];
+    lists.forEach((r, i) => {
+      if (!r || r.status !== 'ok') return;
+      for (const a of r.list || []) if (a.done && a.unlockTime) all.push({ name: a.name, icon: a.icon, game: pick[i].name, gameId: pick[i].id, unlockTime: a.unlockTime, percent: a.percent });
+    });
+    all.sort((a, b) => b.unlockTime - a.unlockTime);
+    const monday = new Date();
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const sum = api.getAchievementSummary ? await api.getAchievementSummary().catch(() => null) : null;
+    const value = { list: all.slice(0, max), week: all.filter((a) => a.unlockTime >= monday.getTime()).length, done: sum ? sum.done : 0, total: sum ? sum.total : 0 };
+    achCache = { key, at: Date.now(), ms: fallo ? 30000 : ACH_MS, value };
+    return value;
+  }
+  // Oro, plata o bronce según qué tan raro es (el % de jugadores que lo tiene)
+  const achTier = (a) => (a && a.percent != null ? (a.percent < 10 ? 'oro' : a.percent < 35 ? 'plata' : 'bronce') : 'bronce');
+  // "Raro · 6 %" o "41 %"
+  const achRarity = (a) => (a && a.percent != null ? `${a.percent < 10 ? 'Raro · ' : ''}${String(Math.round(a.percent * 10) / 10).replace('.', ',')} %` : '');
+
+  // Amigos en línea y Grupo de Discord, en vivo mientras se ve el menú.
+  // on: { friends({ status, online, list }), party(partyView + members) }. → { visible(on), dispose() }
+  function social(api, on) {
+    let shown = true;
+    const feed = on.friends && U.friendsFeed ? U.friendsFeed(api) : null;
+    const offs = [];
+    const sendFriends = (d) => on.friends({ status: d.status, list: d.list || [], online: (d.list || []).filter((f) => f.state !== 0) });
+    if (feed) {
+      offs.push(feed.onChange(sendFriends));
+      sendFriends(feed.data);
+      feed.watch(true);
+    }
+    const party = (d) => d && shown && on.party && on.party(U.partyView(d));
+    if (on.party && api.onDiscord) offs.push(api.onDiscord(party));
+    if (on.party && api.discordWatch) api.discordWatch(true).then(party).catch(() => {});
+    else if (on.party) on.party(U.partyView({ status: 'no-config' }));
+    return {
+      visible(v) {
+        if (v === shown) return;
+        shown = v;
+        if (feed) feed.watch(v);
+        if (on.party && api.discordWatch) api.discordWatch(v).then((d) => v && party(d)).catch(() => {});
+      },
+      dispose() {
+        offs.forEach((off) => off && off());
+        if (feed) feed.dispose();
+        if (shown && on.party && api.discordWatch) api.discordWatch(false).catch(() => {});
+        shown = false;
+      },
+    };
+  }
+
+  // Letra que se lea encima de un color (botón del color de la consola): oscura sobre colores claros, blanca sobre oscuros
+  function textOn(color) {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(color || '').trim());
+    if (!m) return '#ffffff';
+    const n = parseInt(m[1], 16);
+    const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+    return lum > 0.55 ? '#0b2430' : '#ffffff';
+  }
+
+  // Botones de música del menú (anterior, reproducir/pausar, siguiente)
+  function musicKey(api, cmd) {
+    if (api.spotifyControl) api.spotifyControl(cmd).catch(() => {});
+  }
+
+  window.HomeKit = { ICON, paintThumb, showConsole, visits, visit, recent, playedLine, hoursText, weekBars, live, profile, fit, recentAchievements, achTier, achRarity, social, musicKey, textOn };
 })();
