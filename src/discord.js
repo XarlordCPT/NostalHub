@@ -290,7 +290,7 @@ class DiscordVoice {
     if (msg.nonce && this.pending.has(msg.nonce)) {
       const p = this.pending.get(msg.nonce);
       this.pending.delete(msg.nonce);
-      if (msg.evt === 'ERROR') p.reject(new Error((msg.data && msg.data.message) || 'Error de Discord'));
+      if (msg.evt === 'ERROR') p.reject(Object.assign(new Error((msg.data && msg.data.message) || 'Error de Discord'), { deDiscord: true }));
       else p.resolve(msg.data);
       return;
     }
@@ -394,6 +394,14 @@ class DiscordVoice {
     try {
       await this.send('AUTHENTICATE', { access_token: t.access_token });
     } catch (e) {
+      // Si la conexión se cortó a medias (cerraste la app, entraste a una consola, Discord tardó) el permiso sigue
+      // sirviendo: se vuelve a intentar. Solo se borra si Discord lo rechazó de verdad (antes se borraba siempre y había
+      // que aceptar el permiso otra vez).
+      if (!e.deDiscord) {
+        this.log(`no se pudo identificar (se reintenta): ${e.message}`);
+        this.disconnect();
+        return this.retryLater(5000);
+      }
       this.log(`permiso rechazado: ${e.message}`);
       try {
         fs.unlinkSync(this.tokenFile);

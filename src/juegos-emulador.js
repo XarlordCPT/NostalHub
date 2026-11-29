@@ -104,7 +104,7 @@ async function retroCheckLink(game, emu, before) {
   game.raId = last.id;
   nh.config.save();
   nh.pushGamesSoon();
-  await nh.retro.achievements(nh.retro.key(last.id));
+  await nh.retro.achievements(nh.retro.key(last.id), true);
   nh.sendSummary();
 }
 async function retroTick(game) {
@@ -122,7 +122,7 @@ async function retroTick(game) {
       setTimeout(async () => {
         try {
           if (!retroSession) await retroPoll();
-          if (raId) await nh.retro.achievements(nh.retro.key(raId));
+          if (raId) await nh.retro.achievements(nh.retro.key(raId), true);
           nh.sendSummary();
         } catch (e) {
           anotar('retro', e);

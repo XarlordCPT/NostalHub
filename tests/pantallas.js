@@ -233,10 +233,10 @@ const GENERALES = {
   'panel-derecha': { query: { estilo: 'panel' }, pasos: [k('ArrowRight', 3), espera(500)], ve: '.gu-canal.sel[data-id="ps4"]' },
   'panel-botones': { query: { estilo: 'panel' }, pasos: [k('ArrowDown', 9), k('ArrowDown', 2)], ve: '.gu-at.kf[data-a="cfg"]' },
   'panel-ajustes': { query: { estilo: 'panel' }, pasos: [k('a'), espera(600), k('ArrowRight', 2), k('ArrowDown'), k('ArrowRight')], ve: '.look-panel .hc-opt.pending' },
-  // Estilo Línea de tiempo (siempre por año; si empatan, por nombre: PS2, Xbox 360, PS3, Wii, 3DS, PS Vita, PS4, Xbox One, Switch)
-  linea: { query: { estilo: 'linea' }, pasos: [], ve: '.hl-c.sel' },
-  'linea-derecha': { query: { estilo: 'linea' }, pasos: [k('ArrowLeft', 9), k('ArrowRight', 3), espera(600)], ve: '.hl-c.sel[data-id="wii"]' },
-  'linea-botones': { query: { estilo: 'linea' }, pasos: [k('ArrowUp'), k('ArrowLeft')], ve: '.hl-pill.kf[data-a="stats"]' },
+  // Estilo Museo (antes Línea de tiempo; siempre por año; si empatan, por nombre: PS2, Xbox 360, PS3, Wii, 3DS, PS Vita, PS4, Xbox One, Switch)
+  linea: { query: { estilo: 'linea' }, pasos: [], ve: '.mu-hito.sel' },
+  'linea-derecha': { query: { estilo: 'linea' }, pasos: [k('ArrowLeft', 9), k('ArrowRight', 3), espera(600)], ve: '.mu-hito.sel[data-id="wii"]' },
+  'linea-botones': { query: { estilo: 'linea' }, pasos: [k('ArrowUp'), k('ArrowLeft')], ve: '.mu-btn.kf[data-a="stats"]' },
   'linea-ajustes': { query: { estilo: 'linea' }, pasos: [k('a'), espera(600), k('ArrowDown', 5), k('ArrowRight')], ve: '.look-linea .hc-opt.kf' },
   // Estilo Rueda y vista previa (la Wii tiene foto de su menú en los datos de prueba; las demás, no)
   rueda: { query: { estilo: 'rueda' }, pasos: [], ve: '.hr-w.n0[data-id="wii"]' },

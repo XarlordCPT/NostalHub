@@ -16,7 +16,7 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 - [ ] Mejor diseño y estética, cada estilo con su propia forma.
   - [x] Estantería → **Vitrina**
   - [x] Panel → **Guía de canales**
-  - [ ] Línea de tiempo → **Museo**
+  - [x] Línea de tiempo → **Museo**
   - [ ] Rueda y vista previa → **Dial**
 - [ ] Los 4 muestran **la misma información**:
   - la consola marcada

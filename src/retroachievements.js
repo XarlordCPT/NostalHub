@@ -10,6 +10,7 @@ const MEDIA = 'https://media.retroachievements.org';
 const LIST_MAX_AGE_MS = 7 * 24 * 3600 * 1000; // la lista de juegos casi no cambia y es grande: se guarda
 const TOTAL_MAX_AGE_MS = 6 * 3600 * 1000;
 const STEP_MS = 400; // entre consultas seguidas, para no abusar
+const ACH_MAX_AGE_MS = 60 * 1000; // los logros de un juego (ver achievements)
 
 // "Dragon Ball Z: Budokai 2" y "Dragon Ball Z - Budokai 2" tienen que coincidir
 function normalize(title) {
@@ -186,8 +187,22 @@ class RetroAchievements {
 
   // Los logros del juego y de sus subsets (ej. "Professor Oak Challenge"), cada subset como un set aparte.
   // done/total (y el 100 % del juego, su platino) son de todo: el juego base más sus subsets.
-  async achievements(key) {
+  // Se guardan 1 minuto (como los de Steam) y si ya se están pidiendo se espera esa misma respuesta: varias pantallas
+  // (el menú principal pide los logros recientes de varios juegos) llegaban a que RetroAchievements respondiera 429.
+  // fresh: sin la memoria (después de jugar, para ver los logros nuevos)
+  async achievements(key, fresh = false) {
     if (!this.connected) return { status: 'no-key', list: [] };
+    this.achCache = this.achCache || new Map();
+    const hit = this.achCache.get(key);
+    if (hit && (hit.pending || (!fresh && Date.now() - hit.at < ACH_MAX_AGE_MS))) return hit.pending || hit.value;
+    const pending = this.readAchievements(key);
+    this.achCache.set(key, { pending });
+    const value = await pending;
+    if (value.status === 'ok' || value.status === 'none') this.achCache.set(key, { at: Date.now(), value });
+    else this.achCache.delete(key);
+    return value;
+  }
+  async readAchievements(key) {
     try {
       const { d, items, players } = await this.progress(String(key).replace(/^ra-/, ''));
       if (!items.length) return { status: 'none', list: [] };
@@ -273,6 +288,7 @@ class RetroAchievements {
 
   // Suma el logro al total del juego y arma el aviso
   notice(key, { name, points, icon, gameName }) {
+    if (this.achCache) this.achCache.delete(key); // la lista guardada ya no tiene este logro
     const t = this.totals[key];
     if (t && t.done < t.total) this.setTotal(key, t.done + 1, t.total);
     const now = this.totals[key];

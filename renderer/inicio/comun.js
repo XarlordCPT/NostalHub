@@ -174,7 +174,9 @@
     const pick = recent(games).filter((g) => g.hasAch && g.appId).slice(0, ACH_GAMES);
     const key = pick.map((g) => `${g.appId}:${g.lastPlayed}`).join();
     if (achCache && achCache.key === key && Date.now() - achCache.at < achCache.ms) return achCache.value;
-    const lists = await Promise.all(pick.map((g) => api.getAchievements(g.appId).catch(() => null)));
+    // De a uno (todos a la vez, RetroAchievements respondía 429: demasiadas consultas)
+    const lists = [];
+    for (const g of pick) lists.push(await api.getAchievements(g.appId).catch(() => null));
     const fallo = lists.some((r) => !r || r.status === 'error'); // (Steam no respondió por un juego: se pregunta de nuevo pronto)
     const all = [];
     lists.forEach((r, i) => {
@@ -187,7 +189,7 @@
     monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     const sum = api.getAchievementSummary ? await api.getAchievementSummary().catch(() => null) : null;
     const value = { list: all.slice(0, max), week: all.filter((a) => a.unlockTime >= monday.getTime()).length, done: sum ? sum.done : 0, total: sum ? sum.total : 0 };
-    achCache = { key, at: Date.now(), ms: fallo ? 30000 : ACH_MS, value };
+    achCache = { key, at: Date.now(), ms: fallo ? 2 * 60 * 1000 : ACH_MS, value };
     return value;
   }
   // Oro, plata o bronce según qué tan raro es (el % de jugadores que lo tiene)

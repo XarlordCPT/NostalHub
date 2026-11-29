@@ -1098,7 +1098,7 @@ ipcMain.handle('system:free-space', async () => {
 const MENU_STYLES = [
   ['estanteria', 'Vitrina'], // (antes "Estantería": el id se queda para no perder lo guardado)
   ['panel', 'Guía de canales'], // (antes "Panel")
-  ['linea', 'Línea de tiempo'],
+  ['linea', 'Museo'], // (antes "Línea de tiempo")
   ['rueda', 'Rueda y vista previa'],
   ['clasico', 'Clásico'],
 ];

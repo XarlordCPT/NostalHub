@@ -256,6 +256,12 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - La portada de la canción solo se busca por internet si coincide la **misma canción**; si no, mejor ninguna.
 - El Grupo de Discord solo funciona para la cuenta dueña de la aplicación (y sus testers). La presencia va en otra
   conexión, con una aplicación pública cuyo ID va en el código (el ID no es secreto; el Client Secret sí).
+  El permiso guardado (`discord-token.json`) solo se borra si Discord responde ERROR a AUTHENTICATE (`e.deDiscord`): si la
+  conexión se corta a medias (cerrar la app, entrar a una consola) se reintenta. Antes se borraba y había que aceptarlo
+  otra vez; pasó al conectarse los menús 2.0 apenas abre la app. Las horas de `discord.log` y `nostalhub.log` son UTC.
+- RetroAchievements responde 429 si se le pregunta mucho seguido: `retro.achievements(key)` guarda cada juego 1 minuto (y
+  espera la misma respuesta si ya se está pidiendo); `fresh = true` después de jugar, y `notice` olvida la lista guardada.
+  Los logros recientes del menú (`HomeKit.recentAchievements`) se piden de a un juego.
 - RetroAchievements: en los juegos de emulador `appId` del renderer es `ra-<número>` (`achievementKey`) y `hasAch` dice
   si tiene logros: las pantallas usan `g.hasAch`, no `g.type === 'steam'`. La clave va en la dirección de la API: nunca
   escribas esa dirección en un registro. La API pregunta cada 45 s. RetroArch además avisa al instante: `startRetroLog` de `main.js` lo abre con
@@ -337,13 +343,13 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - Al elegir una canción de la cola se **salta hasta ella**.
 - El aviso de logro usa el estilo de la **última consola elegida**.
 - En pantalla completa la app también aparece en la barra de tareas de Windows (se puede apagar).
-- Menú principal con **estilos a elegir** (Ajustes → Pantalla): Vitrina (por defecto; id `estanteria`, antes Estantería), Guía de canales (id `panel`), Línea de tiempo, Rueda y vista
+- Menú principal con **estilos a elegir** (Ajustes → Pantalla): Vitrina (por defecto; id `estanteria`, antes Estantería), Guía de canales (id `panel`), Museo (id `linea`), Rueda y vista
   previa y Clásico (los mockups: `mockups/menu-principal/`; el 3, Mosaico, se descartó). Los Ajustes se abren también desde ahí (A).
   - La Rueda muestra una foto real del menú de cada consola: shell.js la pide 3,5 s después de entrar (`api.captureConsoleMenu`,
     `consoles:capture` en main.js → `cacheistas\<id>.jpg`) y se la pasa al estilo con `style.preview(id, url)`.
   - La miniatura de los juegos en el menú es su propia imagen (`thumb`, `miniatura.png`; `HomeKit.paintThumb`), **nunca el Canal**:
     a Cristóbal le gusta el canal con el logo encima del fondo. Sin miniatura: fondo + logo.
-  - Un estilo puede tener orden fijo (`fixedOrder: 'year'` en la Línea de tiempo: no se ordena ni se mueve) y `vertical: true`
+  - Un estilo puede tener orden fijo (`fixedOrder: 'year'` en el Museo: no se ordena ni se mueve) y `vertical: true`
     (Mover con ↑ ↓). Las visitas a cada consola las anota shell.js al entrar (`HomeKit.visit`), con cualquier estilo.
   - El menú principal es **aparte de las consolas**: toma el color de la consola marcada, pero los **sonidos son suyos**.
   - El estilo del menú (`confirmChange` en su opción) no cambia al moverse por los valores: se elige y se **confirma con

@@ -135,9 +135,12 @@ deja como estaba). El menú toma el color de la consola marcada, pero sus sonido
   y tus **logros recientes** (con cuántos sacaste esta semana y el total). A la derecha, en vivo: la hora, la canción que
   suena (con sus botones, para el mouse), los amigos de Steam en línea, el **Grupo** de Discord y tus horas de la semana.
   Aquí los Ajustes se abren al centro, con las secciones como pestañas (← →).
-- **Línea de tiempo**: las consolas ordenadas por año en una línea abajo (siempre por fecha de salida: aquí no se ordenan ni
-  se mueven). ← → recorren los años; arriba, la ficha de la consola marcada (qué tiene su menú, sus años, su generación y
-  cuándo entraste por última vez) y su imagen o modelo 3D sobre un pedestal. ↑ sube a **Resumen** y **Ajustes**.
+- **Museo** (antes "Línea de tiempo"): una sala de museo. Las consolas van por año en la línea de abajo (siempre por fecha
+  de salida: aquí no se ordenan ni se mueven, y la línea no da la vuelta); ← → recorren los años y un punto de luz viaja
+  hasta la sala elegida. El nombre de la consola es el título de la sala (con qué tiene su menú, sus años, su generación y
+  cuándo entraste por última vez), la consola está sobre su pedestal y, a la derecha, fichas de sala con lo último que
+  jugaste, la semana, la música, tus **logros recientes**, los amigos en línea y el **Grupo**. ↑ sube a **Resumen** y
+  **Ajustes**.
 - **Rueda y vista previa**: una barra de íconos a la izquierda (Consolas, Resumen, Ordenar y Ajustes; ← para ir a ella), las
   consolas en una rueda (↑ ↓) y a la derecha **cómo se ve su menú**: una foto que NostalHub saca sola unos segundos después de
   que entras a una consola (se guarda en `cacheistas\`). Hasta que entres una vez, se ve su imagen con su fondo.
