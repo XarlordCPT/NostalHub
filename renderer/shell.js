@@ -360,7 +360,7 @@
     Sound.startMusic(c.id);
     await flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' }).finished;
     mode = 'theme';
-    // Unos segundos después, una foto de su menú (la vista previa del estilo "Rueda"), si sigues ahí y no jugando
+    // Unos segundos después, una foto de su menú (la tele del estilo "Dial"), si sigues ahí y no jugando
     setTimeout(async () => {
       if (mode !== 'theme' || !theme || theme.id !== c.id || document.body.classList.contains('playing') || !api.captureConsoleMenu) return;
       const url = await api.captureConsoleMenu(c.id);

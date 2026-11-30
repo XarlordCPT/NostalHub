@@ -238,10 +238,10 @@ const GENERALES = {
   'linea-derecha': { query: { estilo: 'linea' }, pasos: [k('ArrowLeft', 9), k('ArrowRight', 3), espera(600)], ve: '.mu-hito.sel[data-id="wii"]' },
   'linea-botones': { query: { estilo: 'linea' }, pasos: [k('ArrowUp'), k('ArrowLeft')], ve: '.mu-btn.kf[data-a="stats"]' },
   'linea-ajustes': { query: { estilo: 'linea' }, pasos: [k('a'), espera(600), k('ArrowDown', 5), k('ArrowRight')], ve: '.look-linea .hc-opt.kf' },
-  // Estilo Rueda y vista previa (la Wii tiene foto de su menú en los datos de prueba; las demás, no)
-  rueda: { query: { estilo: 'rueda' }, pasos: [], ve: '.hr-w.n0[data-id="wii"]' },
-  'rueda-sin-foto': { query: { estilo: 'rueda' }, pasos: [k('ArrowDown', 2), espera(600)], ve: '.hr-w.n0[data-id="x360"]' },
-  'rueda-barra': { query: { estilo: 'rueda' }, pasos: [k('ArrowLeft'), k('ArrowDown', 3)], ve: '.hr-r.kf[data-a="cfg"]' },
+  // Estilo Dial (antes Rueda y vista previa; la Wii tiene foto de su menú en los datos de prueba; las demás, no)
+  rueda: { query: { estilo: 'rueda' }, pasos: [], ve: '.di-nombre.sel[data-id="wii"]' },
+  'rueda-sin-foto': { query: { estilo: 'rueda' }, pasos: [k('ArrowDown', 2), espera(600)], ve: '.di-nombre.sel[data-id="x360"]' },
+  'rueda-barra': { query: { estilo: 'rueda' }, pasos: [k('ArrowLeft'), k('ArrowDown', 3)], ve: '.di-b.kf[data-a="cfg"]' },
   'rueda-ajustes': { query: { estilo: 'rueda' }, pasos: [k('a'), espera(600), k('ArrowDown', 3), k('Enter')], ve: '.look-rueda .hc-opt.kf' },
   // Clic derecho sobre un juego del menú principal → Cambiar imágenes (la miniatura es el Canal)
   'panel-imagen': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.gu-juego').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(400), clic('.ge-ci[data-i="0"]')], ve: '#selector .ge-wrap .ge-slot' },

@@ -1099,7 +1099,7 @@ const MENU_STYLES = [
   ['estanteria', 'Vitrina'], // (antes "Estantería": el id se queda para no perder lo guardado)
   ['panel', 'Guía de canales'], // (antes "Panel")
   ['linea', 'Museo'], // (antes "Línea de tiempo")
-  ['rueda', 'Rueda y vista previa'],
+  ['rueda', 'Dial'], // (antes "Rueda y vista previa")
   ['clasico', 'Clásico'],
 ];
 

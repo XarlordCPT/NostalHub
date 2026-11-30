@@ -1,75 +1,129 @@
-/* Menú principal, estilo "Rueda y vista previa" (renderer/inicio/rueda.js). Oscuro, de vidrio, con el color de la consola
-   marcada (--c; --cu: el mismo, legible sobre blanco). */
-#sel-style .hr {
+/* Menú principal, estilo "Dial" (renderer/inicio/rueda.js). --di-acento: el color de la consola marcada (cambia de a
+   poco). Letras: Segoe UI Variable y Bahnschrift para los números (vienen con Windows). */
+@property --di-acento { syntax: '<color>'; inherits: true; initial-value: #34bfed; }
+#sel-style .di {
+  --tinta: #eaf2fa;
+  --suave: #8ea1b6;
+  --ease-di: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --disp: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  --num: Bahnschrift, 'Segoe UI', sans-serif;
   position: absolute;
   inset: 0;
   overflow: hidden;
-  font-family: 'Segoe UI', 'Selawik', sans-serif;
-  color: #fff;
-  background:
-    radial-gradient(ellipse 60% 70% at 76% 46%, color-mix(in srgb, var(--c, #4cc2ff) 45%, transparent), transparent 70%),
-    radial-gradient(ellipse 70% 80% at 18% 85%, color-mix(in srgb, var(--c, #4cc2ff) 22%, transparent), transparent 70%),
-    #120d14;
-  transition: background 0.4s;
+  color: var(--tinta);
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  background: radial-gradient(ellipse 50% 70% at 72% 45%, color-mix(in srgb, var(--di-acento) 16%, transparent), transparent 70%), radial-gradient(ellipse 80% 90% at 0% 50%, #13263d, transparent 60%), linear-gradient(160deg, #10243a, #0b1420);
+  transition: --di-acento 0.6s ease;
 }
-:where(.hr) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.di button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.di kbd { font: 600 13px var(--num); color: var(--suave); border: 1.5px solid rgba(234, 242, 250, 0.25); border-radius: 6px; padding: 1px 7px; }
 
-/* Barra de la izquierda */
-.hr-rail { position: absolute; left: 34px; top: 34px; bottom: 34px; width: 120px; z-index: 3; border-radius: 40px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 34px 0; }
-.hr-me { width: 70px; height: 70px; margin-bottom: 18px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #7fd6f6, #1b90c8); font-size: 30px; }
-.hr-me:empty { visibility: hidden; }
-.hr-me img { width: 100%; height: 100%; object-fit: cover; }
-.hr-r { width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; color: rgba(255, 255, 255, 0.62); transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
-.hr-r svg { width: 40px; height: 40px; }
-.hr-r.end { margin-top: auto; }
-.hr-r:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-.hr-r.on { background: #fff; color: #140b10; }
-.hr-r.kf { box-shadow: 0 0 0 4px #fff; color: #fff; background: rgba(255, 255, 255, 0.18); }
-.hr-r.on.kf { color: #140b10; background: #fff; }
+/* ---------- Barra de íconos ---------- */
+.di-riel { position: absolute; left: 34px; top: 34px; bottom: 34px; width: 108px; z-index: 3; border-radius: 54px; padding: 26px 0; display: flex; flex-direction: column; align-items: center; gap: 18px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+.di-yo { width: 64px; height: 64px; border-radius: 20px; overflow: hidden; display: grid; place-items: center; font: 700 22px var(--num); color: #fff; background: var(--di-acento); }
+.di-yo:empty { visibility: hidden; }
+.di-yo img { width: 100%; height: 100%; object-fit: cover; }
+.di .di-b { position: relative; width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: var(--suave); transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+.di-b svg { width: 32px; height: 32px; }
+.di .di-b kbd { position: absolute; right: 2px; bottom: 4px; padding: 0; border: 0; font-size: 11px; }
+.di .di-b.fin { margin-top: auto; }
+.di .di-b.on { background: #fff; color: #0b1420; }
+.di .di-b:hover { color: var(--tinta); background: rgba(255, 255, 255, 0.07); }
+.di .di-b.kf { color: var(--tinta); background: rgba(255, 255, 255, 0.1); box-shadow: 0 0 0 3px var(--di-acento); }
 
-/* La rueda */
-.hr-wheel { position: absolute; left: 230px; top: 0; bottom: 0; width: 760px; z-index: 2; }
-.hr-w { position: absolute; left: 0; right: 0; top: 50%; padding-left: 40px; cursor: pointer; white-space: nowrap; transition: transform 0.45s var(--ease), opacity 0.35s, padding 0.35s; }
-.hr-w small, .hr-w .hr-go, .hr-w .hr-logo { display: none; }
-.hr-n { display: block; font-size: 44px; font-weight: 300; color: rgba(255, 255, 255, 0.4); transition: font-size 0.35s var(--ease), color 0.3s; overflow: hidden; text-overflow: ellipsis; }
-.hr-w.n1 { padding-left: 20px; }
-.hr-w.n1 .hr-n { font-size: 54px; color: rgba(255, 255, 255, 0.55); }
-.hr-w.n2 { padding-left: 60px; }
-.hr-w.n2 .hr-n { font-size: 36px; color: rgba(255, 255, 255, 0.22); }
-.hr-w.far { opacity: 0; pointer-events: none; }
-.hr-w.n0 { padding-left: 0; }
-.hr-w.n0 small { display: block; margin-bottom: 4px; font-size: 25px; font-weight: 600; letter-spacing: 4px; color: rgba(255, 255, 255, 0.72); }
-.hr-w.n0 .hr-n { font-size: 86px; font-weight: 600; color: #fff; line-height: 1.08; }
-.hr-w.n0.has-logo .hr-n { display: none; }
-.hr-w.n0.has-logo .hr-logo { display: block; max-width: 600px; max-height: 130px; object-fit: contain; object-position: left center; margin: 6px 0; filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.4)); }
-.hr-w.n0 .hr-go { display: inline-flex; align-items: center; height: 74px; margin-top: 22px; padding: 0 40px; border-radius: 37px; background: #fff; color: var(--cu, #c00012); font-size: 28px; font-weight: 700; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); transition: transform 0.15s var(--ease); }
-.hr-w.n0 .hr-go:hover { transform: scale(1.05); }
-#selector.moving .hr-w.n0 { animation: home-wiggle 0.42s ease-in-out infinite alternate; }
+/* ---------- El dial (las posiciones las calcula rueda.js en cada cuadro mientras gira) ---------- */
+.di-dial { position: absolute; left: 0; top: 0; width: 900px; height: 1080px; -webkit-mask: linear-gradient(90deg, transparent 0 150px, #000 230px); }
+.di-arco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.di-marcas { stroke: rgba(234, 242, 250, 0.22); }
+.di-aguja { stroke: var(--di-acento); }
+.di-aguja-punta { fill: var(--di-acento); }
+.di-nombre { position: absolute; transform: translateY(-50%); white-space: nowrap; font-family: var(--disp); color: var(--tinta); cursor: pointer; will-change: left, top, font-size; }
+.di-nombre small { display: inline-block; margin-left: 14px; vertical-align: middle; font: 400 18px var(--num); color: var(--suave); }
+#selector.moving .di-nombre.sel { animation: home-wiggle 0.42s ease-in-out infinite alternate; }
+#selector.moving .di-franja, #selector.moving .di-pildoras { opacity: 0.4; }
+.di-info { position: absolute; left: 454px; top: 610px; z-index: 2; }
+.di-emp { font: 400 22px var(--num); color: var(--suave); }
+.di-info.di-cambia .di-emp { animation: dial-fundido 0.45s ease backwards; }
+@keyframes dial-fundido { from { opacity: 0; transform: translateY(6px); } }
+.di-fila { display: flex; align-items: center; gap: 22px; margin-top: 22px; }
+.di .di-entrar { flex: none; display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 32px; border-radius: 31px; background: #fff; color: #0b1420; font: 700 24px var(--disp); transition: transform 0.15s var(--ease-di); }
+.di .di-entrar:hover { transform: scale(1.04); }
+.di-entrar kbd { color: inherit; border-color: rgba(11, 20, 32, 0.3); }
+.di-dato { max-width: 260px; font-size: 18px; line-height: 1.3; color: var(--suave); }
+.di-dato b { color: var(--tinta); font-weight: 600; }
+#selector.entering .di-pantalla { transform: rotateY(-6deg) rotateX(2deg) scale(1.02); transition: transform 0.45s var(--ease-di); }
 
-/* Vista previa */
-.hr-prev { position: absolute; right: 80px; top: 230px; width: 860px; height: 484px; z-index: 1; border-radius: 34px; overflow: hidden; background: #1c1520; box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.12), 0 40px 80px rgba(0, 0, 0, 0.5); transform: perspective(1600px) rotateY(-10deg); }
-.hr-shot { position: absolute; inset: 0; }
-.hr-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hr-shot.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
-.hr-shot-pic { position: relative; width: 260px; height: 260px; color: var(--c); }
-.hr-shot-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.hr-shot-pic svg { width: 80%; }
-.hr-shot-pic .sel-model { position: absolute; inset: -6%; width: 112%; height: 112%; }
-.hr-shot-tx { max-width: 640px; text-align: center; font-size: 26px; font-weight: 600; opacity: 0.85; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
-.hr.hr-in .hr-prev { animation: hr-in 0.45s var(--ease) backwards; }
-@keyframes hr-in { from { opacity: 0; transform: perspective(1600px) rotateY(-16deg) translateX(30px); } }
-.hr-prev-l { position: absolute; right: 80px; top: 750px; width: 860px; display: flex; justify-content: space-between; font-size: 22px; color: rgba(255, 255, 255, 0.7); }
-.hr-prev-l b { color: #fff; font-weight: 600; }
-#selector.entering .hr-prev { transform: perspective(1600px) rotateY(0deg) scale(1.04); transition: transform 0.45s var(--ease); }
+/* ---------- La tele con la foto del menú ---------- */
+.di-tele { position: absolute; right: 100px; top: 110px; width: 900px; height: 540px; perspective: 1600px; }
+.di-pantalla {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  overflow: hidden;
+  transform: rotateY(-12deg) rotateX(3deg);
+  transform-origin: left center;
+  background: #10243a;
+  box-shadow: 0 0 0 12px #1c2b3d, 0 0 0 14px rgba(255, 255, 255, 0.08), 0 60px 90px -30px rgba(0, 0, 0, 0.8), 0 0 120px -20px color-mix(in srgb, var(--di-acento) 40%, transparent);
+}
+.di-pantalla::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, transparent 35%); pointer-events: none; }
+.di-pantalla.di-cambia .di-imagen { animation: dial-tele 0.5s ease backwards; }
+@keyframes dial-tele { from { opacity: 0; filter: blur(8px) brightness(1.3); } }
+.di-imagen { position: absolute; inset: 0; }
+.di-imagen > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.di-imagen.vacia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.di-tele-pic { position: relative; width: 300px; height: 230px; color: var(--di-acento); }
+.di-tele-pic .hk-pic { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.di-tele-pic .hk-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.di-tele-pic .hk-pic > svg { width: 80%; }
+.di-tele-pic .sel-model { position: absolute; inset: 0; width: 100%; height: 100%; }
+.di-tele-tx { max-width: 560px; padding: 10px 22px; border-radius: 16px; background: rgba(0, 0, 0, 0.35); font-size: 24px; font-weight: 600; text-align: center; }
+.di-pie { position: absolute; right: 30px; bottom: -48px; font-size: 17px; color: var(--suave); }
 
-/* Abajo */
-.hr-foot { position: absolute; left: 230px; right: 80px; bottom: 50px; display: flex; align-items: center; gap: 30px; font-size: 21px; color: rgba(255, 255, 255, 0.6); }
-.hr-song { margin-left: auto; max-width: 720px; display: flex; align-items: center; gap: 16px; height: 76px; padding: 0 28px 0 10px; border-radius: 38px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); color: #fff; white-space: nowrap; overflow: hidden; }
-.hr-song i { flex: none; width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, 0.15) center / cover no-repeat; display: grid; place-items: center; }
-.hr-song i svg { width: 28px; height: 28px; }
-.hr-song b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-.hr-song span { color: rgba(255, 255, 255, 0.6); overflow: hidden; text-overflow: ellipsis; }
+/* ---------- Debajo de la tele ---------- */
+.di-franja { position: absolute; right: 100px; top: 712px; width: 900px; display: grid; grid-template-columns: 1.2fr 1fr 1.3fr; border-radius: 20px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.di-franja > div { min-width: 0; padding: 18px 22px; display: flex; gap: 14px; align-items: center; }
+.di-franja > div + div { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.di-tx { flex: 1; min-width: 0; }
+.di-tx small { display: block; font-size: 15px; color: var(--suave); }
+.di-tx b { display: block; font-size: 20px; font-weight: 600; }
+.di-tx span { display: block; font-size: 15px; color: var(--suave); }
+.di-cov { flex: none; width: 58px; height: 58px; border-radius: 12px; background: rgba(255, 255, 255, 0.06) center / cover no-repeat; overflow: hidden; }
+.di-ic { flex: none; width: 58px; height: 58px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); color: var(--suave); }
+.di-ic svg { width: 30px; height: 30px; }
+.di-ic img { width: 100%; height: 100%; object-fit: cover; }
+.di-ic.oro { color: #e8b93c; box-shadow: 0 0 0 2px #e8b93c; }
+.di-ic.plata { color: #b7c2cc; box-shadow: 0 0 0 2px #b7c2cc; }
+.di-ic.bronce { color: #d08b54; box-shadow: 0 0 0 2px #d08b54; }
+.di-barras { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin-top: 4px; }
+.di-barras i { width: 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.15); }
+.di-barras i.hoy { background: var(--di-acento); }
 
-/* Ordenar y Mover en este estilo */
-#selector[data-style='rueda'] .sel-sortmenu { left: 190px; bottom: auto; top: 300px; }
-#selector[data-style='rueda'] .sel-move-hint { top: 60px; left: 610px; }
+/* ---------- Píldoras: música, amigos y Grupo ---------- */
+.di-pildoras { position: absolute; right: 100px; bottom: 62px; width: 900px; display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 14px; }
+.di-pildora { min-width: 0; height: 76px; padding: 0 20px 0 10px; border-radius: 38px; display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+.di-pildora .di-tx b { font-size: 18px; }
+.di-pildora .di-tx b, .di-pildora .di-tx span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.di-disco { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--di-acento) 30%, #1b2a3c) center / cover no-repeat; color: #fff; }
+.di-disco svg { width: 26px; height: 26px; }
+.di-eq { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.35); }
+.di-eq i { width: 4px; height: 22px; border-radius: 1px; background: #fff; transform-origin: bottom; animation: dial-eq 0.9s ease-in-out infinite alternate; }
+.di-eq i:nth-child(2) { animation-delay: -0.3s; }
+.di-eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes dial-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.di-ctrl { flex: none; display: flex; gap: 6px; }
+.di .di-ctrl button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); transition: transform 0.12s; }
+.di .di-ctrl button.big { background: #fff; color: #0b1420; }
+.di .di-ctrl button:hover { transform: scale(1.1); }
+.di-ctrl .np-ic { width: 15px; height: 15px; }
+.di-caras { flex: none; display: flex; }
+.di-caras i { width: 44px; height: 44px; margin-left: -10px; border-radius: 50%; display: grid; place-items: center; font: 700 16px var(--num); font-style: normal; color: #fff; background: color-mix(in srgb, var(--di-acento) 45%, #1b2a3c); box-shadow: 0 0 0 3px #13253a; }
+.di-caras i:first-child { margin-left: 0; }
+.di-caras i img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.di-caras i.juega { box-shadow: 0 0 0 3px #4f9dff; }
+.di-caras i.habla { animation: dial-voz 1.4s ease-in-out infinite; }
+.di-caras i.muda { opacity: 0.45; }
+@keyframes dial-voz { 0%, 100% { box-shadow: 0 0 0 3px #3ac06a; } 50% { box-shadow: 0 0 0 3px #3ac06a, 0 0 16px #3ac06a; } }
+.di-pista { position: absolute; right: 100px; bottom: 22px; font: 400 17px var(--num); color: #5f7287; }
+@media (prefers-reduced-motion: reduce) {
+  .di *, .di *::before, .di *::after { animation: none !important; transition: none !important; }
+}

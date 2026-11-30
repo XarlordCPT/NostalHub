@@ -13,12 +13,12 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 - [x] Bocetos (mockups en HTML) de los 4 estilos: **Estantería, Panel, Línea de tiempo y Rueda y vista previa**. El
       **Clásico queda como está** (es el primero: legado). Elegidos con nombres nuevos (`mockups/menus-2.0/`): Vitrina,
       Guía de canales, Museo y Dial; los diseños antiguos se borran.
-- [ ] Mejor diseño y estética, cada estilo con su propia forma.
+- [x] Mejor diseño y estética, cada estilo con su propia forma.
   - [x] Estantería → **Vitrina**
   - [x] Panel → **Guía de canales**
   - [x] Línea de tiempo → **Museo**
-  - [ ] Rueda y vista previa → **Dial**
-- [ ] Los 4 muestran **la misma información**:
+  - [x] Rueda y vista previa → **Dial**
+- [x] Los 4 muestran **la misma información** (el Museo sin Ordenar: va siempre por año):
   - la consola marcada
   - el último juego
   - las horas de la semana
@@ -27,7 +27,7 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
   - el Grupo de Discord
   - los logros recientes
   - accesos a Ajustes, Resumen y Ordenar
-- [ ] Implementarlos después de elegir los bocetos.
+- [x] Implementarlos después de elegir los bocetos.
 
 ### Resumen de horas renovado
 - [ ] Las horas siguen en `estadisticas.db`: se cambia solo cómo se ven, **sin perder datos** (copia de la base antes de

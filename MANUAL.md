@@ -141,9 +141,12 @@ deja como estaba). El menú toma el color de la consola marcada, pero sus sonido
   cuándo entraste por última vez), la consola está sobre su pedestal y, a la derecha, fichas de sala con lo último que
   jugaste, la semana, la música, tus **logros recientes**, los amigos en línea y el **Grupo**. ↑ sube a **Resumen** y
   **Ajustes**.
-- **Rueda y vista previa**: una barra de íconos a la izquierda (Consolas, Resumen, Ordenar y Ajustes; ← para ir a ella), las
-  consolas en una rueda (↑ ↓) y a la derecha **cómo se ve su menú**: una foto que NostalHub saca sola unos segundos después de
-  que entras a una consola (se guarda en `cacheistas\`). Hasta que entres una vez, se ve su imagen con su fondo.
+- **Dial** (antes "Rueda y vista previa"): como el dial de una radio antigua. Los nombres de las consolas van en un arco con
+  sus marcas y una aguja fija en la marcada; ↑ ↓ giran el dial (el nombre que pasa por la aguja crece). A la derecha, **cómo
+  se ve su menú** en una tele: una foto que NostalHub saca sola unos segundos después de que entras a una consola (se guarda
+  en `cacheistas\`); hasta que entres una vez, se ve su imagen con su fondo. Debajo: lo último que jugaste, la semana, tu
+  último logro, la música (con sus botones), los amigos en línea y el **Grupo**. A la izquierda, la barra de íconos
+  (Consolas, Resumen, Ordenar y Ajustes; ← para ir a ella).
 - **Clásico**: la consola a la izquierda (empresa, nombre y año) y su imagen a la derecha. ↑ ↓ (o ← →), la rueda o las
   flechas de arriba y abajo para cambiar.
 

@@ -296,7 +296,7 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - Battle.net no tiene API pública de amigos: no se puede. YouTube Music tampoco tiene API oficial: se queda con SMTC.
 - Para probar la app con otra carpeta de datos **no sirve** cambiar `APPDATA`: Electron pide la carpeta a Windows
   directo y usa el `config.json` real de Cristóbal (solo `src/minecraft.js` sí lee `APPDATA`).
-- Menú principal: cada estilo usa sus flechas (la Rueda gira con ↑ ↓ y ← va a su barra). Por eso las pruebas
+- Menú principal: cada estilo usa sus flechas (el Dial gira con ↑ ↓ y ← va a su barra). Por eso las pruebas
   (`tests/pantallas.js`, `tests/app-real/consolas.js`) marcan la consola con `window.NostalHubSelector.select(id)` (sin teclas) y
   revisan `current()` antes de Enter.
 - Xbox One: casi todo se mueve con un solo `move(dir)` que va al `[data-nav]` más cercano de la pantalla actual (y Enter
@@ -343,9 +343,9 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - Al elegir una canción de la cola se **salta hasta ella**.
 - El aviso de logro usa el estilo de la **última consola elegida**.
 - En pantalla completa la app también aparece en la barra de tareas de Windows (se puede apagar).
-- Menú principal con **estilos a elegir** (Ajustes → Pantalla): Vitrina (por defecto; id `estanteria`, antes Estantería), Guía de canales (id `panel`), Museo (id `linea`), Rueda y vista
-  previa y Clásico (los mockups: `mockups/menu-principal/`; el 3, Mosaico, se descartó). Los Ajustes se abren también desde ahí (A).
-  - La Rueda muestra una foto real del menú de cada consola: shell.js la pide 3,5 s después de entrar (`api.captureConsoleMenu`,
+- Menú principal con **estilos a elegir** (Ajustes → Pantalla): Vitrina (por defecto; id `estanteria`, antes Estantería), Guía de canales (id `panel`), Museo (id `linea`), Dial (id
+  `rueda`) y Clásico (los de la 2.0: `mockups/menus-2.0/`; los anteriores: `mockups/menu-principal/`; el 3, Mosaico, se descartó). Los Ajustes se abren también desde ahí (A).
+  - El Dial muestra una foto real del menú de cada consola: shell.js la pide 3,5 s después de entrar (`api.captureConsoleMenu`,
     `consoles:capture` en main.js → `cacheistas\<id>.jpg`) y se la pasa al estilo con `style.preview(id, url)`.
   - La miniatura de los juegos en el menú es su propia imagen (`thumb`, `miniatura.png`; `HomeKit.paintThumb`), **nunca el Canal**:
     a Cristóbal le gusta el canal con el logo encima del fondo. Sin miniatura: fondo + logo.
