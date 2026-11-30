@@ -86,6 +86,8 @@ contextBridge.exposeInMainWorld('nostalhub', {
   onSetup: on('shell:setup'),
   // Resumen de horas
   getStats: (range, offset) => ipcRenderer.invoke('stats:get', range, offset),
+  getStatsHistory: (offset) => ipcRenderer.invoke('stats:history', offset),
+  getGameStats: (id) => ipcRenderer.invoke('stats:game', id),
   onStats: on('shell:stats'),
   // Ventana (modo ventana: minimizar, maximizar, cerrar)
   getWindowState: () => ipcRenderer.invoke('win:state'),

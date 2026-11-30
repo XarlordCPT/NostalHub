@@ -105,7 +105,9 @@ src/barra-musica.js     Barra de música encima del juego, solo en "Jugando a…
                         antes de aceptarlos (libre()): Ctrl+Alt+M y Ctrl+Alt+Espacio ya los usaban otros programas (Claude)
 src/discord.js          Canal de voz de Discord por RPC local (Grupo)
 src/discord-presence.js Presencia en Discord (SET_ACTIVITY) con la app pública DISCORD_PRESENCE_ID de main.js
-src/playlog.js          Contador de horas: sesiones en estadisticas.db (node:sqlite) y resumen por período
+src/playlog.js          Contador de horas: sesiones en estadisticas.db (node:sqlite, con la consola desde la que se abrió) y
+                        el Resumen: stats (período, el anterior, mapa 7×24, racha, logros por día y semana), history (7
+                        días) y gameHistory (ficha). Tablas achievements y ach_games: logros con fecha (saveAchievements)
 src/respaldo.js         Respaldo diario de estadisticas.db (VACUUM INTO, con la base abierta) y config.json en
                         cache\respaldos\<fecha>\ (las últimas 7; nunca las claves). Se arma en <fecha>.tmp y se renombra
 src/registro.js         Registro de errores (cache\nostalhub.log): `anotar('dónde', error)` en vez de un catch vacío
@@ -142,7 +144,8 @@ renderer/gamepad.js     Control (PS5/Xbox): convierte botones en las teclas de c
                         El DualSense se lee además directo por WebHID (parseDualSense): con Steam abierto queda en
                         modo 0x31 y la Gamepad API no lo ve. Permiso HID solo para Sony en main.js
 renderer/setup.js       Ventana "Conectar Steam / Discord / Spotify"
-renderer/stats.js/.css  Resumen de horas: pantalla sin consola (botón del selector, tecla R o Ajustes → General)
+renderer/stats.js/.css  Resumen de horas: pantalla sin consola (botón del selector, tecla R o Ajustes → General), 4 pestañas
+                        (Resumen, Juegos, Logros, Historial). Con body.dataset.stats el control usa L1/R1 = Q/E y L2/R2 = Z/C
 renderer/game-editor.js Editor de imágenes por juego (clic derecho o tecla I): BY_CONSOLE, SLOTS. Recorte: CROP_RATIOS;
                         `offerOrSave` de main.js decide qué se recorta (las animaciones se guardan completas)
 renderer/console-model.js, models/   Modelos 3D (Three.js) del selector y de los íconos de la PS2
@@ -261,6 +264,9 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
   El permiso guardado (`discord-token.json`) solo se borra si Discord responde ERROR a AUTHENTICATE (`e.deDiscord`): si la
   conexión se corta a medias (cerrar la app, entrar a una consola) se reintenta. Antes se borraba y había que aceptarlo
   otra vez; pasó al conectarse los menús 2.0 apenas abre la app. Las horas de `discord.log` y `nostalhub.log` son UTC.
+- Logros para el Resumen: se guardan con su fecha cada vez que se piden (`steam:achievements`) y `syncAchievements` de
+  `main.js` los junta en segundo plano (de a uno: 2,5 s Steam, 8 s RetroAchievements; cada juego una vez al día o si lo
+  jugaste después). La consola de cada sesión: `launchedFrom` (el último juego abierto desde una consola) en `trackTick`.
 - RetroAchievements responde 429 si se le pregunta mucho seguido: `retro.achievements(key)` guarda cada juego 1 minuto (y
   espera la misma respuesta si ya se está pidiendo); `fresh = true` después de jugar, y `notice` olvida la lista guardada.
   Los logros recientes del menú (`HomeKit.recentAchievements`) se piden de a un juego.

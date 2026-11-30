@@ -221,7 +221,13 @@ for (const pantallas of Object.values(PANTALLAS)) {
 const GENERALES = {
   selector: { pasos: [], ve: '#selector' },
   'atajos-musica': { pasos: [espera(400), ATAJOS, espera(500)], ve: '#selector .ms-keys .ms-row.sel' }, // Ajustes → Sonido → Atajos, desde el menú principal
-  resumen: { pasos: [k('r')], ve: '#stats:not([hidden])' },
+  resumen: { pasos: [k('r'), espera(900)], ve: '#stats .st-hoja.on[data-tab="resumen"] .st-barras' },
+  // Resumen 2.0: sus pestañas (Q / E), el mes (→) y otro juego elegido con su ficha
+  'resumen-mes': { pasos: [k('r'), espera(600), k('ArrowRight'), espera(900)], ve: '#stats .st-seg button.on[data-r="month"]' },
+  'resumen-juegos': { pasos: [k('r'), espera(600), k('e'), espera(900)], ve: '#stats .st-hoja.on .st-ficha .st-datos4' },
+  'resumen-juegos-orden': { pasos: [k('r'), espera(600), k('e'), espera(400), k('o'), k('ArrowDown', 2), espera(900)], ve: '#stats .st-orden button.on[data-o="sessions"]' },
+  'resumen-logros': { pasos: [k('r'), espera(600), k('e', 2), espera(900)], ve: '#stats .st-hoja.on .st-dias7' },
+  'resumen-historial': { pasos: [k('r'), espera(600), k('q'), espera(900), k('ArrowDown')], ve: '#stats .st-hoja.on .st-drow.sel[data-i="1"]' },
   'selector-derecha': { pasos: [k('ArrowRight', 3), espera(500)], ve: '.vit-caja.sel[data-id="ps4"]' },
   'selector-botones': { pasos: [k('ArrowUp'), k('ArrowRight', 2)], ve: '.vit-btn.kf[data-a="cfg"]' },
   ajustes: { pasos: [k('a'), espera(600), k('ArrowDown', 2), k('ArrowRight')], ve: '.hc-opt.kf' },

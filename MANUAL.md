@@ -65,7 +65,7 @@ Para abrirla: pega esa ruta en la barra del Explorador de Windows, o usa **Ajust
 
 - **Juegos de emulador**: PS2 con PCSX2 y GBA con RetroArch, en todas las consolas (sección 7).
 - **RetroAchievements**: los logros de tus juegos de emulador, con su aviso encima del juego y sumados a tu total (sección 7).
-- **Resumen de horas**: cuánto has jugado y a qué, por semana, mes y año (sección 8).
+- **Resumen de horas**: cuánto has jugado y a qué, tus logros por día y tu historial, por semana, mes y año (sección 8).
 - **Mostrar en Discord lo que juegas**: opcional, viene apagado (sección 8).
 - **Recortar imágenes** antes de ponérselas a un juego (sección 2).
 - **Arreglos**: en la Wii ya no se traba el botón **Menú** con fondos animados, el panel de música ya no se sale de su cuadro
@@ -616,11 +616,22 @@ elígelas en la consola. También puedes usar el **arte de uno de tus juegos** d
 
 ### Resumen de horas
 
-Una pantalla que no es de ninguna consola: cuánto has jugado y a qué, con el total, los juegos más jugados y un gráfico
-por día o por mes. Se abre con el botón **Resumen** del selector (tecla **R**, **Create** en el control) o en **Ajustes →
-General → Resumen de horas**.
+Una pantalla que no es de ninguna consola, con 4 pestañas. Se abre con el botón **Resumen** del menú principal (tecla
+**R**, **Create** en el control) o en **Ajustes → General → Resumen de horas**.
 
-- **← →** cambia entre Semana, Mes, Año y Todo. **Q / E** (L1 / R1 en el control) va al período anterior o siguiente. **Esc** cierra.
+- **Resumen**: el total y cuánto más o menos que el período anterior, tu racha de días seguidos, a qué hora juegas más, tu
+  día de la semana, la sesión más larga y los logros. Abajo, las horas por día (con el período anterior en contorno), un mapa
+  de a qué hora juegas cada día y **por consola**: cuánto jugaste desde cada consola de NostalHub (se cuenta desde la 2.0;
+  los juegos abiertos por fuera no tienen consola).
+- **Juegos**: el ranking del período (**O** ordena por horas, sesiones, más reciente o logros) y, a la derecha, la ficha del
+  juego marcado: su total en NostalHub, la primera vez que lo jugaste, sus horas por mes y sus últimas sesiones.
+- **Logros**: cuántos sacaste (raros, poco comunes y comunes) y los de las últimas 10 semanas. En la semana, los logros de
+  cada día, marcando cuando terminas un juego al 100 %. NostalHub guarda tus logros de Steam y RetroAchievements con su
+  fecha: los antiguos los va juntando solo, de a poco y en segundo plano (no hace falta hacer nada).
+- **Historial**: los últimos 7 días como líneas de 24 horas con tus sesiones, y el diario del día marcado (qué jugaste, a
+  qué hora y cuántos logros sacaste).
+- Teclas: **Q / E** (L1 / R1) cambian de pestaña · **← →** semana, mes, año o todo · **Z / C** (L2 / R2) período anterior o
+  siguiente · **↑ ↓** elegir juego o día · **Esc** cierra. Todo se puede hacer con clics.
 - **Cuenta desde la versión 1.1.0**, y se guarda en `estadisticas.db`. Al desinstalar NostalHub no se borra.
 - **Respaldo automático:** una vez al día NostalHub guarda una copia de `estadisticas.db` y `config.json` en
   `cache\respaldos\<fecha>\` y deja las últimas 7 (nunca copia tus claves). Para recuperar algo: cierra NostalHub y
@@ -900,7 +911,7 @@ juegos. En el selector, **△** ordena las consolas y **Options** abre los Ajust
 | Dónde | Teclas |
 |---|---|
 | Selector de consolas | Flechas elegir (Vitrina: ← →, y ↑ a los botones de arriba) · Enter entrar · **A** ajustes · **O** ordenar las consolas · **R** resumen de horas · **Esc** pregunta si cerrar la app (Esc otra vez = cerrar) |
-| Resumen de horas | ← → semana, mes, año o todo · **Q / E** período anterior o siguiente · Esc cerrar |
+| Resumen de horas | **Q / E** (L1 / R1) pestañas · ← → semana, mes, año o todo · **Z / C** (L2 / R2) período anterior o siguiente · ↑ ↓ elegir · △ ordenar los juegos · Esc cerrar |
 | Recortar una imagen | Flechas mover · **Q / E** o la rueda cambiar el tamaño · **O** forma · **I** usar completa · Enter recortar y guardar · Esc cancelar |
 | Cualquier consola | **Clic derecho** sobre un juego, o **I** con el juego marcado: cambiar imágenes y descripción · **F3** FPS · **Ctrl + Alt + Shift + L** logro de prueba |
 | Wii | Flechas elegir canal (↓ a los botones de abajo) · RePág / AvPág páginas · ← → cambiar de canal (dentro de un canal) · Enter abrir / iniciar · ↓ logros (en el canal) · **A** amigos · **O** ordenar · Esc volver (en el menú: selector) |

@@ -194,12 +194,16 @@ function presenceActivity(game) {
     assets: { large_image: 'nostalhub', large_text: 'NostalHub' },
   };
 }
+// El último juego abierto desde una consola de NostalHub: sus sesiones se anotan con esa consola (Resumen → Por consola)
+let launchedFrom = null; // { gameId, console, at }
+const LAUNCH_WAIT_MS = 3 * 60 * 1000; // lo que puede tardar un juego en aparecer abierto (Steam, launchers)
 async function trackTick() {
   if (tracking) return;
   tracking = true;
   try {
     const game = await playingGame();
-    playLog.tick(game);
+    if (!game && launchedFrom && Date.now() - launchedFrom.at > LAUNCH_WAIT_MS) launchedFrom = null; // ya se cerró
+    playLog.tick(game && launchedFrom && launchedFrom.gameId === game.id ? { ...game, console: launchedFrom.console } : game);
     retroTick(game);
     presence.set(config.data.discordPresence && DISCORD_PRESENCE_ID ? presenceActivity(game) : null);
   } catch (e) {
@@ -1159,6 +1163,7 @@ ipcMain.handle('game:launch', async (_e, id) => {
   if (!game) return { ok: false, error: 'Juego no encontrado' };
   try {
     config.data.launchLog = { ...(config.data.launchLog || {}), [game.id]: Date.now() };
+    launchedFrom = { gameId: game.id, console: config.data.lastConsole || null, at: Date.now() };
     config.save();
     pushGamesSoon();
     const r = await launcher.launch(game, startRetroLog(game));
@@ -1178,6 +1183,9 @@ ipcMain.handle('stats:get', (_e, range, offset) => {
   const art = new Map(gamesView().map((g) => [g.id, g.header || g.hero || (g.tileIsVideo ? null : g.tile) || g.cover || null]));
   return { ...res, top: res.top.map((g) => ({ ...g, art: art.get(g.id) || null })) };
 });
+// Historial (los días de una semana con sus sesiones) y la ficha de un juego
+ipcMain.handle('stats:history', (_e, offset) => playLog.history(offset));
+ipcMain.handle('stats:game', (_e, id) => playLog.gameHistory(String(id || '')));
 
 ipcMain.handle('app:quit', () => app.quit());
 
@@ -1262,9 +1270,44 @@ ipcMain.handle('steam:achievements', async (_e, appId) => {
   // Sets de Steam (juego base y DLC): cada logro lleva el nombre de su set
   const sets = !ra && r && r.status === 'ok' ? achWatcher.setsOf(String(appId)) : null;
   if (sets && sets.size) r = { ...r, list: r.list.map((a) => (sets.has(a.id) ? { ...a, set: sets.get(a.id) } : a)) };
-  if (r && r.status === 'ok') sendSummary(); // al mirar la lista, el contador de la ficha también se pone al día
+  if (r && r.status === 'ok') {
+    sendSummary(); // al mirar la lista, el contador de la ficha también se pone al día
+    const g = config.games.find((x) => achievementKey(x) === String(appId));
+    if (g) playLog.saveAchievements(g, r); // con su fecha, para el Resumen (logros por día)
+  }
   return r;
 });
+
+// ---------- Logros para el Resumen: se recuperan solos, de a uno, en segundo plano ----------
+// Cada juego con logros se revisa una vez cada ACH_SYNC_EVERY, o antes si lo jugaste después (primero los jugados hace poco). Despacio, para
+// no llegar al límite de Steam ni de RetroAchievements (429). Lo que se guarda: src/playlog.js → saveAchievements.
+const ACH_SYNC_EVERY = 20 * 3600 * 1000;
+const ACH_SYNC_STEP = { steam: 2500, ra: 8000 };
+let achSyncing = false;
+async function syncAchievements() {
+  if (achSyncing || isQuitting) return;
+  achSyncing = true;
+  try {
+    const view = new Map(gamesView().map((g) => [g.id, g]));
+    const list = config.games
+      .filter((g) => !g.hidden && achievementKey(g) && (view.get(g.id) || {}).hasAch)
+      .sort((a, b) => ((view.get(b.id) || {}).lastPlayed || 0) - ((view.get(a.id) || {}).lastPlayed || 0));
+    for (const g of list) {
+      if (isQuitting) break;
+      const synced = playLog.achSyncedAt(g.id);
+      if (Date.now() - synced < ACH_SYNC_EVERY && ((view.get(g.id) || {}).lastPlayed || 0) <= synced) continue; // al día (y no lo jugaste después)
+      const key = String(achievementKey(g));
+      const ra = /^ra-/.test(key);
+      if (!ra && !(steamUser && steamWeb.key)) continue;
+      const r = ra ? await retro.achievements(key) : await steamWeb.achievements(key, steamUser.steamId);
+      if (r && (r.status === 'ok' || r.status === 'none')) playLog.saveAchievements(g, r.status === 'ok' ? r : { status: 'ok', list: [], done: 0, total: 0 });
+      await new Promise((res) => setTimeout(res, ra ? ACH_SYNC_STEP.ra : ACH_SYNC_STEP.steam));
+    }
+  } catch (e) {
+    anotar('logros-resumen', e);
+  }
+  achSyncing = false;
+}
 
 ipcMain.handle('steam:summary', () => allAchievements());
 
@@ -1365,6 +1408,9 @@ app.on('second-instance', showWindow);
 
 app.whenReady().then(async () => {
   respaldo.iniciar();
+  // Logros para el Resumen: un rato después de abrir y cada 30 min (solo revisa los que no están al día)
+  setTimeout(syncAchievements, 90 * 1000);
+  setInterval(syncAchievements, 30 * 60 * 1000);
   // Atajo escondido para probar los logros sobre el juego
   try {
     globalShortcut.register('CommandOrControl+Alt+Shift+L', testAchievement);

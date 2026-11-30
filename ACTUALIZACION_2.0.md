@@ -30,15 +30,15 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 - [x] Implementarlos después de elegir los bocetos.
 
 ### Resumen de horas renovado
-- [ ] Las horas siguen en `estadisticas.db`: se cambia solo cómo se ven, **sin perder datos**.
+- [x] Las horas siguen en `estadisticas.db`: se cambia solo cómo se ven, **sin perder datos**.
   - [x] Respaldo automático antes de tocar nada (`src/respaldo.js`: copia diaria en `cache\respaldos`, las últimas 7).
-- [ ] Lo que más importa: **logros sacados por día y por semana**, y los **juegos más jugados**, mejor ordenados y
-      más fáciles de leer.
-- [ ] También:
+- [x] Lo que más importa: **logros sacados por día y por semana**, y los **juegos más jugados**, mejor ordenados y
+      más fáciles de leer. (Boceto: `mockups/resumen-2.0/`; 4 pestañas: Resumen, Juegos, Logros e Historial.)
+- [x] También:
   - horas por día
   - a qué hora juegas más
   - racha de días jugando
-  - horas por consola
+  - horas por consola (desde qué consola de NostalHub abriste el juego; se cuenta desde la 2.0)
   - comparación con la semana anterior
   - historial de cada juego
 

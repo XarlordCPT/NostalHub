@@ -182,6 +182,10 @@
     getConsoleAssets: async (ids) => ({ assets: {}, last: 'wii' }),
     // Resumen de horas de prueba
     getStats: async (range, offset = 0) => {
+      const DIA = 86400000;
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const lunes = new Date(hoy.getTime() - ((hoy.getDay() + 6) % 7) * DIA + offset * 7 * DIA);
       const labels = {
         week: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
         month: Array.from({ length: 30 }, (_, i) => String(i + 1)),
@@ -189,25 +193,123 @@
         all: ['Oct', 'Nov'],
       }[range];
       const scale = { week: 5400, month: 4200, year: 90000, all: 180000 }[range];
-      const buckets = labels.map((label, i) => ({ label, title: label, now: offset === 0 && i === 3, sec: (i * 7 + 3) % 5 === 0 ? 0 : Math.round(scale * (1 + ((i * 13) % 7))) }));
+      const largo = { week: DIA, month: DIA, year: 30 * DIA, all: 30 * DIA }[range];
+      const inicio = range === 'week' ? lunes.getTime() : hoy.getTime() - 3 * largo;
+      const horas = (i) => ((i * 7 + 3) % 5 === 0 ? 0 : Math.round(scale * (1 + ((i * 13) % 7))));
+      // Logros de prueba: de los juegos más jugados, repartidos en la semana (el jueves, uno al 100 %)
+      const porDia = [2, 0, 6, 4, 2, 3, 0];
+      const tiers = ['oro', 'plata', 'bronce'];
+      const achievements = [];
+      if (range === 'week' && !offset)
+        porDia.forEach((n, d) => {
+          for (let k = 0; k < n; k++) {
+            const g = games[(d + k) % 5];
+            const a = fakeAch[(d * 3 + k) % fakeAch.length];
+            achievements.push({ gameId: g.id, game: g.name, id: `a${d}-${k}`, name: a.name, icon: a.icon, percent: [4, 22, 60][(d + k) % 3], tier: tiers[(d + k) % 3], at: inicio + d * DIA + (20 + k) * 3600000 });
+          }
+        });
+      const buckets = labels.map((label, i) => ({
+        label,
+        title: label,
+        now: offset === 0 && i === 3,
+        from: inicio + i * largo,
+        to: inicio + (i + 1) * largo,
+        sec: horas(i),
+        prevSec: range === 'week' ? Math.round(scale * (1.2 + ((i * 5) % 4))) : null,
+        achievements: achievements.filter((a) => a.at >= inicio + i * largo && a.at < inicio + (i + 1) * largo).length,
+      }));
       const totalSec = buckets.reduce((n, b) => n + b.sec, 0);
       const share = [0.34, 0.22, 0.15, 0.11, 0.08, 0.05, 0.03, 0.02];
+      const heat = Array.from({ length: 7 }, (_, d) => Array.from({ length: 24 }, (_, h) => (h >= 19 ? Math.round(900 * (1 - Math.abs(h - 22) / 4) * (d === 2 || d === 3 ? 4 : 2)) : h >= 15 && d >= 5 ? 1200 : 0)));
+      const cuenta = (t) => achievements.filter((a) => a.tier === t).length;
       return {
         ok: true,
         range,
         offset,
         title: { week: offset ? 'La semana pasada' : 'Esta semana', month: 'Noviembre 2026', year: '2026', all: 'Todo' }[range],
         words: { week: 'esta semana', month: 'este mes', year: 'este año', all: 'en total' }[range],
+        from: inicio,
+        to: inicio + labels.length * largo,
         canPrev: range !== 'all',
         canNext: offset < 0,
         hasAny: !window.mockStatsEmpty,
         totalSec,
+        prevTotalSec: range === 'all' ? null : Math.round(totalSec * 0.85),
         sessions: 41,
         games: 8,
         days: buckets.filter((b) => b.sec).length,
-        longest: { name: games[0].name, sec: Math.round(totalSec * 0.09) },
-        top: share.map((k, i) => ({ id: games[i].id, name: games[i].name, sec: Math.round(totalSec * k), sessions: 8 - i, art: games[i].hero })),
+        longest: { id: games[0].id, name: games[0].name, sec: Math.round(totalSec * 0.09), at: inicio + 2 * largo + 20 * 3600000 },
+        top: share.map((k, i) => ({ id: games[i].id, name: games[i].name, sec: Math.round(totalSec * k), sessions: 8 - i, art: games[i].hero, last: Date.now() - (i * 2 + 0.2) * DIA, prevSec: i === 3 || i === 6 ? 0 : Math.round(totalSec * k * (i % 2 ? 1.15 : 0.8)), achievements: achievements.filter((a) => a.gameId === games[i].id).length })),
         buckets,
+        heat,
+        peakHour: 22,
+        bestDay: { day: 'Miércoles', sec: buckets[2].sec },
+        streak: { days: 5, today: true, last7: [true, true, false, true, true, true, true] },
+        consoles: [
+          { id: 'wii', sec: Math.round(totalSec * 0.38) },
+          { id: 'ps2', sec: Math.round(totalSec * 0.24) },
+          { id: 'x360', sec: Math.round(totalSec * 0.16) },
+          { id: 'switch', sec: Math.round(totalSec * 0.12) },
+          { id: 'ps4', sec: Math.round(totalSec * 0.06) },
+        ],
+        achievements,
+        achCount: achievements.length,
+        achPrevCount: range === 'all' ? null : Math.max(0, achievements.length - 6),
+        achGames: new Set(achievements.map((a) => a.gameId)).size,
+        tiers: { oro: cuenta('oro'), plata: cuenta('plata'), bronce: cuenta('bronce') },
+        completed: achievements.length ? [{ id: games[3].id, name: games[3].name, at: inicio + 3 * DIA + 21 * 3600000 }] : [],
+        achWeeks: [3, 7, 2, 0, 9, 5, 12, 6, 11, achievements.length].map((count, i) => ({ from: lunes.getTime() - (9 - i) * 7 * DIA, count, now: i === 9 && !offset })),
+      };
+    },
+    // Historial: 7 días hasta hoy (o los 7 de antes), del más nuevo al más viejo
+    getStatsHistory: async (offset = 0) => {
+      const DIA = 86400000;
+      const H = 3600000;
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const base = hoy.getTime() + offset * 7 * DIA;
+      const NOMBRES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      const CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+      const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const PLAN = [[[7.5, 9.1, 0, 2]], [[14.5, 16, 2, 3], [16.5, 18.2, 1, 2], [20.08, 22.6, 0, 3], [22.8, 23.98, 1, 0]], [], [[22, 23.5, 3, 1]], [[11, 12.2, 4, 0], [19, 19.9, 5, 0]], [[16, 18.5, 0, 1], [21, 23, 1, 0]], [[20, 21, 2, 0], [21.2, 23.45, 0, 2]]];
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const a = base - i * DIA;
+        const d = new Date(a);
+        const diff = Math.round((hoy.getTime() - a) / DIA);
+        const sessions = (PLAN[days.length] || []).map(([x, y, j, l]) => ({ gameId: games[j].id, name: games[j].name, start: a + x * H, end: a + y * H, achievements: l }));
+        days.push({
+          from: a,
+          label: diff === 0 ? 'Hoy' : diff === 1 ? 'Ayer' : NOMBRES[d.getDay()],
+          date: `${CORTOS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`,
+          long: `${NOMBRES[d.getDay()].toLowerCase()} ${d.getDate()}`,
+          today: diff === 0,
+          sec: Math.round(sessions.reduce((n, s) => n + s.end - s.start, 0) / 1000),
+          games: new Set(sessions.map((s) => s.gameId)).size,
+          achievements: sessions.reduce((n, s) => n + s.achievements, 0),
+          sessions,
+        });
+      }
+      return { ok: true, offset, title: offset ? 'Los 7 días anteriores' : 'Los últimos 7 días', canPrev: true, canNext: offset < 0, now: Date.now(), days };
+    },
+    // Ficha de un juego en el Resumen
+    getGameStats: async (id) => {
+      const H = 3600000;
+      const i = Math.max(0, games.findIndex((g) => g.id === id));
+      const meses = [0, 0, 2, 5, 9, 4, 0, 6, 12, 18, 14, 9.7].map((h) => h * (1 - i * 0.1));
+      const nombres = ['Dic 2025', 'Ene 2026', 'Feb 2026', 'Mar 2026', 'Abr 2026', 'May 2026', 'Jun 2026', 'Jul 2026', 'Ago 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'];
+      const ahora = Date.now();
+      return {
+        ok: true,
+        id,
+        totalSec: Math.round((79 - i * 7) * 3600),
+        sessions: 64 - i * 5,
+        first: new Date(2026, 2, 3).getTime(),
+        last: ahora - 5 * H,
+        months: meses.map((h, k) => ({ label: nombres[k], sec: Math.round(h * 3600) })),
+        recent: [[0.2, 1.6], [1.1, 0.9], [2.1, 2.55], [2.3, 0.7]].map(([d, h]) => ({ start: ahora - d * 86400000 - h * H, end: ahora - d * 86400000 })),
+        achDone: 13,
+        achTotal: 18,
       };
     },
     onStats: noop,

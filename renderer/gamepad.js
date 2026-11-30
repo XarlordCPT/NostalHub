@@ -32,6 +32,7 @@
   };
   const BY_CONSOLE = {
     selector: { options: 'a', create: 'r' }, // Ajustes y el resumen de horas (ordenar las consolas: △)
+    stats: { l1: 'q', r1: 'e', l2: 'z', r2: 'c' }, // Resumen de horas: pestañas y período anterior / siguiente (△ = ordenar)
     x360: { l1: 'q', r1: 'e', options: 'g' }, // pestañas y la Guía
     xone: { l1: 'q', r1: 'e', options: 'o' }, // páginas (Pins / Inicio / Tienda) y opciones del juego
     vita: { l1: 'q', r1: 'e', options: 'p' }, // tarjetas y menú rápido
@@ -45,10 +46,10 @@
   const REPEAT_EVERY = 110;
 
   // Lo que muestran las pistas cuando se usa el control
-  const PAD_LABEL = { Enter: '✕', Esc: '○', Escape: '○', O: '△', o: '△', I: '□', 'Q / E': 'L1 / R1', G: 'Options', P: 'Options', C: 'Options', S: 'Create', A: 'Create', R: 'Create', '+': '△' };
+  const PAD_LABEL = { Enter: '✕', Esc: '○', Escape: '○', O: '△', o: '△', I: '□', 'Q / E': 'L1 / R1', 'Z / C': 'L2 / R2', G: 'Options', P: 'Options', C: 'Options', S: 'Create', A: 'Create', R: 'Create', '+': '△' };
   const HINT_KEYS = '.ps-key, .xb-key, .xo-key, .p4-key, .p3-hints kbd, .sw-hint > b, .sw-fr-hint > b, .st-key, .gc-key, #sel-sort kbd, #sel-stats kbd, #sel-cfg kbd, .vit-btn kbd, .gu-at kbd, .mu-btn kbd, .di-b kbd, .sel-move-hint kbd';
 
-  const consoleId = () => document.body.dataset.console || 'selector';
+  const consoleId = () => (document.body.dataset.stats ? 'stats' : document.body.dataset.console || 'selector');
   const keyFor = (name) => {
     const over = BY_CONSOLE[consoleId()];
     return over && name in over ? over[name] : BASE[name];
