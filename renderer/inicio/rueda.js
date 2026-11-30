@@ -262,7 +262,9 @@
           return true;
         }
         if (k === 'ArrowUp' || k === 'ArrowDown') {
-          ctx.select(ctx.index() + (k === 'ArrowDown' ? 1 : -1));
+          // El dial no tiene fin: de la última se pasa a la primera (y gira por el camino corto)
+          const n = ctx.consoles().length;
+          if (n) ctx.select((ctx.index() + (k === 'ArrowDown' ? 1 : -1) + n) % n);
           return true;
         }
         if (k === 'ArrowLeft') {

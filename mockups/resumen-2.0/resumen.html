@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Resumen 2.0 · boceto</title>
+<!-- Boceto del Resumen de horas renovado: una pantalla con 4 pestañas (Resumen, Juegos, Logros, Historial). Cada pestaña
+     tiene su color (la raya de la pestaña y lo destacado). Números en Bahnschrift (como un marcador), textos en Segoe UI
+     Variable (vienen con Windows). Datos de prueba.
+     Teclas del boceto: Q / E (o clic) cambian de pestaña; 1-4 también. En la app: ← → semana/mes/año/todo, ↑ ↓ elegir,
+     Enter ver el juego, Esc cerrar. -->
+<style>
+@property --acento { syntax: '<color>'; inherits: true; initial-value: #5ab8ff; }
+:root {
+  --fondo: #111419;
+  --capa: #181c23;
+  --capa2: #1f242d;
+  --linea: rgba(255, 255, 255, 0.07);
+  --tinta: #eef1f4;
+  --suave: #8b94a3;
+  --tenue: #5b6473;
+  --acento: #5ab8ff;
+  --oro: #f0c04a; --plata: #b9c3cc; --bronce: #d38b55;
+  --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  transition: --acento 0.45s ease;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: radial-gradient(ellipse 60% 50% at 20% 0%, color-mix(in srgb, var(--acento) 9%, transparent), transparent 70%), var(--fondo);
+  color: var(--tinta); font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; }
+.n { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+b { font-weight: 600; }
+
+/* ---------- Arriba: título, pestañas y período ---------- */
+.top { position: absolute; left: 80px; right: 80px; top: 44px; height: 70px; display: flex; align-items: center; gap: 46px; }
+.titulo { font: 700 44px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: -0.5px; }
+.tabs { position: relative; display: flex; gap: 6px; height: 70px; align-items: center; }
+.tab { position: relative; height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 10px; border-radius: 14px; font-size: 22px; font-weight: 600; color: var(--suave); cursor: pointer; transition: color 0.2s; }
+.tab svg { width: 22px; height: 22px; }
+.tab.on { color: var(--tinta); }
+.tab .cuenta { font: 600 14px Bahnschrift; color: var(--fondo); background: var(--oro); border-radius: 9px; padding: 1px 7px; }
+.raya { position: absolute; bottom: 0; height: 4px; border-radius: 2px; background: var(--acento); transition: left 0.4s var(--ease), width 0.4s var(--ease), background 0.45s; }
+.tabs kbd { margin: 0 4px; }
+kbd { font: 600 14px Bahnschrift; color: var(--suave); border: 1.5px solid #323a46; border-radius: 6px; padding: 1px 7px; }
+.periodo { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.seg { display: flex; padding: 5px; border-radius: 14px; background: var(--capa); }
+.seg span { padding: 9px 20px; border-radius: 10px; font-size: 19px; font-weight: 600; color: var(--suave); }
+.seg span.on { background: var(--tinta); color: var(--fondo); }
+.cuando { display: flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 600; }
+.cuando i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--capa); color: var(--suave); font-style: normal; }
+.cerrar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--suave); font-size: 26px; }
+
+.hoja { position: absolute; left: 80px; right: 80px; top: 150px; bottom: 76px; display: none; }
+.hoja.on { display: block; animation: hoja 0.45s var(--ease) backwards; }
+@keyframes hoja { from { opacity: 0; transform: translateY(10px); } }
+.panel { position: absolute; background: var(--capa); border-radius: 22px; padding: 26px 30px; }
+.etq { font-size: 17px; font-weight: 600; color: var(--suave); margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+.etq small { margin-left: auto; font-weight: 500; color: var(--tenue); }
+.pie { position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; gap: 30px; font-size: 17px; color: var(--suave); }
+.pie span { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- 1. Resumen ---------- */
+.grande { position: absolute; left: 0; top: 0; }
+.grande .num { font: 600 118px/1 Bahnschrift; letter-spacing: -2px; }
+.grande .num small { font-size: 56px; color: var(--suave); margin: 0 18px 0 6px; letter-spacing: 0; }
+.grande p { margin: 10px 0 0; font-size: 22px; color: var(--suave); display: flex; align-items: center; gap: 16px; }
+.sube { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 10px; font: 600 18px Bahnschrift; color: #7ad48a; background: rgba(122, 212, 138, 0.12); }
+.hechos { position: absolute; left: 0; right: 0; top: 196px; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.hecho { padding: 22px 26px 20px; }
+.hecho + .hecho { border-left: 1px solid var(--linea); }
+.hecho small { display: block; font-size: 16px; color: var(--suave); }
+.hecho b { display: block; margin-top: 4px; font: 600 38px Bahnschrift; }
+.hecho span { display: block; font-size: 16px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.racha { display: flex; gap: 5px; margin-top: 8px; }
+.racha i { width: 22px; height: 8px; border-radius: 4px; background: #2a313c; }
+.racha i.si { background: #ff9d4a; }
+.p-dias { left: 0; top: 340px; width: 1060px; height: 514px; }
+.barras { position: absolute; left: 70px; right: 30px; top: 80px; bottom: 56px; display: flex; align-items: flex-end; gap: 34px; }
+.barras .d { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.barras .ant { position: absolute; bottom: 0; left: 8%; right: 8%; border-radius: 8px 8px 3px 3px; background: transparent; box-shadow: inset 0 0 0 2px #2c3440; }
+.barras .act { position: relative; width: 56%; border-radius: 8px 8px 3px 3px; background: var(--acento); transform-origin: bottom; animation: crece 0.7s var(--ease) backwards; }
+.barras .act.hoy { background: linear-gradient(180deg, #8fd0ff, var(--acento)); box-shadow: 0 0 30px -6px var(--acento); }
+.barras .act b { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); font: 600 18px Bahnschrift; white-space: nowrap; }
+.barras .d span { position: absolute; top: calc(100% + 14px); font-size: 17px; color: var(--suave); }
+.barras .d span.hoy { color: var(--tinta); font-weight: 700; }
+@keyframes crece { from { transform: scaleY(0); } }
+.eje { position: absolute; left: 30px; right: 30px; top: 80px; bottom: 56px; }
+.eje div { position: absolute; left: 0; right: 0; border-top: 1px dashed #262d37; font: 500 14px Bahnschrift; color: var(--tenue); }
+.eje div span { position: absolute; top: -9px; left: 0; }
+.leyenda { display: flex; gap: 18px; margin-left: auto; font-size: 15px; font-weight: 500; color: var(--suave); }
+.leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; background: var(--acento); }
+.leyenda i.ant { background: transparent; box-shadow: inset 0 0 0 2px #3a4350; }
+.p-horas { left: 1090px; top: 340px; right: 0; height: 290px; }
+.calor { display: grid; grid-template-columns: 40px repeat(24, 1fr); gap: 4px; font: 500 13px Bahnschrift; color: var(--tenue); }
+.calor i { height: 22px; border-radius: 4px; background: color-mix(in srgb, var(--acento) calc(var(--v) * 100%), #232a34); }
+.calor .h { text-align: center; }
+.p-hora-dato { position: absolute; right: 30px; top: 22px; text-align: right; }
+.p-hora-dato b { font: 600 26px Bahnschrift; }
+.p-sistemas { left: 1090px; top: 654px; right: 0; height: 200px; }
+.pila { display: flex; height: 34px; border-radius: 10px; overflow: hidden; gap: 3px; }
+.pila i { height: 100%; }
+.sistemas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 22px; margin-top: 18px; }
+.sistemas div { display: flex; align-items: center; gap: 10px; font-size: 17px; min-width: 0; }
+.sistemas div i { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.sistemas div b { margin-left: auto; font: 600 17px Bahnschrift; }
+
+/* ---------- 2. Juegos ---------- */
+.orden { position: absolute; left: 0; top: 0; display: flex; gap: 10px; align-items: center; font-size: 17px; color: var(--suave); }
+.orden span.c { padding: 8px 16px; border-radius: 10px; background: var(--capa); font-weight: 600; }
+.orden span.c.on { background: color-mix(in srgb, var(--acento) 20%, var(--capa)); color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--acento); }
+.lista { position: absolute; left: 0; top: 64px; width: 1080px; bottom: 0; display: flex; flex-direction: column; gap: 8px; }
+.fila { display: grid; grid-template-columns: 54px 150px 1fr 150px 130px; align-items: center; gap: 22px; height: 92px; padding: 0 22px 0 14px; border-radius: 18px; background: var(--capa); }
+.fila.sel { background: var(--capa2); box-shadow: inset 0 0 0 2px var(--acento); }
+.fila .pos { font: 600 30px Bahnschrift; color: var(--tenue); text-align: center; }
+.fila:nth-child(-n+3) .pos { color: var(--tinta); }
+.fila .arte { height: 70px; border-radius: 12px; }
+.fila .nom b { display: block; font-size: 22px; }
+.fila .nom span { font-size: 15px; color: var(--suave); }
+.fila .barra { height: 8px; border-radius: 4px; background: #262d37; margin-top: 10px; overflow: hidden; }
+.fila .barra i { display: block; height: 100%; border-radius: 4px; background: var(--acento); }
+.fila .h { text-align: right; }
+.fila .h b { display: block; font: 600 26px Bahnschrift; }
+.fila .h span { font-size: 15px; color: var(--suave); }
+.fila .tend { font: 600 17px Bahnschrift; text-align: right; }
+.tend.up { color: #7ad48a; } .tend.dn { color: #ff7b7b; } .tend.nuevo { color: var(--oro); }
+.ficha { position: absolute; left: 1110px; right: 0; top: 0; bottom: 0; border-radius: 24px; overflow: hidden; background: var(--capa); }
+.ficha .portada { height: 250px; position: relative; }
+.ficha .portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, var(--capa)); }
+.ficha .portada h2 { position: absolute; left: 30px; bottom: 6px; z-index: 1; margin: 0; font: 700 40px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
+.ficha .cuerpo { padding: 14px 30px 26px; }
+.datos4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.datos4 div b { display: block; font: 600 28px Bahnschrift; }
+.datos4 div span { font-size: 14px; color: var(--suave); }
+.mini { margin-top: 26px; }
+.mini .meses { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+.mini .meses i { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--acento) 70%, #232a34); }
+.mini .meses i.cero { background: #232a34; height: 4px; }
+.mini .ejes { display: flex; justify-content: space-between; margin-top: 8px; font: 500 13px Bahnschrift; color: var(--tenue); }
+.sesiones { margin-top: 22px; }
+.ses { display: grid; grid-template-columns: 120px 1fr 90px; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 16px; align-items: center; }
+.ses span { color: var(--suave); }
+.ses b { font: 600 17px Bahnschrift; text-align: right; }
+.ses .tira { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--acento) 70%, transparent); }
+
+/* ---------- 3. Logros ---------- */
+.cabeza { position: absolute; left: 0; top: 0; right: 0; height: 150px; display: flex; gap: 60px; align-items: flex-end; }
+.cabeza .num { font: 600 110px/0.9 Bahnschrift; color: var(--oro); }
+.cabeza .txt { padding-bottom: 6px; }
+.cabeza .txt b { display: block; font-size: 30px; }
+.cabeza .txt span { font-size: 19px; color: var(--suave); }
+.cabeza .medallas { display: flex; gap: 26px; padding-bottom: 8px; }
+.medalla { display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--suave); }
+.medalla svg { width: 30px; }
+.medalla b { font: 600 28px Bahnschrift; color: var(--tinta); }
+.semanas { margin-left: auto; text-align: right; }
+.semanas .bs { display: flex; align-items: flex-end; gap: 8px; height: 76px; justify-content: flex-end; }
+.semanas .bs i { width: 22px; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--oro) 45%, #232a34); position: relative; }
+.semanas .bs i.ahora { background: var(--oro); }
+.semanas small { display: block; margin-top: 8px; font-size: 15px; color: var(--suave); }
+.dias7 { position: absolute; left: 0; right: 0; top: 184px; bottom: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.dia { background: var(--capa); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative; overflow: hidden; }
+.dia.hoy { box-shadow: inset 0 0 0 2px var(--oro); }
+.dia.vacio { background: transparent; box-shadow: inset 0 0 0 1.5px #232a34; }
+.dia .dn { display: flex; align-items: baseline; justify-content: space-between; }
+.dia .dn b { font-size: 19px; }
+.dia .dn span { font: 600 15px Bahnschrift; color: var(--suave); }
+.dia .cnt { font: 600 54px/1 Bahnschrift; }
+.dia.vacio .cnt { color: #2f3743; }
+.logro { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; min-width: 0; }
+.logro .ic { width: 46px; height: 46px; border-radius: 10px; box-shadow: 0 0 0 2px var(--m); }
+.logro b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logro span { display: block; font-size: 13px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logro.oro { --m: var(--oro); } .logro.plata { --m: var(--plata); } .logro.bronce { --m: var(--bronce); }
+.mas { margin-top: auto; font-size: 14px; color: var(--suave); }
+.completo { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #2b1e04; background: var(--oro); }
+.completo svg { width: 18px; flex: none; }
+
+/* ---------- 4. Historial ---------- */
+.horario { position: absolute; left: 0; right: 520px; top: 0; bottom: 0; }
+.horas24 { position: absolute; left: 190px; right: 20px; top: 0; height: 30px; font: 500 14px Bahnschrift; color: var(--tenue); }
+.horas24 span { position: absolute; transform: translateX(-50%); }
+.dias { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; display: flex; flex-direction: column; gap: 10px; }
+.drow { position: relative; height: 92px; border-radius: 16px; background: var(--capa); display: flex; align-items: center; }
+.drow.sel { background: var(--capa2); box-shadow: inset 0 0 0 2px var(--acento); }
+.drow .lbl { width: 190px; padding-left: 22px; flex: none; }
+.drow .lbl b { display: block; font-size: 20px; }
+.drow .lbl span { font: 500 15px Bahnschrift; color: var(--suave); }
+.pista24 { position: absolute; left: 190px; right: 20px; top: 18px; bottom: 18px; border-radius: 8px; background: repeating-linear-gradient(90deg, #1d222a 0 calc(100% / 24 - 1px), #232933 calc(100% / 24 - 1px) calc(100% / 24)); }
+.ses24 { position: absolute; top: 4px; bottom: 4px; border-radius: 7px; overflow: hidden; display: flex; align-items: center; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
+.ahora-l { position: absolute; top: -6px; bottom: -6px; width: 2px; background: #ff7b7b; }
+.ahora-l::before { content: 'ahora'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font: 600 12px Bahnschrift; color: #ff7b7b; }
+.diario { position: absolute; right: 0; top: 0; bottom: 0; width: 490px; }
+.diario h2 { margin: 0; font: 700 34px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
+.diario .sub { font-size: 18px; color: var(--suave); margin-top: 4px; }
+.entrada { display: grid; grid-template-columns: 76px 64px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--linea); }
+.entrada:first-of-type { margin-top: 20px; }
+.entrada .hr { font: 600 19px Bahnschrift; }
+.entrada .hr small { display: block; font-size: 14px; color: var(--tenue); }
+.entrada .arte { width: 64px; height: 64px; border-radius: 12px; }
+.entrada b { display: block; font-size: 19px; }
+.entrada span { font-size: 15px; color: var(--suave); }
+.entrada .lg { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.entrada .lg i { width: 20px; height: 20px; border-radius: 5px; background: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.5), transparent 50%), linear-gradient(135deg, #f5d77a, #b8891f); box-shadow: 0 0 0 1.5px rgba(240,192,74,0.5); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="titulo">Resumen</div>
+  <nav class="tabs" id="tabs"><kbd>Q</kbd></nav>
+  <div class="periodo">
+    <div class="seg"><span class="on">Semana</span><span>Mes</span><span>Año</span><span>Todo</span></div>
+    <div class="cuando"><i>‹</i>Esta semana<i style="opacity:.35">›</i></div>
+  </div>
+  <div class="cerrar">✕</div>
+</header>
+
+<!-- 1. Resumen -->
+<section class="hoja" data-h="0">
+  <div class="grande"><div class="num"><span class="n">28</span><small>h</small><span class="n">30</span><small>min</small></div>
+    <p>jugadas esta semana <span class="sube">▲ 4 h 10 min más que la semana pasada</span></p></div>
+  <div class="hechos">
+    <div class="hecho"><small>Racha</small><b>5 días</b><div class="racha"><i class="si"></i><i class="si"></i><i></i><i class="si"></i><i class="si"></i><i class="si"></i><i class="si"></i></div></div>
+    <div class="hecho"><small>A qué hora juegas más</small><b>22:00</b><span>de 22 a 23 h, casi todos los días</span></div>
+    <div class="hecho"><small>Tu día de la semana</small><b>Miércoles</b><span>9 h jugadas</span></div>
+    <div class="hecho"><small>Sesión más larga</small><b>2 h 33 min</b><span>Horizonte Perdido, el miércoles</span></div>
+    <div class="hecho"><small>Logros</small><b style="color:var(--oro)">17</b><span>3 raros · 1 juego al 100 %</span></div>
+  </div>
+  <div class="panel p-dias"><div class="etq">Horas por día<div class="leyenda"><span><i></i>Esta semana</span><span><i class="ant"></i>La semana pasada</span></div></div>
+    <div class="eje" id="eje"></div><div class="barras" id="barras"></div></div>
+  <div class="panel p-horas"><div class="etq">A qué hora juegas</div><div class="p-hora-dato"><b>22–23 h</b><br><span style="color:var(--suave);font-size:15px">tu hora favorita</span></div><div class="calor" id="calor"></div></div>
+  <div class="panel p-sistemas"><div class="etq">Por consola<small>dónde corre cada juego</small></div><div class="pila" id="pila"></div><div class="sistemas" id="sistemas"></div></div>
+</section>
+
+<!-- 2. Juegos -->
+<section class="hoja" data-h="1">
+  <div class="orden">Ordenar: <span class="c on">Horas</span><span class="c">Sesiones</span><span class="c">Más reciente</span><span class="c">Logros</span></div>
+  <div class="lista" id="lista"></div>
+  <div class="ficha" id="ficha"></div>
+</section>
+
+<!-- 3. Logros -->
+<section class="hoja" data-h="2">
+  <div class="cabeza">
+    <div class="num">17</div>
+    <div class="txt"><b>logros esta semana</b><span>en 5 juegos · 6 más que la semana pasada</span></div>
+    <div class="medallas" id="medallas"></div>
+    <div class="semanas"><div class="bs" id="bs"></div><small>Logros por semana (las últimas 10)</small></div>
+  </div>
+  <div class="dias7" id="dias7"></div>
+</section>
+
+<!-- 4. Historial -->
+<section class="hoja" data-h="3">
+  <div class="horario"><div class="horas24" id="horas24"></div><div class="dias" id="dias"></div></div>
+  <div class="diario" id="diario"></div>
+</section>
+
+<footer class="pie" id="pie"></footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const g = (a, b) => `radial-gradient(circle at 72% 28%, rgba(255,255,255,0.3), transparent 45%), linear-gradient(135deg, ${a}, ${b})`;
+const JUEGOS = [
+  { n: 'Horizonte Perdido', c: ['#f2709c', '#7b3fa0'], h: 9.7, s: 6, ult: 'hace 5 horas', t: '+2 h', tc: 'up', sis: 'PC' },
+  { n: 'Neón Drift', c: ['#00c6ff', '#0f3a8a'], h: 6.3, s: 9, ult: 'ayer', t: '+40 min', tc: 'up', sis: 'PC' },
+  { n: 'Bosque de Faroles', c: ['#6ee7a8', '#1f6b4f'], h: 4.3, s: 4, ult: 'el martes', t: '−1 h', tc: 'dn', sis: 'PS2' },
+  { n: 'Cocina Caótica', c: ['#ffb36b', '#c2412d'], h: 3.1, s: 7, ult: 'el lunes', t: 'nuevo', tc: 'nuevo', sis: 'PC' },
+  { n: 'Astro Minero', c: ['#8e9eab', '#3a4a5a'], h: 2.3, s: 3, ult: 'el domingo', t: '−20 min', tc: 'dn', sis: 'GBA' },
+  { n: 'Reino de Papel', c: ['#d4a373', '#6b4226'], h: 1.4, s: 2, ult: 'el sábado', t: '=', tc: '', sis: 'Wii' },
+  { n: 'Rally Polar', c: ['#a1ffce', '#2e86de'], h: 0.85, s: 1, ult: 'hace 6 días', t: 'nuevo', tc: 'nuevo', sis: 'PC' },
+];
+const TABS = [
+  { n: 'Resumen', a: '#5ab8ff', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>' },
+  { n: 'Juegos', a: '#7ad48a', ic: '<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M14 4h36a12 12 0 0 1 11.6 9l2 9.6A9 9 0 0 1 48 29.4L44 25H20l-4 4.4A9 9 0 0 1 .4 22.6l2-9.6A12 12 0 0 1 14 4Z"/></svg>' },
+  { n: 'Logros', a: '#f0c04a', ic: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"><path d="M14 6h20v12a10 10 0 0 1-20 0Z"/><path d="M14 10H7v3a7 7 0 0 0 7 7M34 10h7v3a7 7 0 0 1-7 7M24 28v8M16 42h16"/></svg>', cuenta: 17 },
+  { n: 'Historial', a: '#c49bff', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>' },
+];
+const PIES = [
+  [['← →', 'Semana, mes, año'], ['Z / C', 'Período anterior o siguiente'], ['Q / E', 'Pestañas'], ['Esc', 'Cerrar']],
+  [['↑ ↓', 'Elegir juego'], ['O', 'Ordenar'], ['Enter', 'Abrir su consola'], ['Q / E', 'Pestañas'], ['Esc', 'Cerrar']],
+  [['← →', 'Semana, mes, año'], ['↑ ↓', 'Ver los logros de un día'], ['Q / E', 'Pestañas'], ['Esc', 'Cerrar']],
+  [['↑ ↓', 'Elegir día'], ['Z / C', 'Semana anterior o siguiente'], ['Q / E', 'Pestañas'], ['Esc', 'Cerrar']],
+];
+$('#tabs').insertAdjacentHTML('beforeend', TABS.map((t, i) => `<div class="tab" data-i="${i}">${t.ic}${t.n}${t.cuenta ? `<span class="cuenta">${t.cuenta}</span>` : ''}</div>`).join('') + '<kbd>E</kbd><i class="raya" id="raya"></i>');
+let tab = Number(new URLSearchParams(location.search).get('tab')) || 0;
+function ir(i) {
+  tab = (i + TABS.length) % TABS.length;
+  document.documentElement.style.setProperty('--acento', TABS[tab].a);
+  document.querySelectorAll('.tab').forEach((el, k) => el.classList.toggle('on', k === tab));
+  document.querySelectorAll('.hoja').forEach((el) => el.classList.toggle('on', Number(el.dataset.h) === tab));
+  const t = document.querySelector(`.tab[data-i="${tab}"]`);
+  $('#raya').style.left = `${t.offsetLeft + 18}px`;
+  $('#raya').style.width = `${t.offsetWidth - 36}px`;
+  $('#pie').innerHTML = PIES[tab].map(([k, t]) => `<span><kbd>${k}</kbd>${t}</span>`).join('');
+  document.querySelector('.periodo').style.visibility = tab === 3 ? 'hidden' : '';
+}
+document.querySelectorAll('.tab').forEach((el) => (el.onclick = () => ir(Number(el.dataset.i))));
+addEventListener('keydown', (e) => {
+  if (e.key === 'q' || e.key === 'Q') ir(tab - 1);
+  if (e.key === 'e' || e.key === 'E') ir(tab + 1);
+  if (/^[1-4]$/.test(e.key)) ir(Number(e.key) - 1);
+});
+
+// 1. Resumen
+const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const act = [1.5, 0, 9, 7.4, 6, 4.5, 0];
+const ant = [2, 3.5, 4, 5, 3.2, 4.4, 2.2];
+$('#eje').innerHTML = [0, 3, 6, 9].map((v) => `<div style="bottom:${(v / 10) * 100}%"><span>${v} h</span></div>`).join('');
+$('#barras').innerHTML = act.map((h, i) => `<div class="d"><div class="ant" style="height:${(ant[i] / 10) * 100}%"></div>${h ? `<div class="act${i === 3 ? ' hoy' : ''}" style="height:${(h / 10) * 100}%;animation-delay:${i * 40}ms"><b>${String(h).replace('.', ',')} h</b></div>` : ''}<span class="${i === 3 ? 'hoy' : ''}">${DIAS[i]}</span></div>`).join('');
+let calor = '<span></span>' + Array.from({ length: 24 }, (_, h) => `<span class="h">${h % 6 === 0 ? h : ''}</span>`).join('');
+DIAS.forEach((d, di) => {
+  calor += `<span>${d}</span>`;
+  for (let h = 0; h < 24; h++) {
+    let v = 0;
+    if (h >= 19 && h <= 23) v = 0.35 + 0.65 * Math.max(0, 1 - Math.abs(h - 22) / 3) * (di === 2 || di === 3 ? 1 : 0.7);
+    if (h >= 15 && h < 19 && (di >= 5)) v = 0.45;
+    if (h === 0 && di >= 4) v = 0.3;
+    if ((di === 1 || di === 6) && h > 12) v *= 0.2;
+    calor += `<i style="--v:${v.toFixed(2)}"></i>`;
+  }
+});
+$('#calor').innerHTML = calor;
+const SIS = [['PC', 21.3, '#5ab8ff'], ['PS2', 4.3, '#3d7bff'], ['GBA', 2.3, '#9b7bff'], ['Wii', 1.4, '#34bfed'], ['Minecraft', 0.8, '#6ab04c'], ['Riot', 0.4, '#ff6b6b']];
+const totS = SIS.reduce((n, s) => n + s[1], 0);
+$('#pila').innerHTML = SIS.map(([, h, c]) => `<i style="flex:${h};background:${c}"></i>`).join('');
+$('#sistemas').innerHTML = SIS.map(([n, h, c]) => `<div><i style="background:${c}"></i>${n}<b>${String(h).replace('.', ',')} h</b></div>`).join('');
+
+// 2. Juegos
+const fmt = (h) => `${Math.floor(h)} h ${Math.round((h % 1) * 60)} min`.replace(/^0 h /, '');
+$('#lista').innerHTML = JUEGOS.map((j, i) => `<div class="fila${i === 0 ? ' sel' : ''}"><div class="pos">${i + 1}</div><div class="arte" style="background:${g(...j.c)}"></div>
+  <div class="nom"><b>${j.n}</b><span>${j.sis} · ${j.s} ${j.s === 1 ? 'sesión' : 'sesiones'} · ${j.ult}</span><div class="barra"><i style="width:${(j.h / JUEGOS[0].h) * 100}%"></i></div></div>
+  <div class="h"><b>${fmt(j.h)}</b><span>${Math.round((j.h / 28.5) * 100)} % de la semana</span></div><div class="tend ${j.tc}">${j.tc === 'up' ? '▲ ' : j.tc === 'dn' ? '▼ ' : ''}${j.t}</div></div>`).join('');
+const meses = [0, 0, 2, 5, 9, 4, 0, 6, 12, 18, 14, 9.7];
+$('#ficha').innerHTML = `<div class="portada" style="background:${g('#f2709c', '#7b3fa0')}"><h2>Horizonte Perdido</h2></div><div class="cuerpo">
+  <div class="datos4"><div><b>79 h</b><span>en total</span></div><div><b>64</b><span>sesiones</span></div><div><b>Mar 2026</b><span>primera vez</span></div><div><b>13/18</b><span>logros</span></div></div>
+  <div class="mini"><div class="etq">Horas por mes<small>los últimos 12</small></div><div class="meses">${meses.map((h) => `<i class="${h ? '' : 'cero'}" style="${h ? `height:${(h / 18) * 100}%` : ''}"></i>`).join('')}</div><div class="ejes"><span>Dic 2025</span><span>Nov 2026</span></div></div>
+  <div class="sesiones"><div class="etq">Últimas sesiones</div>
+    ${[['Hoy, 21:10', 1.6], ['Ayer, 22:30', 0.9], ['Miércoles, 20:05', 2.55], ['Miércoles, 15:40', 0.7]].map(([d, h]) => `<div class="ses"><span>${d}</span><div class="tira" style="width:${(h / 2.55) * 100}%"></div><b>${fmt(h)}</b></div>`).join('')}</div></div>`;
+
+// 3. Logros
+const COPA = '<svg viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M14 10H7v3a7 7 0 0 0 7 7M34 10h7v3a7 7 0 0 1-7 7" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M21 28h6v8h-6zM16 36h16v6H16z" fill="currentColor"/></svg>';
+$('#medallas').innerHTML = [['oro', 3, 'raros'], ['plata', 6, 'poco comunes'], ['bronce', 8, 'comunes']].map(([m, n, t]) => `<div class="medalla" style="color:var(--${m})">${COPA}<div><b>${n}</b><br>${t}</div></div>`).join('');
+const sem = [3, 7, 2, 0, 9, 5, 12, 6, 11, 17];
+$('#bs').innerHTML = sem.map((n, i) => `<i class="${i === sem.length - 1 ? 'ahora' : ''}" style="height:${Math.max(3, (n / 17) * 100)}%" title="${n}"></i>`).join('');
+const L = (n, j, m, c) => ({ n, j, m, c });
+const POR_DIA = [
+  [L('Primeros pasos', 'Cocina Caótica', 'bronce', ['#ffb36b', '#c2412d']), L('Sin quemar nada', 'Cocina Caótica', 'plata', ['#ffb36b', '#c2412d'])],
+  [],
+  [L('Maestro de la velocidad', 'Neón Drift', 'oro', ['#00c6ff', '#0f3a8a']), L('Derrape perfecto', 'Neón Drift', 'plata', ['#00c6ff', '#0f3a8a']), L('Sin un rasguño', 'Horizonte Perdido', 'plata', ['#f2709c', '#7b3fa0']), L('Explorador', 'Horizonte Perdido', 'bronce', ['#f2709c', '#7b3fa0']), L('Coleccionista', 'Horizonte Perdido', 'bronce', ['#f2709c', '#7b3fa0']), L('Faro encendido', 'Bosque de Faroles', 'bronce', ['#6ee7a8', '#1f6b4f'])],
+  [L('El último faro', 'Bosque de Faroles', 'oro', ['#6ee7a8', '#1f6b4f']), L('Todo el bosque', 'Bosque de Faroles', 'oro', ['#6ee7a8', '#1f6b4f']), L('Sin perderse', 'Bosque de Faroles', 'plata', ['#6ee7a8', '#1f6b4f']), L('Implacable', 'Horizonte Perdido', 'bronce', ['#f2709c', '#7b3fa0'])],
+  [L('Minero de asteroides', 'Astro Minero', 'plata', ['#8e9eab', '#3a4a5a']), L('Primer viaje', 'Astro Minero', 'bronce', ['#8e9eab', '#3a4a5a'])],
+  [L('Cartógrafo', 'Reino de Papel', 'bronce', ['#d4a373', '#6b4226']), L('Origami', 'Reino de Papel', 'plata', ['#d4a373', '#6b4226']), L('Doblez doble', 'Reino de Papel', 'bronce', ['#d4a373', '#6b4226'])],
+  [],
+];
+const FECHAS = ['10', '11', '12', '13', '14', '15', '16'];
+$('#dias7').innerHTML = POR_DIA.map((ls, i) => `<div class="dia${ls.length ? '' : ' vacio'}${i === 3 ? ' hoy' : ''}">
+  <div class="dn"><b>${DIAS[i]}</b><span>${FECHAS[i]} nov</span></div><div class="cnt">${ls.length}</div>${i === 3 ? `<div class="completo">${COPA}Bosque de Faroles al 100 %</div>` : ''}
+  ${ls.slice(0, 5).map((l) => `<div class="logro ${l.m}"><div class="ic" style="background:${g(...l.c)}"></div><div><b>${l.n}</b><span>${l.j}</span></div></div>`).join('')}
+  ${ls.length > 5 ? `<div class="mas">y ${ls.length - 5} más</div>` : ls.length ? '' : '<div class="mas">Sin logros</div>'}</div>`).join('');
+
+// 4. Historial
+$('#horas24').innerHTML = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => `<span style="left:${(h / 24) * 100}%">${String(h).padStart(2, '0')}:00</span>`).join('');
+const DIAS_H = [
+  ['Hoy', 'jue 13 nov', '2 h 50 min', [[15.7, 16.4, 4], [21.15, 22.75, 0]]],
+  ['Ayer', 'mié 12 nov', '9 h', [[14.5, 16, 2], [16.5, 18.2, 1], [20.08, 22.6, 0], [22.8, 23.98, 1]]],
+  ['Martes', '11 nov', '—', []],
+  ['Lunes', '10 nov', '1 h 30 min', [[22, 23.5, 3]]],
+  ['Domingo', '9 nov', '2 h 10 min', [[11, 12.2, 4], [19, 19.9, 5]]],
+  ['Sábado', '8 nov', '4 h 30 min', [[16, 18.5, 0], [21, 23, 1]]],
+  ['Viernes', '7 nov', '3 h 15 min', [[20, 21, 2], [21.2, 23.45, 0]]],
+];
+$('#dias').innerHTML = DIAS_H.map(([d, f, t, ss], i) => `<div class="drow${i === 1 ? ' sel' : ''}"><div class="lbl"><b>${d}</b><span>${f} · ${t}</span></div><div class="pista24">
+  ${ss.map(([a, b, j]) => `<div class="ses24" style="left:${(a / 24) * 100}%;width:${((b - a) / 24) * 100}%;background:${g(...JUEGOS[j].c)}">${b - a > 1 ? JUEGOS[j].n : ''}</div>`).join('')}
+  ${i === 0 ? `<div class="ahora-l" style="left:${(22.9 / 24) * 100}%"></div>` : ''}</div></div>`).join('');
+const ENTRADAS = [['14:30', '16:00', 2, '1 h 30 min', 3], ['16:30', '18:12', 1, '1 h 42 min', 2], ['20:05', '22:36', 0, '2 h 31 min', 3], ['22:48', '23:59', 1, '1 h 11 min', 0]];
+$('#diario').innerHTML = `<h2>Ayer, miércoles 12</h2><div class="sub">9 h jugadas en 3 juegos · 6 logros</div>
+  ${ENTRADAS.map(([a, b, j, t, l]) => `<div class="entrada"><div class="hr">${a}<small>a ${b}</small></div><div class="arte" style="background:${g(...JUEGOS[j].c)}"></div>
+    <div><b>${JUEGOS[j].n}</b><span>${t}${l ? ` · ${l} logros` : ''}</span>${l ? `<span class="lg">${'<i></i>'.repeat(l)}</span>` : ''}</div></div>`).join('')}`;
+
+ir(tab);
+</script>
+</body>
+</html>

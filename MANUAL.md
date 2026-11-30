@@ -84,6 +84,7 @@ Para abrirla: pega esa ruta en la barra del Explorador de Windows, o usa **Ajust
 ├── config.json                ← lista de juegos y opciones
 ├── estadisticas.db            ← tus horas de juego (el Resumen)
 ├── cache\                     ← cosas que la app descarga sola (y los registros spotify.log y discord.log)
+│   └── respaldos\             ← copia diaria de estadisticas.db y config.json (las últimas 7)
 ├── consolas\                  ← una carpeta por consola del selector
 │   ├── wii\  ps2\  x360\  ps3\  ps4\  vita\  switch\  3ds\
 │   │   ├── icono.png  /  modelo.glb   ← imagen o modelo 3D de la consola en el selector
@@ -621,6 +622,9 @@ General → Resumen de horas**.
 
 - **← →** cambia entre Semana, Mes, Año y Todo. **Q / E** (L1 / R1 en el control) va al período anterior o siguiente. **Esc** cierra.
 - **Cuenta desde la versión 1.1.0**, y se guarda en `estadisticas.db`. Al desinstalar NostalHub no se borra.
+- **Respaldo automático:** una vez al día NostalHub guarda una copia de `estadisticas.db` y `config.json` en
+  `cache\respaldos\<fecha>\` y deja las últimas 7 (nunca copia tus claves). Para recuperar algo: cierra NostalHub y
+  copia el archivo de la fecha que quieras encima del de `%APPDATA%\NostalHub`.
 - Tiene que estar NostalHub abierta. Los juegos de Steam se cuentan aunque los abras desde Steam; los demás, cuando los
   abres desde NostalHub y se puede saber cuándo se cierran. Eso incluye los accesos `.url` de Epic cuyo ícono es el programa
   del juego, pero no otros enlaces de launchers. **Volver al menú** no detiene la cuenta: sigue hasta que cierras el juego.

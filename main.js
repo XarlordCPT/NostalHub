@@ -11,6 +11,7 @@ const steam = require('./src/steam');
 const media = require('./src/media');
 const { Launcher } = require('./src/launcher');
 const { PlayLog } = require('./src/playlog');
+const { Respaldo } = require('./src/respaldo');
 const emulators = require('./src/emulators');
 const opciones = require('./src/opciones');
 const registro = require('./src/registro'); // cache\nostalhub.log: lo que falla sin verse
@@ -150,6 +151,8 @@ const DISCORD_PRESENCE_ID = '1556550846261493780'; // ID (público) de la aplica
 const CONSOLE_NAMES = { wii: 'Wii', ps2: 'PS2', x360: 'Xbox 360', ps3: 'PS3', ps4: 'PS4', vita: 'PS Vita', switch: 'Switch', '3ds': '3DS', xone: 'Xbox One' };
 const TRACK_EVERY_MS = 15000;
 const playLog = new PlayLog(path.join(DATA_DIR, 'estadisticas.db'), (m) => anotar('horas', m));
+// Copia diaria de las horas y de config.json en la carpeta cache/respaldos (las últimas 7; nunca las claves)
+const respaldo = new Respaldo({ dataDir: DATA_DIR, playLog, log: (m) => anotar('respaldo', m) });
 const retro = new RetroAchievements({ dataDir: DATA_DIR, log: (m) => anotar('retro', m) });
 const presence = new DiscordPresence({ clientId: DISCORD_PRESENCE_ID, log: (m) => anotar('presencia', m) });
 let trackTimer = null;
@@ -669,6 +672,7 @@ app.on('before-quit', () => {
   achWatcher.stop();
   for (const w of mcWatchers.values()) w.stop();
   clearInterval(trackTimer);
+  respaldo.detener();
   playLog.dispose();
   presence.dispose();
   overlay.destroy();
@@ -1360,6 +1364,7 @@ function warnBrokenConfig() {
 app.on('second-instance', showWindow);
 
 app.whenReady().then(async () => {
+  respaldo.iniciar();
   // Atajo escondido para probar los logros sobre el juego
   try {
     globalShortcut.register('CommandOrControl+Alt+Shift+L', testAchievement);

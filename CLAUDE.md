@@ -106,6 +106,8 @@ src/barra-musica.js     Barra de música encima del juego, solo en "Jugando a…
 src/discord.js          Canal de voz de Discord por RPC local (Grupo)
 src/discord-presence.js Presencia en Discord (SET_ACTIVITY) con la app pública DISCORD_PRESENCE_ID de main.js
 src/playlog.js          Contador de horas: sesiones en estadisticas.db (node:sqlite) y resumen por período
+src/respaldo.js         Respaldo diario de estadisticas.db (VACUUM INTO, con la base abierta) y config.json en
+                        cache\respaldos\<fecha>\ (las últimas 7; nunca las claves). Se arma en <fecha>.tmp y se renombra
 src/registro.js         Registro de errores (cache\nostalhub.log): `anotar('dónde', error)` en vez de un catch vacío
 src/editor-juegos.js    Editor de imágenes de cada juego (canales game:custom-*, recorte, descripción) y portapapeles
 src/consolas-archivos.js Archivos de cada consola (CONSOLE_FILES, trimImage, consoleAssets, fondos propios, consoles:*)

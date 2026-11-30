@@ -48,6 +48,12 @@ class PlayLog {
     this.lastTick = now;
   }
 
+  // Copia completa de la base en `file` (que no debe existir), aunque esté abierta: para src/respaldo.js
+  copiar(file) {
+    if (!this.db) throw new Error('la base de horas no está abierta');
+    this.db.exec(`VACUUM INTO '${String(file).replace(/'/g, "''")}'`);
+  }
+
   close(at = Date.now()) {
     if (!this.db || !this.cur) return;
     if (at - this.cur.startedAt < MIN_SESSION_MS) this.db.prepare('DELETE FROM sessions WHERE id = ?').run(this.cur.id);

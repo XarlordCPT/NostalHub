@@ -30,8 +30,8 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 - [x] Implementarlos después de elegir los bocetos.
 
 ### Resumen de horas renovado
-- [ ] Las horas siguen en `estadisticas.db`: se cambia solo cómo se ven, **sin perder datos** (copia de la base antes de
-      tocar nada).
+- [ ] Las horas siguen en `estadisticas.db`: se cambia solo cómo se ven, **sin perder datos**.
+  - [x] Respaldo automático antes de tocar nada (`src/respaldo.js`: copia diaria en `cache\respaldos`, las últimas 7).
 - [ ] Lo que más importa: **logros sacados por día y por semana**, y los **juegos más jugados**, mejor ordenados y
       más fáciles de leer.
 - [ ] También:
@@ -106,7 +106,7 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
   - Agregarlo al editor de clic derecho / tecla I.
   - Agregar una lista "Juegos ocultos" en Ajustes → Juegos para volver a mostrarlos.
 - [ ] **Respaldo de datos** (chico a mediano).
-  - Copia diaria de `estadisticas.db` y `config.json` en `cache\respaldos`, guardando las últimas 7.
+  - [x] Copia diaria de `estadisticas.db` y `config.json` en `cache\respaldos`, guardando las últimas 7.
   - "Exportar respaldo" en Ajustes → Archivos, **sin las claves**.
 - [ ] **Aviso de versión nueva** (chico). Revisar una vez al día la última versión en GitHub Releases y avisar con un
       botón que abra la página. Además, una pantalla de "Novedades" al abrir una versión nueva.
