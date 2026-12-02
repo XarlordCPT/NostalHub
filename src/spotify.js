@@ -15,7 +15,8 @@ const { shell } = require('electron');
 
 const VK = { prev: 177, next: 176, toggle: 179 };
 // Apps de música que se pueden elegir en Ajustes → Sonido
-const APPS = { spotify: 'Spotify', apple: 'Apple Music', ytmusic: 'YouTube Music', auto: 'Música' };
+// (youtube: la Radio de YouTube de NostalHub, con yt-dlp: src/radio.js; ytmusic: YouTube Music abierto en el navegador)
+const APPS = { spotify: 'Spotify', apple: 'Apple Music', ytmusic: 'YouTube Music', youtube: 'YouTube', auto: 'Música' };
 function appNameOf(id, source) {
   if (id !== 'auto') return APPS[id] || 'Spotify';
   const s = String(source || '');
@@ -33,6 +34,7 @@ class Spotify {
     this.getApp = opts.getApp || (() => 'spotify'); // app elegida en Ajustes
     this.web = opts.web || null; // conexión con la API de Spotify (opcional)
     this.useWeb = opts.useWeb || (() => true); // Ajustes → Música → "Spotify conectado directamente"
+    this.radio = opts.radio || null; // Radio de YouTube (src/radio.js): con musicApp 'youtube' todo pasa por ella
     this.state = { supported: process.platform === 'win32', running: false, playing: false, artist: '', title: '', album: '', cover: null };
     this.lastSent = '';
     this.timer = null;
@@ -374,6 +376,7 @@ class Spotify {
   // Lo que ve la interfaz: lo de Windows + lo de la API de Spotify (si está conectada)
   view() {
     const app = this.appId;
+    if (app === 'youtube') return this.radio ? this.radio.view() : { supported: true, app, appName: APPS.youtube, running: false, playing: false, title: '', artist: '' };
     const v = { ...this.state, app, appName: this.state.app === app && this.state.appName ? this.state.appName : appNameOf(app) };
     const w = this.web;
     if (!w || app !== 'spotify') return v;
@@ -415,7 +418,7 @@ class Spotify {
   }
 
   async poll() {
-    if (!this.state.supported) return;
+    if (!this.state.supported || this.appId === 'youtube') return; // la radio avisa sola
     if (this.mode === 'smtc') this.applySmtc(await this.ask(`poll ${this.appId}`));
     else if (this.mode === 'basic' && this.appId === 'spotify') this.pollBasic();
   }
@@ -437,6 +440,7 @@ class Spotify {
 
   async control(cmd, arg) {
     const app = this.appId;
+    if (app === 'youtube') return this.radio ? this.radio.control(cmd, arg) : { ok: false };
     if (cmd === 'open') {
       if (app === 'apple') spawn('explorer.exe', ['shell:AppsFolder\\AppleInc.AppleMusicWin_nzyj5cx40ttypa!App'], { windowsHide: true }).on('error', () => shell.openExternal('https://music.apple.com'));
       else if (app === 'ytmusic') shell.openExternal('https://music.youtube.com');

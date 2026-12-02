@@ -940,6 +940,8 @@
   api.onShowSelector && api.onShowSelector(() => leave());
   // Ajustes → Sonido → Opciones de la barra de música (en cualquier consola o en el menú principal)
   api.onMusicBar && api.onMusicBar(() => window.NostalHubUtil.musicBarSheet(api));
+  // Playlists del panel de música (Spotify o la Radio de YouTube): también desde "Abrir YouTube" de las consolas
+  api.onPlaylists && api.onPlaylists(() => window.NostalHubUtil.playlistsSheet(api, { toast }));
 
   async function loadAssets() {
     if (!api.getConsoleAssets) return;

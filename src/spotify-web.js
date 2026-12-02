@@ -14,7 +14,8 @@ const { shell } = require('electron');
 
 const PORT = 8957;
 const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
-const SCOPES = ['user-read-playback-state', 'user-modify-playback-state', 'user-read-currently-playing', 'user-library-read', 'user-library-modify'].join(' ');
+// (playlist-read-*: tus playlists en el panel de música. Si te conectaste antes de la 2.0, hay que volver a conectar una vez)
+const SCOPES = ['user-read-playback-state', 'user-modify-playback-state', 'user-read-currently-playing', 'user-library-read', 'user-library-modify', 'playlist-read-private', 'playlist-read-collaborative'].join(' ');
 const API = 'https://api.spotify.com/v1';
 const ACCOUNTS = 'https://accounts.spotify.com';
 const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -397,6 +398,41 @@ class SpotifyWeb {
             ? 'No hay ningún dispositivo con Spotify activo. Dale play en algún lado primero.'
             : e.message;
       return { ok: false, message: msg };
+    }
+  }
+
+  // Tus playlists (las tuyas y las que sigues). status: 'ok' | 'reauth' (el permiso es de antes: volver a conectar) | 'off' | 'error'
+  async playlists() {
+    if (!this.connected) return { status: 'off', items: [] };
+    try {
+      const items = [];
+      for (let offset = 0; offset < 200; offset += 50) {
+        const d = await this.api('GET', '/me/playlists', { query: { limit: '50', offset: String(offset) } });
+        for (const p of (d && d.items) || []) {
+          if (!p || !p.uri) continue;
+          const total = (p.items && p.items.total) != null ? p.items.total : p.tracks && p.tracks.total; // (2026: tracks → items)
+          items.push({ id: p.uri, title: p.name || 'Playlist', count: total == null ? null : total, cover: (p.images && p.images[0] && p.images[0].url) || null, owner: (p.owner && p.owner.display_name) || '' });
+        }
+        if (!d || !d.next) break;
+      }
+      return { status: 'ok', items };
+    } catch (e) {
+      this.log(`playlists: ${e.message}`);
+      if (e.status === 401 || e.status === 403) return { status: 'reauth', items: [] };
+      return { status: 'error', message: e.message, items: [] };
+    }
+  }
+  // Poner a sonar una playlist (uri: spotify:playlist:…)
+  async playContext(uri) {
+    if (!this.connected) return { ok: false, message: 'Spotify no está conectado' };
+    try {
+      await this.api('PUT', '/me/player/play', { body: { context_uri: String(uri) } });
+      setTimeout(() => this.poll(), 600);
+      setTimeout(() => this.poll(), 1500);
+      return { ok: true };
+    } catch (e) {
+      this.log(`playlist ${uri}: ${e.message}`);
+      return { ok: false, message: e.status === 404 ? 'No hay ningún dispositivo con Spotify activo. Abre Spotify y dale play en algún lado primero.' : e.status === 403 ? 'Spotify no permitió hacer eso ahora (¿Premium?).' : e.message };
     }
   }
 

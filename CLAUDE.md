@@ -103,6 +103,13 @@ src/barra-musica.js     Barra de música encima del juego, solo en "Jugando a…
                         En Ajustes son solo 2 opciones (el interruptor y "Opciones de la barra de música" → U.musicBarSheet:
                         lugar y tamaño con vista previa, moverla, y U.hotkeysSheet para los atajos). Los atajos se prueban
                         antes de aceptarlos (libre()): Ctrl+Alt+M y Ctrl+Alt+Espacio ya los usaban otros programas (Claude)
+src/radio.js            Radio de YouTube, como un bot de Discord: tu cola (this.added: un video, lo que buscas por nombre
+                        con ytsearch5 o una playlist entera; resolve + enqueue) suena antes que la playlist elegida. Con yt-dlp (lo instala el usuario, como un emulador:
+                        buscarYtDlp en el PATH o en WinGet). yt-dlp lee la playlist (--flat-playlist -J) y da la dirección
+                        del audio (-g); suena en una ventana escondida (renderer/radio/, radio-preload.js; radioPlayer de
+                        main.js). view() tiene la forma del estado de Spotify: con musicApp 'youtube', src/spotify.js le
+                        pasa todo (view, control) y el panel, los menús, la barra y los atajos funcionan igual. Playlists
+                        guardadas en config.data.ytPlaylists. Instalar/actualizar: una terminal con el comando, a la vista
 src/discord.js          Canal de voz de Discord por RPC local (Grupo)
 src/discord-presence.js Presencia en Discord (SET_ACTIVITY) con la app pública DISCORD_PRESENCE_ID de main.js
 src/playlog.js          Contador de horas: sesiones en estadisticas.db (node:sqlite, con la consola desde la que se abrió) y
@@ -301,6 +308,10 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
   abre el juego (probado con TFT). **En las pruebas, siempre `t.mock.method(riot, 'launchProduct', …)`**: con el Riot Client
   abierto (casi siempre lo está), una prueba sin eso abriría el juego de verdad. En Git Bash, rutas que empiezan con `/` como
   argumento se convierten en rutas de Windows: `MSYS_NO_PATHCONV=1`.
+- Radio de YouTube: con yt-dlp (decisión de Cristóbal: solo audio, sin la cuenta de Google; NostalHub es para él y sus
+  amigos). NostalHub nunca lo instala solo: el botón abre una terminal con `winget install …` y lo acepta el usuario. Sin
+  yt-dlp, la pestaña YouTube de "Conectar" (renderer/setup.js) con los pasos. Playlists (U.playlistsSheet): las de
+  Spotify necesitan el permiso playlist-read-private (si se conectó antes, `status: 'reauth'`: volver a conectar).
 - Battle.net no tiene API pública de amigos: no se puede. YouTube Music tampoco tiene API oficial: se queda con SMTC.
 - Para probar la app con otra carpeta de datos **no sirve** cambiar `APPDATA`: Electron pide la carpeta a Windows
   directo y usa el `config.json` real de Cristóbal (solo `src/minecraft.js` sí lee `APPDATA`).

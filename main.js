@@ -25,6 +25,7 @@ const barraMusica = require('./src/barra-musica');
 const { MinecraftIcons } = require('./src/minecraft-icons');
 const { Overlay } = require('./src/overlay');
 const { Spotify, MUSIC_APPS } = require('./src/spotify');
+const { Radio } = require('./src/radio');
 const { SpotifyWeb } = require('./src/spotify-web');
 
 const IS_DEV = process.argv.includes('--dev');
@@ -130,9 +131,59 @@ const spotifyWeb = new SpotifyWeb({
   enabled: () => config.data.spotifyApi !== false, // Ajustes → Música → "Spotify conectado directamente"
   log: (line) => spotify && spotify.log(`spotify (api): ${line}`),
 });
+// Radio de YouTube (src/radio.js): tus playlists de YouTube con yt-dlp. El audio suena en una ventana escondida
+// (renderer/radio/) que se crea la primera vez que se toca algo y se queda abierta mientras la app esté abierta.
+function radioPlayer() {
+  let w = null;
+  let listo = false;
+  let pendientes = [];
+  const enviar = (canal, ...a) => (listo && w && !w.isDestroyed() ? w.webContents.send(canal, ...a) : pendientes.push([canal, a]));
+  const ventana = () => {
+    if (w && !w.isDestroyed()) return w;
+    listo = false;
+    w = new BrowserWindow({
+      show: false,
+      width: 320,
+      height: 120,
+      skipTaskbar: true,
+      webPreferences: { preload: path.join(__dirname, 'radio-preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' },
+    });
+    w.loadFile(path.join(__dirname, 'renderer', 'radio', 'index.html'));
+    w.on('closed', () => ((w = null), (listo = false)));
+    return w;
+  };
+  ipcMain.on('radio:ready', (e) => {
+    if (!w || e.sender !== w.webContents) return;
+    listo = true;
+    for (const [canal, a] of pendientes.splice(0)) w.webContents.send(canal, ...a);
+  });
+  return {
+    load(datos) {
+      ventana();
+      pendientes = pendientes.filter(([canal]) => canal !== 'radio:load'); // solo la última canción pedida
+      enviar('radio:load', datos);
+    },
+    cmd(nombre, valor) {
+      if (w && !w.isDestroyed()) enviar('radio:cmd', nombre, valor);
+    },
+    dispose() {
+      if (w && !w.isDestroyed()) w.destroy();
+      w = null;
+    },
+  };
+}
+const radio = new Radio({
+  dataDir: DATA_DIR,
+  config,
+  player: radioPlayer(),
+  log: (line) => spotify && spotify.log(`radio: ${line}`),
+  onUpdate: () => typeof spotify !== 'undefined' && config.data.musicApp === 'youtube' && spotify.emit(),
+});
+ipcMain.on('radio:evento', (_e, evt) => radio.onPlayer(evt));
 const spotify = new Spotify((state) => (send('spotify:update', state), barraMusica.musica(state)), path.join(DATA_DIR, 'cache', 'spotify.log'), {
-  getApp: () => config.data.musicApp || 'spotify', // Spotify, Apple Music, YouTube Music o automático
+  getApp: () => config.data.musicApp || 'spotify', // Spotify, Apple Music, YouTube Music, YouTube (radio) o automático
   web: spotifyWeb,
+  radio,
   useWeb: () => config.data.spotifyApi !== false,
 });
 const discord = new DiscordVoice({
@@ -683,6 +734,7 @@ app.on('before-quit', () => {
   barraMusica.destroy();
   isQuitting = true;
   spotify.dispose();
+  radio.dispose();
   spotifyWeb.dispose();
   discord.dispose();
 });
@@ -955,10 +1007,16 @@ function menuSections() {
             { value: 'spotify', label: 'Spotify' },
             { value: 'apple', label: 'Apple Music' },
             { value: 'ytmusic', label: 'YouTube Music (en el navegador)', short: 'YouTube Music' },
+            { value: 'youtube', label: 'YouTube (tus playlists, con yt-dlp)', short: 'YouTube' },
             { value: 'auto', label: 'Automático (la que esté sonando)', short: 'Automático' },
           ],
           value: MUSIC_APPS[config.data.musicApp] ? config.data.musicApp : 'spotify',
-          set: (v) => (setOption('musicApp', MUSIC_APPS[v] ? v : 'spotify'), spotify.poll(), spotify.emit()),
+          set: (v) => {
+            setOption('musicApp', MUSIC_APPS[v] ? v : 'spotify');
+            spotify.poll();
+            spotify.emit();
+            if (v === 'youtube' && !radio.find(true)) openSetup('youtube'); // falta yt-dlp: los pasos para instalarlo
+          },
         },
         // Solo con Spotify: usar (o no) la conexión directa con su API
         ...(!MUSIC_APPS[config.data.musicApp] || config.data.musicApp === 'spotify'
@@ -1206,6 +1264,7 @@ ipcMain.handle('setup:get', async () => {
     discord: (({ clientId, hasSecret }) => ({ clientId, hasSecret, state: discord.state }))(discord.peek()), // nunca se manda el secret
     spotify: spotifyWeb.peek(), // sin tokens
     retro: retro.peek(), // sin la clave
+    youtube: radio.info(), // yt-dlp y las playlists guardadas
   };
 });
 ipcMain.handle('setup:retro', async (_e, user, key) => {
@@ -1313,7 +1372,49 @@ ipcMain.handle('steam:summary', () => allAchievements());
 
 // ---------- Spotify ----------
 ipcMain.handle('spotify:watch', (_e, on) => spotify.watch(!!on));
-ipcMain.handle('spotify:control', (_e, cmd, arg) => spotify.control(String(cmd), arg && typeof arg === 'object' ? { value: Number(arg.value) } : Number.isFinite(Number(arg)) ? Number(arg) : arg != null ? String(arg) : undefined));
+// ---------- Playlists (panel de música): las de tu cuenta de Spotify o las de YouTube que guardaste ----------
+function openPlaylists() {
+  showWindow();
+  if (config.data.musicApp === 'youtube' && !radio.find(true)) openSetup('youtube');
+  else send('shell:playlists');
+  return { ok: true };
+}
+ipcMain.handle('music:playlists', async () => {
+  const app = config.data.musicApp || 'spotify';
+  if (app === 'youtube') {
+    const cur = radio.list && radio.list.id;
+    return { app, status: radio.find(true) ? 'ok' : 'no-ytdlp', items: radio.playlists.map((p) => ({ ...p, current: p.id === cur })) };
+  }
+  if (app === 'spotify') {
+    if (!spotifyWeb.connected) return { app, status: 'off', items: [] };
+    return { app, ...(await spotifyWeb.playlists()) };
+  }
+  return { app, status: 'unsupported', items: [] };
+});
+ipcMain.handle('music:play-playlist', (_e, id) => (config.data.musicApp === 'youtube' ? radio.play(String(id || '')) : spotifyWeb.playContext(String(id || ''))));
+// Radio de YouTube: la ventana de "Conectar" (Ajustes → Cuentas → YouTube)
+ipcMain.handle('radio:info', () => radio.info());
+ipcMain.handle('radio:add', (_e, url) => radio.addPlaylist(String(url || '')));
+ipcMain.handle('radio:remove', (_e, id) => radio.removePlaylist(String(id || '')));
+// Agregar a la cola, como un bot: un video, lo que buscas por nombre o una playlist entera
+ipcMain.handle('radio:resolve', (_e, text) => radio.resolve(String(text || '').slice(0, 500)));
+ipcMain.handle('radio:enqueue', (_e, items) => radio.enqueue(items));
+// Instalar o actualizar yt-dlp: se abre una terminal con el comando, a la vista (lo aceptas tú; NostalHub no instala nada solo)
+ipcMain.handle('radio:terminal', (_e, which) => {
+  const info = radio.info();
+  const cmd = which === 'update' ? info.update : info.install;
+  if (!cmd) return { ok: false, message: 'No encontré yt-dlp para actualizarlo.' };
+  try {
+    const { spawn } = require('child_process');
+    spawn('cmd.exe', ['/c', 'start', '"NostalHub · yt-dlp"', 'cmd.exe', '/k', `echo ${which === 'update' ? 'Actualizando' : 'Instalando'} yt-dlp... && ${cmd}`], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+    return { ok: true };
+  } catch (e) {
+    anotar('radio', e);
+    return { ok: false, message: e.message };
+  }
+});
+
+ipcMain.handle('spotify:control', (_e, cmd, arg) => (config.data.musicApp === 'youtube' && cmd === 'open' ? openPlaylists() : spotify.control(String(cmd), arg && typeof arg === 'object' ? { value: Number(arg.value) } : Number.isFinite(Number(arg)) ? Number(arg) : arg != null ? String(arg) : undefined)));
 ipcMain.handle('spotify:devices', () => spotifyWeb.devices());
 // Letra de la canción (src/letras.js, desde LRCLIB): la pide la ventana de la letra de cualquier consola
 const letras = new Letras({ agente: `NostalHub/${app.getVersion()}`, log: (m) => anotar('letras', m) });
@@ -1344,6 +1445,8 @@ ipcMain.handle('app:open', (_e, what) => {
     case 'discord':
     case 'setup-discord':
       return openSetup('discord');
+    case 'setup-youtube':
+      return openSetup('youtube');
     case 'setup-spotify':
       return openSetup('spotify');
     case 'setup-retro':

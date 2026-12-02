@@ -149,6 +149,11 @@
     ],
   };
   const dcCbs = new Set();
+  // Playlists de YouTube guardadas (Radio de YouTube)
+  const ytPlaylists = [
+    { id: 'PLmock1', title: 'Lo-fi para jugar', count: 120, cover: art(480, 360, ['#3a0ca3', '#4cc9f0'], '', 0) },
+    { id: 'PLmock2', title: 'Bandas sonoras de juegos', count: 64, cover: art(480, 360, ['#fb5607', '#ffbe0b'], '', 0) },
+  ];
   const mockCustom = {};
 
   const noop = () => () => {};
@@ -330,7 +335,7 @@
       if (['apikey', 'setup-steam'].includes(w) && window.NostalHubSetup) window.NostalHubSetup.open('steam');
       if (['discord', 'setup-discord'].includes(w) && window.NostalHubSetup) window.NostalHubSetup.open('discord');
     },
-    getSetup: async () => ({ steam: { hasKey: false, foundUser: true, name: null }, discord: { clientId: '', hasSecret: false, state: { status: 'no-config' } } }),
+    getSetup: async () => ({ steam: { hasKey: false, foundUser: true, name: null }, discord: { clientId: '', hasSecret: false, state: { status: 'no-config' } }, youtube: { found: true, via: 'winget', playlists: ytPlaylists } }),
     saveRetro: async (user, key) => (user && key.trim().length >= 20 ? ((mockRetro = { connected: true, user }), { ok: true, user }) : { ok: false, message: 'Esa no parece la Web API Key.' }),
     disconnectRetro: async () => (mockRetro = { connected: false, user: null }),
     connectSpotify: async (clientId) => (clientId && clientId.trim().length >= 20 ? { ok: true } : { ok: false, message: 'Ese no parece el Client ID de tu app de Spotify.' }),
@@ -420,6 +425,32 @@
       setTimeout(() => spCbs.forEach((cb) => cb(spState)), 200);
       return { ok: true };
     },
+    // Playlists del panel de música (de prueba: las de Spotify) y la Radio de YouTube (src/radio.js)
+    getPlaylists: async () => ({
+      app: mockOpts.musicApp,
+      status: 'ok',
+      items:
+        mockOpts.musicApp === 'youtube'
+          ? ytPlaylists
+          : [
+              ['Para jugar', 54, ['#f72585', '#4361ee']],
+              ['Chill de noche', 31, ['#06d6a0', '#118ab2']],
+              ['Retro y chiptune', 88, ['#ffd166', '#ef476f']],
+              ['Música de Zelda', 23, ['#8338ec', '#3a86ff']],
+            ].map(([title, count, c], i) => ({ id: `spotify:playlist:${i}`, title, count, cover: art(300, 300, c, '', 0), owner: i === 3 ? 'Otro usuario' : 'Cristóbal', current: i === 0 })),
+    }),
+    playPlaylist: async () => ({ ok: true }),
+    onPlaylists: noop,
+    getRadioInfo: async () => ({ found: true, via: 'winget', playlists: ytPlaylists }),
+    addYoutubePlaylist: async () => ({ ok: true, playlist: ytPlaylists[0] }),
+    removeYoutubePlaylist: async () => ({ ok: true }),
+    radioTerminal: async () => ({ ok: true }),
+    // Agregar a la cola (de prueba): un enlace es un video; un texto, 3 resultados
+    radioResolve: async (text) =>
+      /^https?:/.test(text)
+        ? { ok: true, kind: 'video', items: [{ id: 'mockvideo01', title: 'Banda de Prueba - Canción pegada (Official Video)', channel: 'Banda de Prueba', duration: 214 }] }
+        : { ok: true, kind: 'search', items: [1, 2, 3].map((n) => ({ id: `mockbusca0${n}`, title: `${text} (resultado ${n})`, channel: ['Canal Uno', 'Canal Dos', 'Canal Tres'][n - 1], duration: 150 + n * 40 })) },
+    radioEnqueue: async (items) => ({ ok: true, count: items.length, started: false }),
     spotifyDevices: async () => [
       { id: 'pc', name: 'MI-PC', type: 'Computer', active: spState.device.id === 'pc', volume: 70 },
       { id: 'phone', name: 'iPhone de Cristóbal', type: 'Smartphone', active: spState.device.id === 'phone', volume: 50 },

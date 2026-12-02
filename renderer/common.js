@@ -380,6 +380,7 @@
     const base = { app, appId: st.app || 'spotify', on: false, cover: null, playing: false, api: false, queue: [], next: null };
     if (st.supported === false) return { ...base, title: app, artist: 'Disponible en Windows' };
     if (!st.running) {
+      if (st.app === 'youtube') return { ...base, title: 'Radio de YouTube', artist: st.radio && st.radio.error ? st.radio.error : st.radio && st.radio.ytdlp === false ? 'Falta instalar yt-dlp' : 'Elige una playlist' };
       if (st.app === 'auto') return { ...base, title: 'No suena nada', artist: 'Pon música en cualquier app' };
       return { ...base, title: `${app} está cerrado`, artist: st.app === 'ytmusic' ? 'Ábrelo en el navegador' : 'Ábrelo para ver tu música' };
     }
@@ -438,13 +439,15 @@
   // Botones extra (solo con Spotify conectado): { id, icon, label, value, on }
   function musicActions(v) {
     if (!v || !v.api) return [];
+    const yt = v.appId === 'youtube';
     const out = [
       { id: 'shuffle', icon: v.shuffle === 'smart' ? 'smart' : 'shuffle', label: 'Orden', value: SHUFFLE_LABEL[v.shuffle], on: v.shuffle !== 'off' },
       { id: 'repeat', icon: v.repeat === 'track' ? 'repeat1' : 'repeat', label: 'Repetir', value: REPEAT_LABEL[v.repeat], on: v.repeat !== 'off' },
-      { id: 'like', icon: v.liked ? 'heartOn' : 'heart', label: v.liked ? 'En tus Me gusta' : 'Me gusta', value: v.liked ? 'Sí' : 'No', on: !!v.liked },
+      ...(yt ? [] : [{ id: 'like', icon: v.liked ? 'heartOn' : 'heart', label: v.liked ? 'En tus Me gusta' : 'Me gusta', value: v.liked ? 'Sí' : 'No', on: !!v.liked }]),
     ];
     if (v.canVolume) out.push({ id: 'voldown', icon: 'volDown', label: 'Bajar volumen', value: `${v.volume} %` }, { id: 'volup', icon: 'volUp', label: 'Subir volumen', value: `${v.volume} %` });
-    out.push({ id: 'device', icon: 'device', label: 'Dispositivo', value: v.device || '—' }, { id: 'queue', icon: 'queue', label: 'Cola de reproducción', value: v.queue.length ? `${v.queue.length}` : '' });
+    if (!yt) out.push({ id: 'device', icon: 'device', label: 'Dispositivo', value: v.device || '—' });
+    out.push({ id: 'queue', icon: 'queue', label: 'Cola de reproducción', value: v.queue.length ? `${v.queue.length}` : '' }, yt ? { id: 'addqueue', icon: 'plus', label: 'Agregar a la cola', value: '' } : { id: 'playlists', icon: 'playlist', label: 'Playlists', value: '' });
     return out;
   }
   // Hace lo de un botón extra. toast: para avisar (por ejemplo, el aleatorio inteligente).
@@ -454,6 +457,8 @@
     if (id === 'queue') return musicSheet('queue', api, { toast });
     if (id === 'device') return musicSheet('device', api, { toast });
     if (id === 'lyrics') return lyricsSheet(api);
+    if (id === 'playlists') return playlistsSheet(api, { toast });
+    if (id === 'addqueue') return playlistsSheet(api, { toast, focus: true });
     if (id === 'shuffle') {
       if (v && v.shuffle === 'smart') toast('El aleatorio inteligente se apaga desde Spotify; aquí se cambia entre Aleatorio y En orden.');
       r = await ctl('shuffle');
@@ -482,7 +487,7 @@
     function paint() {
       if (kind === 'queue') {
         const v = spotifyView(st);
-        rows = v.queue.map((t, i) => ({ cover: t.cover, title: t.title, sub: t.artist, tag: i === 0 ? 'Siguiente' : '', run: () => run('skipto', i, `Saltando a "${t.title}"…`) }));
+        rows = v.queue.map((t, i) => ({ cover: t.cover, title: t.title, sub: t.artist, tag: i === 0 ? 'Siguiente' : t.added ? 'Agregada' : '', run: () => run('skipto', i, `Saltando a "${t.title}"…`) }));
         const now = v.on ? `<div class="ms-now">${v.cover ? `<span class="ms-cov" style="background-image:url('${escapeHtml(v.cover)}')"></span>` : `<span class="ms-cov">${npIcon('music')}</span>`}<span class="ms-tx"><small>Sonando ahora</small><b>${escapeHtml(v.title)}</b><em>${escapeHtml(v.artist)}</em></span></div>` : '';
         list.innerHTML = now + (rows.length ? rows.map((r, i) => rowHtml(r, i)).join('') : `<div class="ms-empty">${v.api ? 'No hay canciones en la cola.' : 'Conecta Spotify para ver la cola.'}</div>`);
       } else {
@@ -554,6 +559,199 @@
       paint();
       loadDevices();
     }
+    return sheet;
+  }
+
+  // ---------- Playlists y "Agregar a la cola" ----------
+  // La misma ventanita de la cola (cada consola le da su estilo con --ms-…).
+  // - Spotify: tus playlists (Enter pone una a sonar).
+  // - YouTube (src/radio.js), como un bot de Discord: arriba un cuadro para pegar el enlace de un video o de una playlist,
+  //   o escribir el nombre de una canción (salen los resultados y eliges). Lo que agregas va a la cola y suena antes que la
+  //   playlist; si no suena nada, empieza al tiro. Debajo, tus playlists guardadas (Supr quita la marcada).
+  // focus: true = el cursor parte en el cuadro (botón "Agregar a la cola")
+  function playlistsSheet(api, { toast = () => {}, focus = false } = {}) {
+    if (sheet) sheet.close();
+    const host = sheetHost();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-playlists';
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('playlist')}<span class="ms-pl-title">Playlists</span><button class="ms-x">${npIcon('close')}</button></div>
+      <div class="ms-add" hidden><label class="ms-input">${npIcon('plus')}<input type="text" spellcheck="false" autocomplete="off" placeholder="Pega el enlace de un video o escribe una canción" /></label><div class="ms-estado"></div></div>
+      <div class="ms-list"><div class="ms-empty">Cargando…</div></div><div class="ms-foot"></div></div>`;
+    host.appendChild(el);
+    const list = el.querySelector('.ms-list');
+    const foot = el.querySelector('.ms-foot');
+    const add = el.querySelector('.ms-add');
+    const input = add.querySelector('input');
+    const estado = add.querySelector('.ms-estado');
+    let rows = [];
+    let sel = 0;
+    let data = null;
+    let results = null; // resultados de una búsqueda por nombre (YouTube)
+    let busy = false;
+    const call = (fn, ...a) => (typeof api[fn] === 'function' ? api[fn](...a) : Promise.resolve(null));
+    const yt = () => data && data.app === 'youtube';
+    const dur = (s) => (s ? fmtTime(s * 1000) : '');
+    function aviso(text, ok = true) {
+      estado.textContent = text || '';
+      estado.classList.toggle('bad', !ok);
+    }
+    function paint() {
+      const youtube = yt();
+      add.hidden = !youtube || data.status === 'no-ytdlp';
+      el.querySelector('.ms-pl-title').textContent = youtube ? 'YouTube' : 'Playlists';
+      if (results) {
+        rows = results.map((it) => ({ cover: `https://i.ytimg.com/vi/${it.id}/hqdefault.jpg`, title: it.title, sub: [it.channel, dur(it.duration)].filter(Boolean).join(' · '), run: () => enqueue([it], it.title) }));
+      } else {
+        rows = ((data && data.items) || []).map((pl) => ({
+          cover: pl.cover || null,
+          icon: 'playlist',
+          title: pl.title,
+          sub: [pl.count != null ? `${pl.count} ${pl.count === 1 ? 'canción' : 'canciones'}` : '', pl.owner || ''].filter(Boolean).join(' · '),
+          tag: pl.current ? 'Sonando' : '',
+          id: pl.id,
+          run: () => play(pl),
+        }));
+        if (youtube) rows.push({ icon: 'plus', title: 'Guardar una playlist', sub: 'Para elegirla después desde aquí', run: () => (close(), call('open', 'setup-youtube')) });
+        if (data && data.status === 'no-ytdlp') rows.push({ icon: 'plus', title: 'Cómo instalar yt-dlp', sub: 'Los pasos, con un botón que lo hace por ti', run: () => (close(), call('open', 'setup-youtube')) });
+      }
+      const msg = results
+        ? ''
+        : !data
+          ? 'Cargando…'
+          : {
+              'no-ytdlp': 'Falta instalar yt-dlp para la Radio de YouTube.',
+              off: 'Conecta Spotify (Ajustes → Cuentas) para ver tus playlists.',
+              reauth: 'Para ver tus playlists, vuelve a conectar Spotify una vez (Ajustes → Cuentas → Spotify → Volver a conectar).',
+              unsupported: 'Las playlists se eligen con Spotify o con YouTube (Ajustes → Sonido → App de música).',
+              error: `No se pudieron cargar tus playlists${data.message ? `: ${data.message}` : '.'}`,
+            }[data.status] || (data.status === 'ok' && !(data.items || []).length && !youtube ? 'No tienes playlists en Spotify.' : '');
+      const head = results ? `<div class="ms-sub">Resultados</div>` : youtube && (data.items || []).length ? '<div class="ms-sub">Tus playlists</div>' : '';
+      list.innerHTML = (msg ? `<div class="ms-empty">${escapeHtml(msg)}</div>` : '') + head + rows.map(rowHtml).join('');
+      foot.textContent = results ? '↑ ↓ elegir · Enter agregar a la cola · Esc volver' : youtube ? 'Enter en el cuadro: agregar · ↑ ↓ elegir · Enter tocar · Supr quitar · Esc cerrar' : '↑ ↓ elegir · Enter tocar · Esc cerrar';
+      list.querySelectorAll('.ms-row').forEach((b) => {
+        b.addEventListener('mouseenter', () => setSel(Number(b.dataset.i), false));
+        b.addEventListener('click', () => rows[Number(b.dataset.i)] && rows[Number(b.dataset.i)].run());
+      });
+      setSel(Math.min(sel, Math.max(0, rows.length - 1)), false);
+    }
+    function rowHtml(r, i) {
+      const cov = r.cover ? `<span class="ms-cov" style="background-image:url('${escapeHtml(r.cover)}')"></span>` : `<span class="ms-cov ic">${npIcon(r.icon)}</span>`;
+      return `<button class="ms-row${r.tag ? ' on' : ''}" data-i="${i}">${cov}<span class="ms-tx"><b>${escapeHtml(r.title)}</b><em>${escapeHtml(r.sub || '')}</em></span>${r.tag ? `<span class="ms-tag">${escapeHtml(r.tag)}</span>` : ''}</button>`;
+    }
+    function setSel(i, scroll = true) {
+      if (!rows.length) return;
+      sel = Math.max(0, Math.min(rows.length - 1, i));
+      const enInput = document.activeElement === input;
+      list.querySelectorAll('.ms-row').forEach((b) => b.classList.toggle('sel', !enInput && Number(b.dataset.i) === sel));
+      const b = list.querySelector(`.ms-row[data-i="${sel}"]`);
+      if (b && scroll) b.scrollIntoView({ block: 'nearest' });
+    }
+    async function play(pl) {
+      toast(`Poniendo "${pl.title}"…`);
+      close();
+      const r = await call('playPlaylist', pl.id);
+      if (r && r.ok === false && r.message) toast(r.message);
+    }
+    // Lo que pegaste o escribiste: un video o una playlist se agregan; un nombre muestra los resultados
+    async function submit() {
+      const text = input.value.trim();
+      if (!text || busy) return;
+      busy = true;
+      aviso(/^https?:/i.test(text) ? 'Leyendo el enlace…' : `Buscando "${text}"…`);
+      const r = (await call('radioResolve', text)) || { ok: false, message: 'No se pudo.' };
+      busy = false;
+      if (closed) return;
+      if (!r.ok) return aviso(r.message, false);
+      if (r.kind === 'search') {
+        results = r.items;
+        sel = 0;
+        aviso('');
+        input.blur();
+        paint();
+        return;
+      }
+      input.value = '';
+      enqueue(r.items, r.kind === 'playlist' ? `${r.items.length} canciones de "${r.title}"` : r.items[0].title);
+    }
+    async function enqueue(items, que) {
+      const r = (await call('radioEnqueue', items)) || { ok: false };
+      if (closed) return;
+      if (!r.ok) return aviso(r.message || 'No se pudo agregar.', false);
+      aviso(r.started ? `Suena: ${que}` : `Se agregó a la cola: ${que}`);
+      toast(r.started ? `Suena: ${que}` : `Se agregó a la cola: ${que}`);
+      if (results) {
+        results = null;
+        paint();
+        input.focus();
+        setSel(sel);
+      }
+    }
+    async function quitar() {
+      const r = rows[sel];
+      if (results || !r || !r.id || !yt()) return;
+      await call('removeYoutubePlaylist', r.id);
+      toast(`Se quitó "${r.title}"`);
+      load();
+    }
+    async function load() {
+      data = (await call('getPlaylists')) || { status: 'error', items: [] };
+      if (closed) return;
+      paint();
+      if (yt() && !add.hidden && (focus || !(data.items || []).length)) {
+        input.focus();
+        setSel(sel);
+      }
+    }
+    function key(e) {
+      e.stopImmediatePropagation(); // las teclas son solo de esta ventanita (también las letras del cuadro)
+      const k = e.key;
+      if (document.activeElement === input || e.target === input) {
+        if (k === 'Enter') {
+          e.preventDefault();
+          submit();
+        } else if (k === 'ArrowDown' && rows.length) {
+          e.preventDefault();
+          input.blur();
+          setSel(0);
+        } else if (k === 'Escape') {
+          e.preventDefault();
+          close();
+        }
+        return;
+      }
+      if (k === 'ArrowDown') setSel(sel + 1);
+      else if (k === 'ArrowUp') {
+        if (sel === 0 && !add.hidden) {
+          input.focus();
+          setSel(sel);
+        } else setSel(sel - 1);
+      } else if (k === 'Enter' || k === ' ') {
+        e.preventDefault();
+        if (rows[sel]) rows[sel].run();
+      } else if (k === 'Delete') quitar();
+      else if (k === 'Escape' || k === 'Backspace') {
+        e.preventDefault();
+        if (results) {
+          results = null;
+          paint();
+        } else close();
+      }
+    }
+    let closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    input.addEventListener('focus', () => setSel(sel, false));
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    el.querySelector('.ms-x').addEventListener('click', close);
+    sheet = { el, close };
+    load();
     return sheet;
   }
 
@@ -917,6 +1115,8 @@
     tv: '<rect x="5" y="9" width="38" height="25" rx="3"/><path d="M16 41h16"/>',
     queue: '<path d="M7 12h24M7 22h24M7 32h14"/><path d="M30 30v-3l10 6-10 6Z" fill="currentColor"/>',
     close: '<path d="M12 12l24 24M36 12 12 36"/>',
+    playlist: '<path d="M7 12h22M7 21h22M7 30h14"/><circle cx="35" cy="34" r="5" fill="currentColor"/><path d="M40 34V14l5 2"/>',
+    plus: '<path d="M24 10v28M10 24h28"/>',
     lyrics: '<rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14"/>',
     deaf: '<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/><path d="M6 6l36 36"/>',
   };
@@ -1282,6 +1482,7 @@
     musicRun,
     musicSheet,
     lyricsSheet,
+    playlistsSheet,
     lyricsLine,
     hotkeysSheet,
     musicBarSheet,

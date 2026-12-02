@@ -39,6 +39,7 @@
       "preload.js",
       "overlay-preload.js",
     "barra-preload.js",
+      "radio-preload.js",
       "package.json",
       "MANUAL.md",
       "src/**/*",

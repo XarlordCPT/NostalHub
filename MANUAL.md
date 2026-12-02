@@ -323,18 +323,49 @@ neón de Geometry Dash) → `logo.png` / logo de Steam → iniciales. El logo y 
 
 ---
 
-## 5. Música (Spotify, Apple Music, YouTube Music)
+## 5. Música (Spotify, YouTube, Apple Music, YouTube Music)
 
 La sección de música de cada consola y el panel de la izquierda al jugar muestran lo que suena, con su portada y
 los botones anterior / pausa / siguiente.
 
 - **Qué app**: Ajustes → Sonido → **App de música**: *Spotify* (la de siempre), *Apple Music*, *YouTube Music* (en
-  el navegador) o *Automático* (la que esté sonando). Funciona con los controles multimedia de Windows (los mismos
+  el navegador), *YouTube* (la Radio de YouTube de NostalHub, más abajo) o *Automático* (la que esté sonando). Funciona con los controles multimedia de Windows (los mismos
   que aparecen al subir el volumen). Con YouTube Music en el navegador, si suena un video en otra pestaña, se puede
   mostrar ese.
 - **Portada**: la da Windows (o Spotify, si está conectado). Si no llega, se busca por internet (iTunes y Deezer),
   pero solo si coincide **la misma canción** del mismo artista; si no, mejor no se muestra ninguna. El registro está
   en `cache\spotify.log`.
+
+### Radio de YouTube (como un bot de Discord)
+
+Los videos y playlists de YouTube suenan **dentro de NostalHub**, solo el audio y sin anuncios, en el mismo panel de música que
+Spotify, en los menús principales y en la barra encima del juego (con sus atajos). Usa **yt-dlp**, un programa gratis que
+se instala una vez: NostalHub no lo trae (como los emuladores). No usa tu cuenta de Google.
+
+1. **Ajustes → Cuentas → YouTube** (o elige *YouTube* en App de música: si falta yt-dlp, se abre sola). Presiona
+   **Instalar yt-dlp**: se abre la terminal de Windows con el comando `winget install -e --id yt-dlp.yt-dlp`. Si pregunta
+   algo, escribe `Y` y Enter. Cuando termine, ciérrala y presiona **Ya lo instalé**.
+2. Ajustes → Sonido → **App de música** → *YouTube*.
+3. **Agregar a la cola** (botón del panel de música): en el cuadro **pega el enlace de un video** o **escribe el nombre de
+   una canción** (salen los resultados y eliges uno). Lo que agregas suena antes que la playlist; si no suena nada,
+   empieza al tiro. Si pegas el enlace de una playlist (o el de una canción que suena dentro de una playlist), se
+   agregan todas sus canciones, empezando por esa. En la cola (botón Cola) lo que
+   agregaste dice *Agregada*.
+4. Para guardar una playlist y elegirla otro día: abre tu playlist en YouTube, copia el enlace (tiene que decir `list=`), pégalo en esa misma ventana y presiona
+   **Agregar playlist**. Tiene que ser **pública** u **oculta** (no privada). Quedan guardadas debajo del cuadro de
+   **Agregar a la cola** (Supr quita la marcada).
+
+- Hay aleatorio, repetir (la playlist o la canción), volumen propio, la cola (Enter salta a esa canción) y la letra. No
+  hay "Me gusta" ni dispositivos. Las teclas multimedia del teclado también la controlan.
+- **Si un día deja de sonar** (YouTube cambia cosas seguido): Ajustes → Cuentas → YouTube → **Actualizar yt-dlp**.
+- Para un amigo: los mismos pasos en su PC.
+
+### Playlists
+
+El botón **Playlists** del panel de música (en todas las consolas) muestra tus playlists y Enter pone una a sonar:
+con **Spotify** conectado, las de tu cuenta; con **YouTube**, las que guardaste. Si conectaste Spotify antes de la 2.0,
+la primera vez pide **volver a conectar** Spotify (Ajustes → Cuentas → Spotify → Volver a conectar), para dar permiso de
+leer tus playlists.
 
 ### Conectar Spotify (debes tener Premium)
 

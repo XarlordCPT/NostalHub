@@ -208,6 +208,9 @@ const PANTALLAS = {
 };
 const ATAJOS = ['js', 'window.NostalHubUtil.hotkeysSheet(window.mockNostalHub), 1'];
 const BARRA = ['js', 'window.NostalHubUtil.musicBarSheet(window.mockNostalHub), 1'];
+const PLAYLISTS = ['js', 'window.NostalHubUtil.playlistsSheet(window.mockNostalHub), 1'];
+// La ventanita con YouTube como app de música (el botón "Agregar a la cola")
+const YT_COLA = ['js', "(() => { const m = window.mockNostalHub; m.getPlaylists = async () => ({ app: 'youtube', status: 'ok', items: (await m.getSetup()).youtube.playlists }); window.NostalHubUtil.playlistsSheet(m, { focus: true }); return 1; })()"];
 // La letra de la canción (la misma ventana en las 9 consolas, con los colores de cada una), desde el botón del panel de
 // música de "Jugando a…"
 for (const pantallas of Object.values(PANTALLAS)) {
@@ -216,11 +219,17 @@ for (const pantallas of Object.values(PANTALLAS)) {
   // (con clic: las teclas de la prueba van directo a window y le llegarían también a la consola de atrás)
   pantallas['barra-opciones'] = { pasos: [espera(400), BARRA, espera(600)], ve: '.ms-bar .ms-row.sel .ms-tag' }; // Ajustes → Sonido → Opciones de la barra de música
   pantallas.atajos = { pasos: [espera(400), ATAJOS, espera(500), clic('.ms-keys .ms-row[data-i="2"]'), espera(300)], ve: '.ms-keys .ms-row.on' };
+  pantallas.playlists = { pasos: [espera(400), PLAYLISTS, espera(700)], ve: '.ms-playlists .ms-row.sel' }; // botón Playlists del panel de música
 }
 // Pantallas que no son de una consola
 const GENERALES = {
   selector: { pasos: [], ve: '#selector' },
   'atajos-musica': { pasos: [espera(400), ATAJOS, espera(500)], ve: '#selector .ms-keys .ms-row.sel' }, // Ajustes → Sonido → Atajos, desde el menú principal
+  // Radio de YouTube: el cuadro para pegar un enlace o escribir una canción, tus playlists y los resultados de una búsqueda
+  'youtube-agregar': { pasos: [espera(400), YT_COLA, espera(800)], ve: '.ms-playlists .ms-add:not([hidden]) input' },
+  'youtube-buscar': { pasos: [espera(400), YT_COLA, espera(800), ['js', "(() => { const i = document.querySelector('.ms-add input'); i.value = 'lofi para jugar'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return 1; })()"], espera(900)], ve: '.ms-playlists .ms-sub' },
+  // Ajustes → Cuentas → YouTube: yt-dlp instalado y dos playlists guardadas
+  'conectar-youtube': { pasos: [espera(400), ['js', "window.NostalHubSetup.open('youtube'), 1"], espera(900)], ve: '#setup[data-tab="youtube"] .su-pls' },
   resumen: { pasos: [k('r'), espera(900)], ve: '#stats .st-hoja.on[data-tab="resumen"] .st-barras' },
   // Resumen 2.0: sus pestañas (Q / E), el mes (→) y otro juego elegido con su ficha
   'resumen-mes': { pasos: [k('r'), espera(600), k('ArrowRight'), espera(900)], ve: '#stats .st-seg button.on[data-r="month"]' },

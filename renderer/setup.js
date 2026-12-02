@@ -1,4 +1,4 @@
-/* Conectar Steam, Discord y Spotify desde la misma app: pasos cortos, botones para abrir las páginas,
+/* Conectar Steam, Discord, Spotify, RetroAchievements y la Radio de YouTube (yt-dlp y tus playlists) desde la misma app: pasos cortos, botones para abrir las páginas,
    y cuadros para pegar la clave / los datos. Se abre desde Ajustes → Cuentas (en cualquier consola)
    o desde los botones "Conectar" de las pantallas de Grupo y Logros. */
 (() => {
@@ -12,6 +12,7 @@
     steam: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><circle cx="31" cy="18" r="5.5"/><circle cx="17" cy="31" r="4"/><path d="M27 22l-7 6M5 27l9 4"/></svg>',
     discord: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32V24a16 16 0 0 1 32 0v8"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/></svg>',
     spotify: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M14 19c7-2 14-1.5 20 2M15.5 25.5c5.5-1.5 11-1 16 1.6M17 31.5c4.3-1 8.3-.6 12 1"/></svg>',
+    youtube: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="5" y="11" width="38" height="26" rx="8"/><path d="M21 18v12l10-6Z" fill="currentColor"/></svg>',
     retro: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8h16v10a8 8 0 0 1-16 0Z"/><path d="M16 11H9v3a6 6 0 0 0 7 6M32 11h7v3a6 6 0 0 1-7 6"/><path d="M24 26v8M17 40h14M19 34h10v6H19z"/></svg>',
     close: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 12l24 24M36 12 12 36"/></svg>',
     check: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25l9 9 19-20"/></svg>',
@@ -28,6 +29,7 @@
           <button class="su-tab" data-t="discord">${ICON.discord}<span>Discord</span></button>
           <button class="su-tab" data-t="spotify">${ICON.spotify}<span>Spotify</span></button>
           <button class="su-tab" data-t="retro">${ICON.retro}<span>RetroAchievements</span></button>
+          <button class="su-tab" data-t="youtube">${ICON.youtube}<span>YouTube</span></button>
         </div>
         <button class="su-x" aria-label="Cerrar">${ICON.close}</button>
       </div>
@@ -42,13 +44,13 @@
   let info = null; // lo que ya está guardado
   let discordState = null;
   let busy = false;
-  let lastResult = { steam: null, discord: null, spotify: null, retro: null };
-  const TABS = ['steam', 'discord', 'spotify', 'retro'];
+  let lastResult = { steam: null, discord: null, spotify: null, retro: null, youtube: null };
+  const TABS = ['steam', 'discord', 'spotify', 'retro', 'youtube'];
 
   // ---------- Abrir y cerrar ----------
   async function show(which) {
     tab = TABS.includes(which) ? which : 'steam';
-    lastResult = { steam: null, discord: null, spotify: null, retro: null };
+    lastResult = { steam: null, discord: null, spotify: null, retro: null, youtube: null };
     if (!open) {
       open = true;
       box.hidden = false;
@@ -180,6 +182,45 @@
           lastResult.retro = { ok: true, text: 'RetroAchievements quedó desconectado.' };
           render();
         });
+    } else if (tab === 'youtube') {
+      const y = (info && info.youtube) || {};
+      const status = y.found ? chip('ok', 'yt-dlp instalado') : chip('off', 'Falta instalar yt-dlp');
+      const lista = (y.playlists || [])
+        .map((p) => `<div class="su-pl"><span class="su-pl-cov"${p.cover ? ` style="background-image:url('${esc(p.cover)}')"` : ''}></span><span class="su-pl-tx"><b>${esc(p.title)}</b><small>${p.count != null ? `${p.count} canciones` : ''}</small></span><button class="su-mini ghost" data-yt-del="${esc(p.id)}">Quitar</button></div>`)
+        .join('');
+      body.innerHTML = `
+        <div class="su-title"><h2>Radio de YouTube</h2>${status}</div>
+        <p class="su-lead">Tus <b>playlists de YouTube</b> suenan en NostalHub, solo el audio y sin anuncios, en el mismo panel de música que Spotify y en la barra encima del juego. Usa <b>yt-dlp</b>, un programa gratis que instalas una vez (NostalHub no lo trae). No usa tu cuenta de Google.</p>
+        ${step(1, y.found
+          ? `yt-dlp ya está instalado. Si algún día la música deja de sonar (YouTube cambia cosas seguido), actualízalo: <button class="su-btn" data-yt-term="update">Actualizar yt-dlp</button>`
+          : `Instala yt-dlp: se abre una ventana negra (la terminal de Windows) que lo instala con <code>winget</code>. Si te pregunta algo, escribe <code>Y</code> y presiona Enter. <button class="su-btn" data-yt-term="install">Instalar yt-dlp</button> <button class="su-mini" data-yt-check>Ya lo instalé</button>`)}
+        ${step(2, `En la página de <b>App de música</b> (Ajustes → Sonido) elige <b>YouTube</b>.`)}
+        ${step(3, `Abre tu playlist en YouTube, copia el enlace de arriba (tiene que decir <code>list=</code>) y pégalo aquí. Tiene que ser <b>pública</b> u <b>oculta</b> (no privada).${field('su-yt-url', 'Enlace de la playlist', 'https://www.youtube.com/playlist?list=…')}`)}
+        <div class="su-actions"><button class="su-btn primary" data-save${y.found ? '' : ' disabled'}>Agregar playlist</button>${result(lastResult.youtube)}</div>
+        ${lista ? `<div class="su-pls"><h3>Tus playlists</h3>${lista}</div>` : ''}
+        <p class="su-note">Después las eliges en el panel de música: botón <b>Playlists</b>. Si un amigo quiere usarla, que siga estos mismos pasos en su PC.</p>`;
+      body.querySelectorAll('[data-yt-term]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          const r = await call('radioTerminal', b.dataset.ytTerm);
+          lastResult.youtube = r && r.ok ? { ok: true, text: b.dataset.ytTerm === 'update' ? 'Se abrió la terminal: cuando diga que terminó, ciérrala.' : 'Se abrió la terminal: cuando termine, ciérrala y presiona "Ya lo instalé".' } : { ok: false, text: (r && r.message) || 'No se pudo abrir la terminal.' };
+          render();
+        })
+      );
+      const check = body.querySelector('[data-yt-check]');
+      if (check)
+        check.addEventListener('click', async () => {
+          info = (await call('getSetup')) || info;
+          const ok = info.youtube && info.youtube.found;
+          lastResult.youtube = ok ? { ok: true, text: '¡Listo! yt-dlp quedó instalado.' } : { ok: false, text: 'Todavía no lo encuentro. Si la terminal terminó, cierra NostalHub y vuelve a abrirla.' };
+          render();
+        });
+      body.querySelectorAll('[data-yt-del]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await call('removeYoutubePlaylist', b.dataset.ytDel);
+          info = (await call('getSetup')) || info;
+          render();
+        })
+      );
     } else if (tab === 'spotify') {
       const sp = (info && info.spotify) || {};
       const redirect = sp.redirect || 'http://127.0.0.1:8957/callback';
@@ -313,6 +354,13 @@
           lastResult.retro = r.ok ? { ok: true, text: `¡Listo! Conectado como ${r.user}. Tus logros se cargan en unos segundos.` } : { ok: false, text: r.message };
           if (r.ok) info = (await call('getSetup')) || info;
         }
+      } else if (tab === 'youtube') {
+        const url = body.querySelector('#su-yt-url').value.trim();
+        lastResult.youtube = { ok: true, text: 'Leyendo la playlist…' };
+        render();
+        const r = (await call('addYoutubePlaylist', url)) || { ok: false, message: 'No se pudo agregar.' };
+        lastResult.youtube = r.ok ? { ok: true, text: `¡Listo! Se guardó "${r.playlist.title}" (${r.playlist.count} canciones).` } : { ok: false, text: r.message };
+        info = (await call('getSetup')) || info;
       } else if (tab === 'spotify') {
         const id = body.querySelector('#su-sp-id').value.trim();
         lastResult.spotify = { ok: true, text: 'Se abrió Spotify en el navegador: presiona Aceptar…' };

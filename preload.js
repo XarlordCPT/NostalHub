@@ -42,6 +42,16 @@ contextBridge.exposeInMainWorld('nostalhub', {
   spotifyWatch: (on) => ipcRenderer.invoke('spotify:watch', on),
   spotifyControl: (cmd, arg) => ipcRenderer.invoke('spotify:control', cmd, arg),
   spotifyDevices: () => ipcRenderer.invoke('spotify:devices'),
+  // Playlists del panel de música (las de tu Spotify o las de YouTube guardadas) y la Radio de YouTube
+  getPlaylists: () => ipcRenderer.invoke('music:playlists'),
+  playPlaylist: (id) => ipcRenderer.invoke('music:play-playlist', id),
+  onPlaylists: on('shell:playlists'),
+  getRadioInfo: () => ipcRenderer.invoke('radio:info'),
+  addYoutubePlaylist: (url) => ipcRenderer.invoke('radio:add', url),
+  removeYoutubePlaylist: (id) => ipcRenderer.invoke('radio:remove', id),
+  radioResolve: (text) => ipcRenderer.invoke('radio:resolve', text),
+  radioEnqueue: (items) => ipcRenderer.invoke('radio:enqueue', items),
+  radioTerminal: (which) => ipcRenderer.invoke('radio:terminal', which),
   getLyrics: (song) => ipcRenderer.invoke('music:lyrics', song),
   // Atajos de la barra de música encima del juego (src/barra-musica.js)
   getMusicBarKeys: () => ipcRenderer.invoke('musicbar:keys'),

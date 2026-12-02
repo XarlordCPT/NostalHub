@@ -43,11 +43,15 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
   - historial de cada juego
 
 ### Radio propia (playlists de YouTube)
-- [ ] Pegar el enlace de una playlist de YouTube y que suene en NostalHub, como una "app de música" más, al lado de
-      Spotify.
-- [ ] Reproductor de YouTube **chico y visible**: YouTube no permite reproducir solo el audio con el video escondido.
-- [ ] Se controla desde el panel de música, la **barra de música encima del juego** y sus atajos. La barra muestra lo
+- [x] Pegar el enlace de una playlist de YouTube y que suene en NostalHub, como una "app de música" más, al lado de
+      Spotify (App de música → YouTube).
+- [x] Con **yt-dlp** (decisión de Cristóbal): solo el audio, sin reproductor a la vista, sin anuncios y sin la cuenta de
+      Google. Se instala desde Ajustes → Cuentas → YouTube (una terminal con winget), igual para un amigo.
+- [x] Se controla desde el panel de música, la **barra de música encima del juego** y sus atajos. La barra muestra lo
       que esté sonando: Spotify o la radio.
+- [x] **Playlists** en el panel de música: las de YouTube guardadas y también las de tu cuenta de Spotify.
+- [x] Como un bot de Discord: **Agregar a la cola** pegando el enlace de un video, escribiendo el nombre de una canción
+      (eliges entre los resultados) o pegando una playlist; lo agregado suena antes que la playlist.
 
 ### Ajustes cortos en "Jugando a…"
 - [ ] Un botón y una tecla en "Jugando a…" que abren una ventanita encima, con lo útil mientras juegas, **sin cerrar el
