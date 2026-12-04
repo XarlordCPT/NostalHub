@@ -417,6 +417,10 @@ combinación nueva, con Ctrl o Alt; Supr vuelve al de por defecto). Los atajos s
 ya usa uno (por ejemplo, Claude usa Ctrl + Alt + Espacio), en Atajos sale en rojo con "Lo usa otro programa" y NostalHub no
 te deja elegir uno ocupado.
 
+**Ajustes rápidos** (sin cerrar el juego): en "Jugando a…" de cualquier consola, el **engranaje** del panel de música, la
+tecla **A** u **Options** en el control abren una ventanita con la **app de música**, su **volumen**, la **barra de música**
+(encendida, lugar, tamaño y moverla a mano) y sus **atajos**. ← → cambian, Enter elige y Esc (o A otra vez) la cierra.
+
 Para usar solo los botones básicos sin desconectar Spotify: Ajustes → Sonido → **Spotify conectado directamente** →
 *Desactivado* (la opción aparece cuando la App de música es Spotify). Si todavía no está conectado, activarla abre
 la ventana para conectarlo.

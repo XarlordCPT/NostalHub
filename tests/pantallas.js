@@ -220,6 +220,8 @@ for (const pantallas of Object.values(PANTALLAS)) {
   pantallas['barra-opciones'] = { pasos: [espera(400), BARRA, espera(600)], ve: '.ms-bar .ms-row.sel .ms-tag' }; // Ajustes → Sonido → Opciones de la barra de música
   pantallas.atajos = { pasos: [espera(400), ATAJOS, espera(500), clic('.ms-keys .ms-row[data-i="2"]'), espera(300)], ve: '.ms-keys .ms-row.on' };
   pantallas.playlists = { pasos: [espera(400), PLAYLISTS, espera(700)], ve: '.ms-playlists .ms-row.sel' }; // botón Playlists del panel de música
+  // Ajustes rápidos de "Jugando a…": el engranaje del panel de música (con clic: las teclas de la prueba le llegarían a la consola)
+  if (pantallas.jugando) pantallas['ajustes-rapidos'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-music [data-mx="quick"]'), espera(800)], ve: '.ms-quick .ms-row.sel' };
 }
 // Pantallas que no son de una consola
 const GENERALES = {

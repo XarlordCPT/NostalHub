@@ -459,6 +459,7 @@
     if (id === 'lyrics') return lyricsSheet(api);
     if (id === 'playlists') return playlistsSheet(api, { toast });
     if (id === 'addqueue') return playlistsSheet(api, { toast, focus: true });
+    if (id === 'quick') return quickSheet(api, { toast });
     if (id === 'shuffle') {
       if (v && v.shuffle === 'smart') toast('El aleatorio inteligente se apaga desde Spotify; aquí se cambia entre Aleatorio y En orden.');
       r = await ctl('shuffle');
@@ -1074,6 +1075,114 @@
     return sheet;
   }
 
+  // ---------- Ajustes rápidos (en "Jugando a…": botón del engranaje del panel de música, tecla A u Options del control) ----------
+  // Lo útil mientras juegas, sin cerrar el juego ni salir de la pantalla: la app de música, su volumen, la barra encima del
+  // juego (encendida, lugar, tamaño, moverla a mano) y sus atajos. Las opciones salen de las mismas de Ajustes
+  // (api.getMenu / api.runMenu: musicApp y musicBar) y de la barra (api.getMusicBar / setMusicBar): no hay nada repetido.
+  function quickSheet(api, { toast = () => {} } = {}) {
+    if (sheet) sheet.close();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-quick';
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('gear')}<span>Ajustes rápidos</span><button class="ms-x">${npIcon('close')}</button></div><div class="ms-list"></div><div class="ms-foot">↑ ↓ elegir · ← → cambiar · Enter elegir · Esc volver</div></div>`;
+    sheetHost().appendChild(el);
+    const list = el.querySelector('.ms-list');
+    const call = (fn, ...a) => (typeof api[fn] === 'function' ? api[fn](...a) : Promise.resolve(null));
+    let menu = []; // las opciones de Ajustes
+    let bar = null; // la barra de música (lugar, tamaño…)
+    let sp = null; // lo que suena (para el volumen)
+    let sel = 0;
+    let closed = false;
+    const item = (id) => menu.flatMap((s) => s.items || []).find((x) => x.id === id);
+    const label = (arr, id) => ((arr || []).find((x) => x.id === id) || {}).label || '';
+    function rows() {
+      const out = [];
+      const app = item('musicApp');
+      if (app) {
+        const o = app.options.find((x) => String(x.value) === String(app.value)) || {};
+        out.push({ title: 'App de música', sub: 'De qué app se muestra la canción y qué controlan los botones', value: o.short || o.label || '', step: (dir) => {
+          const i = app.options.findIndex((x) => String(x.value) === String(app.value));
+          const next = app.options[(i + dir + app.options.length) % app.options.length];
+          return call('runMenu', 'musicApp', next.value).then((m) => m && (menu = m));
+        } });
+      }
+      const v = spotifyView(sp);
+      if (v.on && v.canVolume) out.push({ title: `Volumen de ${v.app}`, sub: 'De 10 en 10', value: `${v.volume} %`, step: (dir) => call('spotifyControl', 'volume', dir * 10) });
+      const onoff = item('musicBar');
+      if (onoff) out.push({ title: 'Barra de música encima del juego', sub: 'Se ve un momento al cambiar de canción, o con su atajo', value: onoff.value ? 'Sí' : 'No', step: () => call('runMenu', 'musicBar', !onoff.value).then((m) => m && (menu = m)) });
+      if (bar && (!onoff || onoff.value)) {
+        out.push(
+          { title: 'Lugar de la barra', sub: 'Arriba o abajo, a la izquierda, al centro o a la derecha', value: label(bar.positions, bar.pos), step: (dir) => cambiarBarra('pos', bar.positions, bar.pos, dir) },
+          { title: 'Tamaño de la barra', sub: 'Chica, normal o grande', value: label(bar.sizes, bar.size), step: (dir) => cambiarBarra('size', bar.sizes, bar.size, dir) },
+          { title: 'Mover la barra a mano', sub: 'Aparece en la pantalla del juego: arrástrala o muévela con las flechas', run: () => (close(), call('musicBarMove')) }
+        );
+      }
+      out.push({ title: 'Atajos de la música', sub: 'Mostrar la barra, letra, pausa, siguiente, anterior y me gusta', run: () => hotkeysSheet(api) });
+      return out;
+    }
+    async function cambiarBarra(key, arr, cur, dir) {
+      const i = (arr || []).findIndex((x) => x.id === cur);
+      const next = arr[(i + dir + arr.length) % arr.length];
+      bar = (await call('setMusicBar', key, next.id)) || bar;
+    }
+    function paint() {
+      const r = rows();
+      sel = Math.max(0, Math.min(sel, r.length - 1));
+      list.innerHTML = r.map((x, i) => `<button class="ms-row${i === sel ? ' sel' : ''}" data-i="${i}"><span class="ms-tx"><b>${escapeHtml(x.title)}</b><em>${escapeHtml(x.sub)}</em></span>${x.value ? `<span class="ms-tag">‹ ${escapeHtml(x.value)} ›</span>` : ''}</button>`).join('');
+      list.querySelectorAll('.ms-row').forEach((b) => {
+        b.addEventListener('mouseenter', () => setSel(Number(b.dataset.i)));
+        b.addEventListener('click', () => (setSel(Number(b.dataset.i)), act(1)));
+      });
+    }
+    function setSel(i) {
+      sel = Math.max(0, Math.min(rows().length - 1, i));
+      list.querySelectorAll('.ms-row').forEach((b) => b.classList.toggle('sel', Number(b.dataset.i) === sel));
+    }
+    async function act(dir) {
+      const r = rows()[sel];
+      if (!r) return;
+      if (r.run) return dir === 1 ? r.run() : undefined;
+      try {
+        await r.step(dir);
+      } catch (e) {
+        toast(`No se pudo: ${e.message}`);
+      }
+      if (!closed) paint();
+    }
+    function key(e) {
+      e.stopImmediatePropagation();
+      const k = e.key;
+      if (k === 'ArrowDown') setSel(sel + 1);
+      else if (k === 'ArrowUp') setSel(sel - 1);
+      else if (k === 'ArrowRight') act(1);
+      else if (k === 'ArrowLeft') act(-1);
+      else if (k === 'Enter' || k === ' ') (e.preventDefault(), act(1));
+      else if (k === 'Escape' || k === 'Backspace' || k === 'a' || k === 'A') (e.preventDefault(), close());
+    }
+    const off = typeof api.onSpotify === 'function' ? api.onSpotify((s) => ((sp = s), !closed && paint())) : null;
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      if (off) off();
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    el.querySelector('.ms-x').addEventListener('click', close);
+    sheet = { el, close };
+    Promise.all([call('getMenu'), call('getMusicBar'), call('spotifyWatch', true)]).then(([m, b, s]) => {
+      call('spotifyWatch', false); // (solo para leer el volumen: el panel de "Jugando a…" ya lo mantiene al día)
+      if (closed) return;
+      menu = m || [];
+      bar = b;
+      sp = s;
+      paint();
+    });
+    return sheet;
+  }
+
   // { message } cuando no hay nada que mostrar, o { channel, guild, members }
   function partyView(d) {
     d = d || {};
@@ -1117,6 +1226,7 @@
     close: '<path d="M12 12l24 24M36 12 12 36"/>',
     playlist: '<path d="M7 12h22M7 21h22M7 30h14"/><circle cx="35" cy="34" r="5" fill="currentColor"/><path d="M40 34V14l5 2"/>',
     plus: '<path d="M24 10v28M10 24h28"/>',
+    gear: '<circle cx="24" cy="24" r="6.5"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/>',
     lyrics: '<rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14"/>',
     deaf: '<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/><path d="M6 6l36 36"/>',
   };
@@ -1151,7 +1261,8 @@
         })
         .join('');
       const lyrics = v.on && v.title ? `<button class="np-mini" data-mx="lyrics" title="Letra">${npIcon('lyrics')}</button>` : '';
-      const extra = minis || lyrics ? `<div class="np-extra">${minis}${lyrics}</div>` : '';
+      const quick = `<button class="np-mini np-quick" data-mx="quick" title="Ajustes rápidos (A)">${npIcon('gear')}</button>`;
+      const extra = `<div class="np-extra">${minis}${lyrics}${quick}</div>`;
       music.innerHTML = `
         <div class="np-head">${npIcon('music')}<span>${escapeHtml(v.app)}</span><em>${v.on ? (v.playing ? 'Sonando' : 'En pausa') : ''}</em></div>
         <div class="np-cover"${v.cover ? ` style="background-image:url('${escapeHtml(v.cover)}')"` : ''}>${v.cover ? '' : npIcon('music')}</div>
@@ -1167,8 +1278,8 @@
                 <button class="np-btn" data-sp="next" title="Siguiente">${npIcon('next')}</button>
               </div>${extra}`
             : v.appId === 'auto'
-              ? ''
-              : `<div class="np-ctrl"><button class="np-btn wide" data-sp="open">${npIcon('music')}<span>Abrir ${escapeHtml(v.app)}</span></button></div>`
+              ? extra
+              : `<div class="np-ctrl"><button class="np-btn wide" data-sp="open">${npIcon('music')}<span>Abrir ${escapeHtml(v.app)}</span></button></div>${extra}`
         }
         ${v.next ? `<div class="np-next"><small>Siguiente</small><span>${escapeHtml(nextText(v))}</span></div>` : ''}`;
       music.querySelectorAll('[data-sp]').forEach((b) =>
@@ -1226,10 +1337,21 @@
         })
       );
 
+    // A (Options en el control: gamepad.js usa body.dataset.jugando) abre los Ajustes rápidos
+    function onKey(e) {
+      if (!active || sheet || e.ctrlKey || e.altKey || e.metaKey || (e.key !== 'a' && e.key !== 'A')) return;
+      if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      quickSheet(api, { toast });
+    }
+    window.addEventListener('keydown', onKey, true);
+
     return {
       start() {
         if (active) return;
         active = true;
+        document.body.dataset.jugando = '1';
         renderMusic();
         renderParty();
         if (has('spotifyWatch')) api.spotifyWatch(true).then((s) => s && ((sp = s), active && renderMusic()));
@@ -1238,11 +1360,13 @@
       stop() {
         if (!active) return;
         active = false;
+        delete document.body.dataset.jugando;
         if (has('spotifyWatch')) api.spotifyWatch(false);
         if (has('discordWatch')) api.discordWatch(false);
       },
       dispose() {
         this.stop();
+        window.removeEventListener('keydown', onKey, true);
         offs.forEach((off) => off && off());
         music.remove();
         party.remove();
@@ -1483,6 +1607,7 @@
     musicSheet,
     lyricsSheet,
     playlistsSheet,
+    quickSheet,
     lyricsLine,
     hotkeysSheet,
     musicBarSheet,

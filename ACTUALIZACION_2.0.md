@@ -54,11 +54,13 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
       (eliges entre los resultados) o pegando una playlist; lo agregado suena antes que la playlist.
 
 ### Ajustes cortos en "Jugando a…"
-- [ ] Un botón y una tecla en "Jugando a…" que abren una ventanita encima, con lo útil mientras juegas, **sin cerrar el
+- [x] Un botón y una tecla en "Jugando a…" que abren una ventanita encima, con lo útil mientras juegas, **sin cerrar el
       juego**:
   - lugar, tamaño y mover la barra de música
   - los atajos
   - el volumen y la app de música
+
+  (Ajustes rápidos: el engranaje del panel de música, la tecla A u Options en el control.)
 
 ### Revisión independiente del proyecto
 - [x] Un agente revisó el proyecto sin conocer la conversación (sus recomendaciones son las secciones 2, 3 y 4).

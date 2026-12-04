@@ -182,7 +182,8 @@ tests/                  `npm test`: logica/*.test.js (node --test) y pantallas.j
 - **Helpers de `NostalHubUtil`** (úsalos, no los dupliques):
   - Música: `spotifyView(estado)`, `progressHtml(v, clase)` (se mueve sola), `nextText`, `musicActions`,
     `musicRun`, `musicSheet('queue'|'device', …)`, `nowPlaying(contenedor, api, toast)` (panel al jugar:
-    música a la izquierda, Grupo a la derecha), `SHUFFLE_LABEL`, `REPEAT_LABEL`.
+    música a la izquierda, Grupo a la derecha; su engranaje, la tecla A u Options abren `quickSheet`: Ajustes rápidos con la
+    app de música, el volumen, la barra y los atajos, leídos de `getMenu`/`getMusicBar`), `SHUFFLE_LABEL`, `REPEAT_LABEL`.
   - Amigos: `friendsFeed(api)` → `{ data, list, online, watch(on), onChange, profile(f), chat(f), dispose }`,
     `friendsGrouped`, `friendClass`, `friendStatus`, `friendsMessage`.
   - Logros: `achievementMessage`, `sortAchievements` (agrupa por `a.set`), `achievementTexts`. Sets (juego base, DLC,
