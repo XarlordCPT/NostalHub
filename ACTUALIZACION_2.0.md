@@ -71,16 +71,16 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 
 ## 2. Arreglos chicos
 
-- [ ] **La lista de juegos se redibuja cada 2 minutos aunque no cambie nada.**
+- [x] **La lista de juegos se redibuja cada 2 minutos aunque no cambie nada.**
   - Dónde: `refreshSteamUser` → `pushGamesSoon` en `main.js`.
   - Arreglo: mandarla solo si cambió.
   - Por qué: así nació el "Cargando…" para siempre de la Switch, y causa tirones en todas las consolas.
-- [ ] **La barra de música y el aviso de logro salen en el mismo lugar** (arriba al centro en Wii, Xbox 360, 3DS y Xbox
+- [x] **La barra de música y el aviso de logro salen en el mismo lugar** (arriba al centro en Wii, Xbox 360, 3DS y Xbox
       One) y se pueden tapar. Esconder la barra mientras dura el aviso.
 - [ ] **Un logro recién ganado no aparece en la lista de logros abierta.**
   - El aviso `steam:achievement` (`main.js`) se manda, pero nadie lo escucha: falta `onAchievement` en `preload.js`.
   - Es también la base de "Logros del juego abierto en Jugando a…".
-- [ ] **El atajo del logro de prueba (Ctrl + Alt + Shift + L) queda tomado en todo Windows.** Se lo quita a cualquier
+- [x] **El atajo del logro de prueba (Ctrl + Alt + Shift + L) queda tomado en todo Windows.** Se lo quita a cualquier
       otro programa. Activarlo solo en modo desarrollo o con NostalHub activa.
 - [ ] **El reloj de "Jugando a…" vuelve a cero** al recargar o al salir y volver a entrar. Usar la hora real de inicio
       de la sesión (`playLog`).

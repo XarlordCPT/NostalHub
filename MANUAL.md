@@ -714,7 +714,8 @@ En **Ajustes → Pantalla**:
 - El juego tiene que estar en **ventana sin bordes** ("Borderless" / "Ventana completa"). En pantalla completa
   "exclusiva" no se ve encima (muchos juegos con DirectX 12 sí funcionan).
 - **Ajustes → Pantalla**: activar o desactivar **Logros sobre el juego** y elegir la **Pantalla de los logros**.
-- **Prueba**: **Ctrl + Alt + Shift + L** muestra un logro falso con el estilo de la consola en la que estás.
+- **Prueba**: **Ctrl + Alt + Shift + L** (con NostalHub en primer plano) muestra un logro falso con el estilo de la consola en
+  la que estás. Si la barra de música queda en el mismo lugar que el aviso, se esconde mientras dura y después vuelve.
 - Sonido: el tuyo en `consolas\<consola>\logro.wav` (si es muy bajito, se sube solo para que se oiga encima del juego); si
   no, uno hecho con código (suena igual de fuerte en todas las consolas).
 

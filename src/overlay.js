@@ -11,7 +11,10 @@ const H = 180;
 const POS = { ps3: 'right', vita: 'right', ps2: 'right', ps4: 'left', switch: 'left' };
 
 class Overlay {
-  constructor({ dir, pickDisplay }) {
+  // onShow(pos) / onHide(): avisan cuándo empieza y termina de verse (la barra de música se esconde si queda debajo)
+  constructor({ dir, pickDisplay, onShow = () => {}, onHide = () => {} }) {
+    this.onShow = onShow;
+    this.onHide = onHide;
     this.dir = dir; // carpeta del proyecto (para overlay-preload.js y renderer/overlay)
     this.pickDisplay = pickDisplay; // () => Display
     this.win = null;
@@ -67,6 +70,7 @@ class Overlay {
     if (!p) {
       this.busy = false;
       if (this.win && !this.win.isDestroyed()) this.win.hide();
+      this.onHide();
       return;
     }
     this.busy = true;
@@ -82,6 +86,7 @@ class Overlay {
     const x = pos === 'left' ? d.bounds.x : pos === 'right' ? d.bounds.x + d.bounds.width - w : d.bounds.x + (d.bounds.width - w) / 2;
     win.setBounds({ x: Math.round(x), y: Math.round(d.bounds.y + (pos === 'center' ? 10 * k : 0)), width: w, height: h });
     win.webContents.setZoomFactor(k);
+    this.onShow(pos);
     win.setAlwaysOnTop(true, 'screen-saver');
     win.showInactive();
     win.moveTop();
@@ -100,4 +105,4 @@ class Overlay {
   }
 }
 
-module.exports = { Overlay };
+module.exports = { Overlay, POS };

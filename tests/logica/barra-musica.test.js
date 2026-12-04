@@ -70,3 +70,12 @@ test('lugar y tamaño desde la ventanita de opciones: solo valores que existen',
   assert.equal(barra.escala('l'), 1.25);
   assert.equal(barra.escala('raro'), 1);
 });
+
+test('la barra choca con el aviso de logro solo si quedan en el mismo lugar', () => {
+  assert.equal(barra.chocaCon('center', { pos: 'tc' }), true); // Wii, Xbox 360, 3DS, Xbox One: arriba al centro
+  assert.equal(barra.chocaCon('center', { pos: 'bc' }), false); // la barra abajo: no se esconde
+  assert.equal(barra.chocaCon('right', { pos: 'tr' }), true); // PS3, PS Vita, PS2: arriba a la derecha
+  assert.equal(barra.chocaCon('left', { pos: 'tr' }), false);
+  assert.equal(barra.chocaCon('center', { pos: 'free', free: { x: 0.5, y: 0.05 } }), true);
+  assert.equal(barra.chocaCon('center', { pos: 'free', free: { x: 0.5, y: 0.8 } }), false);
+});

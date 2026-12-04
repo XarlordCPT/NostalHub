@@ -306,7 +306,13 @@ function achievementDisplay() {
   }
   return screen.getPrimaryDisplay();
 }
-const overlay = new Overlay({ dir: __dirname, pickDisplay: achievementDisplay });
+const overlay = new Overlay({
+  dir: __dirname,
+  pickDisplay: achievementDisplay,
+  // La barra de música y el aviso de logro salen arriba: mientras dura el aviso, la barra se esconde si queda debajo
+  onShow: (pos) => barraMusica.tapar(true, pos),
+  onHide: () => barraMusica.tapar(false),
+});
 // Barra de música encima del juego (src/barra-musica.js): en la misma pantalla que los logros, solo en "Jugando a…"
 barraMusica.registrar({ dir: __dirname, config, spotify, pickDisplay: achievementDisplay, send: (...a) => send(...a), anotar, mostrarVentana: () => showWindow() });
 const ACH_STYLES = ['x360', 'ps3', 'ps4', 'vita', 'wii', 'ps2', 'switch', '3ds', 'xone']; // las que tienen aviso propio (ver renderer/overlay)
@@ -404,6 +410,17 @@ async function addMinecraft() {
 // Logro de prueba (atajo escondido: Ctrl + Alt + Shift + L), funciona aunque estés dentro de un juego
 const FAKE = ['Primeros pasos', 'Coleccionista incansable', 'Sin un rasguño', 'Maestro de la velocidad', 'El más rápido del oeste', 'Leyenda de NostalHub'];
 global.nostalhubTestAchievement = (o) => testAchievement(o); // (para pruebas automáticas)
+// Atajo escondido para probar los logros sobre el juego (Ctrl + Alt + Shift + L): con `npm run dev` siempre; si no, solo
+// mientras NostalHub está en primer plano. Antes quedaba tomado en todo Windows y se lo quitaba a cualquier otro programa.
+const TEST_ACC = 'CommandOrControl+Alt+Shift+L';
+function testShortcut(on) {
+  try {
+    if (on && !globalShortcut.isRegistered(TEST_ACC)) globalShortcut.register(TEST_ACC, testAchievement);
+    else if (!on && globalShortcut.isRegistered(TEST_ACC)) globalShortcut.unregister(TEST_ACC);
+  } catch (e) {
+    anotar('atajo', e);
+  }
+}
 function testAchievement(o = {}) {
   const pct = [60, 30, 12, 6, 2, 0.5][Math.floor(Math.random() * 6)];
   const { estilo, ...extra } = o && typeof o === 'object' ? o : {}; // estilo: el de otra consola (pruebas automáticas)
@@ -542,9 +559,16 @@ function pickExisting(obj) {
 }
 
 let updateTimer = null;
+let lastGamesSent = ''; // la última lista mandada: si no cambió nada, no se manda (cada 2 min se revisa Steam)
 function pushGamesSoon() {
   clearTimeout(updateTimer);
-  updateTimer = setTimeout(() => send('games:updated', gamesView()), 400);
+  updateTimer = setTimeout(() => {
+    const games = gamesView();
+    const json = JSON.stringify(games); // (las imágenes llevan su fecha en la dirección: cambiar una cambia la lista)
+    if (json === lastGamesSent) return;
+    lastGamesSent = json;
+    send('games:updated', games);
+  }, 400);
 }
 
 // ---------- Consolas del selector: sus archivos (src/consolas-archivos.js) ----------
@@ -650,6 +674,10 @@ function createWindow() {
   });
   placeWindow();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  if (!IS_DEV) {
+    win.on('focus', () => testShortcut(true));
+    win.on('blur', () => testShortcut(false));
+  }
   win.once('ready-to-show', () => {
     placeWindow();
     win.showInactive(); // aparece sin robarle el foco a lo que estés haciendo
@@ -1514,12 +1542,7 @@ app.whenReady().then(async () => {
   // Logros para el Resumen: un rato después de abrir y cada 30 min (solo revisa los que no están al día)
   setTimeout(syncAchievements, 90 * 1000);
   setInterval(syncAchievements, 30 * 60 * 1000);
-  // Atajo escondido para probar los logros sobre el juego
-  try {
-    globalShortcut.register('CommandOrControl+Alt+Shift+L', testAchievement);
-  } catch (e) {
-    anotar('atajo', e);
-  }
+  if (IS_DEV) testShortcut(true); // (sin --dev, solo con NostalHub en primer plano: ver createWindow)
   config.load();
   fs.mkdirSync(MEDIA_DIR, { recursive: true });
   ensureCustomFolders();

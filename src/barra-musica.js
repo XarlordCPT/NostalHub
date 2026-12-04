@@ -109,6 +109,7 @@ let moving = null; // { before } mientras la mueves
 let shown = false;
 let hideTimer = null;
 let chip = null; // aviso chico de un atajo: { icon, text, at }
+let tapada = false; // un aviso de logro está en el mismo lugar: la barra espera escondida a que termine
 let chipTimer = null;
 const CHIP_MS = 1800;
 // El aviso chico se borra solo: con la barra fija no llega nada nuevo que la redibuje, y antes quedaba para siempre
@@ -193,7 +194,7 @@ function push() {
 }
 
 async function reveal(ms = VISIBLE_MS) {
-  if (!active || !enabled()) return;
+  if (!active || !enabled() || tapada) return;
   try {
     await ensure();
   } catch (e) {
@@ -232,6 +233,33 @@ function conceal(now = false) {
   if (!win || win.isDestroyed()) return;
   win.webContents.send('barra:state', payload()); // se va con su animación
   hideTimer = setTimeout(() => !shown && !moving && win && !win.isDestroyed() && win.hide(), now ? 0 : 450);
+}
+
+// ¿La barra queda donde sale el aviso de logro? avisoPos: 'center' (arriba al centro), 'left' o 'right' (arriba en la esquina)
+function chocaCon(avisoPos, c = cfg()) {
+  const pos = c.pos || 'tc';
+  if (pos === 'free') {
+    const f = c.free || {};
+    if (!(f.y < 0.3)) return false;
+    return avisoPos === 'left' ? f.x < 0.45 : avisoPos === 'right' ? f.x > 0.55 : f.x > 0.15 && f.x < 0.85;
+  }
+  return pos === { center: 'tc', left: 'tl', right: 'tr' }[avisoPos];
+}
+// Mientras se ve un aviso de logro en el mismo lugar, la barra se esconde; después vuelve si estaba fija
+function tapar(on, avisoPos = 'center') {
+  if (on) {
+    if (tapada || !chocaCon(avisoPos)) return;
+    tapada = true;
+    if (shown && win && !win.isDestroyed()) {
+      clearTimeout(hideTimer);
+      shown = false;
+      win.hide();
+    }
+    return;
+  }
+  if (!tapada) return;
+  tapada = false;
+  if (active && cfg().pinned) reveal();
 }
 
 // ---------- Atajos ----------
@@ -450,4 +478,4 @@ function destroy() {
   win = null;
 }
 
-module.exports = { registrar, activar, desactivar, musica, opciones, destroy, atajoValido, atajos, lugar, fraccion, forma, texto, escala, POR_DEFECTO, ACCIONES, POSICIONES, TAMANOS };
+module.exports = { registrar, activar, desactivar, musica, opciones, destroy, tapar, chocaCon, atajoValido, atajos, lugar, fraccion, forma, texto, escala, POR_DEFECTO, ACCIONES, POSICIONES, TAMANOS };
