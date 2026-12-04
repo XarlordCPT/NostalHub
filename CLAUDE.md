@@ -36,7 +36,9 @@ Music), Grupo de Discord, ajustes y aviso de logros encima del juego.
 
 - **Claves privadas**: `%APPDATA%\NostalHub\steam-api-key.txt`, `discord.txt`, `retroachievements.json` y
   `spotify.json` (tokens de Spotify). **No los abras, no los leas, no los muestres ni los copies**, y nunca los pidas por chat. Si hay que
-  probar algo con ellos, que lo pruebe él o hazlo por la app sin imprimir su contenido.
+  probar algo con ellos, que lo pruebe él o hazlo por la app sin imprimir su contenido. Desde la 2.0 van cifrados con su
+  cuenta de Windows (`src/claves.js`: `<archivo>.cifrado`, también `cache\discord-token.json`); la regla es la misma para
+  los `.cifrado`. Toda lectura o escritura de una clave pasa por `claves.leer / escribir / borrar` (nunca `fs` directo).
 - El `client_secret` de Discord y los tokens de Spotify **nunca** se mandan al renderer (`spotifyWeb.peek()` y
   `setup:get` devuelven solo el estado, sin tokens).
 - **Nada de logos de marcas** (PlayStation, Xbox, Nintendo, Steam…) en el arte del proyecto: usa formas propias o
@@ -124,6 +126,9 @@ src/respaldo.js         Respaldo diario de estadisticas.db (VACUUM INTO, con la 
 src/version.js          Aviso de versión nueva (GitHub Releases de XarlordCPT/NostalHub, una vez al día: toast y "Descargar
                         NostalHub X" en Ajustes → General, solo abre la página) y Novedades al abrir una versión nueva
                         (notas de su Release → shell:novedades → U.newsSheet). Guarda update*, lastVersion en config.json
+src/claves.js           Claves cifradas con safeStorage (DPAPI): leer(file, { tieneClave, plantilla }) cifra la que pegaste a
+                        mano y deja la plantilla; escribir, borrar. Solo funciona después de app.whenReady: retro y
+                        spotifyWeb se vuelven a leer ahí (recargar()). Fuera de Electron (pruebas) todo sigue en texto
 src/registro.js         Registro de errores (cache\nostalhub.log): `anotar('dónde', error)` en vez de un catch vacío
 src/editor-juegos.js    Editor de imágenes de cada juego (canales game:custom-*, recorte, descripción) y portapapeles.
                         Renombrar (game:rename → g.customName; `displayName(g)` de config.js es el que se muestra: el `name`

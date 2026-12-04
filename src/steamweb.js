@@ -1,11 +1,14 @@
 // Datos de Steam por internet (necesita tu clave de API): perfil, logros y amigos.
-// La clave va en %APPDATA%\NostalHub\steam-api-key.txt (ver MANUAL.md).
+// La clave va en %APPDATA%\NostalHub\steam-api-key.txt (ver MANUAL.md); NostalHub la cifra (steam-api-key.txt.cifrado,
+// src/claves.js) y el .txt vuelve a quedar con las instrucciones, listo para pegar otra.
 
 const fs = require('fs');
 const path = require('path');
 const { achievementIcon } = require('./achievements');
+const claves = require('./claves');
 
 const API = 'https://api.steampowered.com';
+const KEY_RE = /^\s*([0-9A-F]{32})\s*$/im;
 const KEY_TEMPLATE = [
   '# Pega tu clave de API de Steam en la línea de abajo (32 letras y números) y guarda.',
   '# Se consigue gratis en https://steamcommunity.com/dev/apikey  (en "Domain Name" puedes poner: localhost)',
@@ -31,13 +34,9 @@ class SteamWeb {
   }
 
   get key() {
-    try {
-      const txt = fs.readFileSync(this.keyFile, 'utf8');
-      const m = txt.match(/^\s*([0-9A-F]{32})\s*$/im);
-      return m ? m[1] : null;
-    } catch {
-      return null;
-    }
+    const txt = claves.leer(this.keyFile, { tieneClave: (t) => KEY_RE.test(t), plantilla: KEY_TEMPLATE, log: this.log }) || '';
+    const m = txt.match(KEY_RE);
+    return m ? m[1] : null;
   }
 
   // Guarda la clave pegada en la app, después de probarla con Steam.
@@ -59,8 +58,11 @@ class SteamWeb {
     } catch {
       return { ok: false, message: 'No se pudo conectar con Steam. Revisa tu internet e intenta de nuevo.' };
     }
-    fs.mkdirSync(path.dirname(this.keyFile), { recursive: true });
-    fs.writeFileSync(this.keyFile, KEY_TEMPLATE + key + '\r\n', 'utf8');
+    try {
+      claves.escribir(this.keyFile, KEY_TEMPLATE + key + '\r\n', { plantilla: KEY_TEMPLATE });
+    } catch (e) {
+      return { ok: false, message: `La clave sirve, pero no se pudo guardar (${e.message}). Intenta de nuevo.` };
+    }
     this.memo.clear();
     this.failed = {};
     this.privateUntil = 0;

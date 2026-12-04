@@ -141,20 +141,29 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 
 ## 4. Riesgos
 
-- [ ] **Claves sin cifrar.**
+- [x] **Claves sin cifrar.**
   - Steam, Discord, Spotify y RetroAchievements quedan en texto plano en AppData.
   - Cifrarlas con `safeStorage` de Electron (usa la cuenta de Windows).
   - Seguir aceptando una clave pegada a mano en el `.txt` y cifrarla al leerla, para que el manual siga valiendo.
-- [ ] **Las horas no tienen respaldo** y `node:sqlite` todavía no es definitivo en Node. Con el respaldo de la sección 3,
+  - Hecho en `src/claves.js` (`<archivo>.cifrado`; también `cache\discord-token.json`). Decisión de Cristóbal: el texto
+    se borra (o queda la plantilla vacía para pegar otra) y las claves solo sirven con su usuario de Windows.
+- [x] **Las horas no tienen respaldo** y `node:sqlite` todavía no es definitivo en Node. Con el respaldo de la sección 3,
       y probando la app empaquetada cada vez que se suba Electron.
-- [ ] **Sin aviso de actualizaciones y sin firma digital.** Lo primero lo resuelve el aviso de versión nueva. Firmar el
+- [x] **Sin aviso de actualizaciones y sin firma digital.** (Aviso hecho; la firma queda fuera: cuesta plata.) Lo primero lo resuelve el aviso de versión nueva. Firmar el
       instalador es opcional y cuesta plata.
-- [ ] **Permisos del navegador sin limitar.** No hay `setPermissionRequestHandler`, así que Electron acepta solo pedidos
+- [x] **Permisos del navegador sin limitar.** No hay `setPermissionRequestHandler`, así que Electron acepta solo pedidos
       de micrófono, cámara o notificaciones. Negarlos por defecto (una línea).
-- [ ] **El editor de imágenes acepta cualquier ruta de archivo** (`game:custom-from` en `src/editor-juegos.js`). Hoy el
+  - Hecho: solo portapapeles y pantalla completa, y solo para las páginas de NostalHub (`file://`).
+- [x] **El editor de imágenes acepta cualquier ruta de archivo** (`game:custom-from` en `src/editor-juegos.js`). Hoy el
       riesgo es bajo. Limitarlo a archivos arrastrados o elegidos en la ventana de Windows.
-- [ ] **Capturas de referencia de las pruebas.** No están en git y una mal guardada no se nota (pasó con la Xbox One).
+  - Hecho: `preload.js` avisa la ruta de un archivo arrastrado (`game:custom-allow`) y solo esas (y las que ofrece el
+    recorte) se aceptan, por 30 minutos.
+- [x] **Capturas de referencia de las pruebas.** No están en git y una mal guardada no se nota (pasó con la Xbox One).
       Antes de la 2.0, revisarlas a ojo una vez en las 9 consolas.
+  - Hecho (4-dic-2026): las 277 revisadas en hojas por consola, ninguna mal guardada.
+- [x] **Revisión final de la 2.0** por un agente revisor: visto bueno con 7 arreglos (Novedades al actualizar desde la
+      1.4.0, mensajes si no se puede guardar una clave, no quitar el juego abierto, vigilantes de Minecraft al ocultar o
+      quitar, y en el manual cómo quitar una clave y no borrar `Local State`). Todos hechos.
 
 ---
 

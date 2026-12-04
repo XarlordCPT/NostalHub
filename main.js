@@ -1350,7 +1350,7 @@ ipcMain.handle('app:quit', () => app.quit());
 
 // ---------- Cambiar imágenes y descripción de un juego (src/editor-juegos.js) ----------
 const editorJuegos = require('./src/editor-juegos');
-editorJuegos.registrar({ config, dataDir: DATA_DIR, customDir: CUSTOM_DIR, ventana: () => win, folderName, customFilesFor, readDescription, fileUrl, pushGamesSoon });
+editorJuegos.registrar({ config, dataDir: DATA_DIR, customDir: CUSTOM_DIR, ventana: () => win, folderName, customFilesFor, readDescription, fileUrl, pushGamesSoon, jugando: () => launcher.playingId(), juegosCambiaron: () => syncMinecraftWatcher() });
 
 // ---------- Conectar Steam y Discord desde la app (sin abrir archivos) ----------
 function openSetup(which) {
@@ -1653,6 +1653,10 @@ function warnBrokenConfig() {
 app.on('second-instance', showWindow);
 
 app.whenReady().then(async () => {
+  // Las claves van cifradas con tu cuenta de Windows (src/claves.js) y recién ahora se pueden leer: las que se leyeron al
+  // crear su conexión se vuelven a leer
+  retro.recargar();
+  spotifyWeb.recargar();
   respaldo.iniciar();
   versiones.iniciar();
   // Logros para el Resumen: un rato después de abrir y cada 30 min (solo revisa los que no están al día)
@@ -1678,6 +1682,13 @@ app.whenReady().then(async () => {
   // Control de PS5 leído directo (renderer/gamepad.js): con Steam abierto, el navegador no lo ve como control.
   // Solo se da permiso a los controles de Sony, y solo para leerlos.
   session.defaultSession.setDevicePermissionHandler((d) => d.deviceType === 'hid' && !!d.device && d.device.vendorId === 0x054c);
+  // Permisos que piden las páginas: solo el portapapeles (pegar o copiar una clave en "Conectar") y la pantalla completa,
+  // y solo para las páginas de NostalHub. Micrófono, cámara, avisos, ubicación… se niegan siempre.
+  const PERMITIDOS = new Set(['clipboard-read', 'clipboard-sanitized-write', 'fullscreen']);
+  session.defaultSession.setPermissionRequestHandler((wc, permiso, cb, detalles) => {
+    const url = (detalles && detalles.requestingUrl) || (wc && wc.getURL()) || '';
+    cb(PERMITIDOS.has(permiso) && url.startsWith('file://'));
+  });
 
   createWindow();
   createTray();

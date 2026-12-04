@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
+const claves = require('./claves');
 const { shell } = require('electron');
 
 const PORT = 8957;
@@ -40,17 +41,22 @@ class SpotifyWeb {
   }
 
   // ---------- Archivo ----------
+  // Va cifrado (spotify.json.cifrado, src/claves.js). Antes de que la app esté lista no se puede descifrar: main.js llama
+  // recargar() después.
   load() {
     try {
-      return JSON.parse(fs.readFileSync(this.file, 'utf8')) || {};
+      return JSON.parse(claves.leer(this.file, { log: this.log }) || 'null') || {};
     } catch {
       return {};
     }
   }
+  recargar() {
+    this.cfg = this.load();
+    this.state = { ...this.state, status: this.cfg.clientId ? (this.cfg.refreshToken ? 'ok' : 'need-auth') : 'no-config', user: this.cfg.user || null };
+  }
   save() {
     try {
-      fs.mkdirSync(path.dirname(this.file), { recursive: true });
-      fs.writeFileSync(this.file, JSON.stringify(this.cfg, null, 2), 'utf8');
+      claves.escribir(this.file, JSON.stringify(this.cfg, null, 2));
     } catch (e) {
       this.log(`no se pudo guardar spotify.json: ${e.message}`);
     }

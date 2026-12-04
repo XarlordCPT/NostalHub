@@ -136,6 +136,21 @@ function clearCropDir(except) {
     }
   } catch {}
 }
+// Rutas que puede mandar la ventana en game:custom-from: la de un archivo que arrastraste (preload.js avisa al sacarla
+// del archivo) y las que este mismo archivo ofreció para recortar. Antes aceptaba cualquier ruta del PC.
+const permitidas = new Map(); // ruta → hasta cuándo sirve
+const PERMISO_MS = 30 * 60 * 1000;
+function permitir(p) {
+  permitidas.set(path.resolve(p).toLowerCase(), Date.now() + PERMISO_MS);
+}
+function permitida(p) {
+  const t = permitidas.get(path.resolve(String(p)).toLowerCase());
+  return !!t && t > Date.now();
+}
+ipcMain.on('game:custom-allow', (_e, p) => {
+  if (typeof p === 'string' && p && path.isAbsolute(p)) permitir(p);
+});
+
 // Lo pasa a la pantalla de recorte si se puede; si no, lo guarda al tiro
 function offerOrSave(g, id, kind, file) {
   const ext = path.extname(file).toLowerCase();
@@ -145,6 +160,7 @@ function offerOrSave(g, id, kind, file) {
   } catch {}
   if (CROPPABLE.includes(kind) && media.CUSTOM_FILES[kind].ext.includes(ext) && size <= CROP_MAX_BYTES && isStillImage(file)) {
     clearCropDir(file);
+    permitir(file); // ("Usar completa" la manda de vuelta)
     const mime = { '.png': 'image/png', '.webp': 'image/webp' }[ext] || 'image/jpeg';
     return { ok: true, crop: { preview: `data:${mime};base64,${fs.readFileSync(file).toString('base64')}`, source: file, ext } };
   }
@@ -189,7 +205,8 @@ ipcMain.handle('game:custom-pick', async (_e, id, kind) => {
 ipcMain.handle('game:custom-from', async (_e, id, kind, from) => {
   const g = gameById(id);
   if (!g || !media.CUSTOM_FILES[kind]) return { ok: false, message: 'No se encontró el juego.' };
-  if (from && from.path && fs.existsSync(from.path)) {
+  if (from && from.path) {
+    if (!permitida(from.path) || !fs.existsSync(from.path)) return { ok: false, message: 'No se pudo usar ese archivo. Arrástralo de nuevo o usa "Elegir archivo".' };
     if (!from.whole) return offerOrSave(g, id, kind, from.path);
     const res = saveCustomFile(g, kind, from.path); // "Usar completa"
     clearCropDir();
@@ -249,6 +266,7 @@ function removable(g) {
 function gamesChanged() {
   nh.config.save();
   nh.pushGamesSoon();
+  if (nh.juegosCambiaron) nh.juegosCambiaron(); // (los vigilantes de Minecraft)
 }
 ipcMain.handle('game:rename', (_e, id, text) => {
   const g = gameById(id);
@@ -271,6 +289,7 @@ ipcMain.handle('game:remove', (_e, id) => {
   const g = nh.config.games[i];
   if (!g) return { ok: false, message: 'No se encontró el juego.' };
   if (!removable(g)) return { ok: false, message: 'Este juego vuelve solo al revisar tu biblioteca: mejor ocúltalo.' };
+  if (nh.jugando && nh.jugando() === g.id) return { ok: false, message: 'Ese juego está abierto: ciérralo primero.' };
   nh.config.games.splice(i, 1);
   gamesChanged();
   return { ok: true, name: displayName(g) };
@@ -291,7 +310,8 @@ ipcMain.handle('game:open-folder', (_e, id) => {
   return shell.openPath(dir);
 });
 
-// nh: { config, dataDir, customDir, ventana(), folderName, customFilesFor, readDescription, fileUrl, pushGamesSoon }
+// nh: { config, dataDir, customDir, ventana(), folderName, customFilesFor, readDescription, fileUrl, pushGamesSoon,
+//       jugando() (el id del juego abierto), juegosCambiaron() }
 function registrar(contexto) {
   nh = contexto;
   CROP_DIR = path.join(nh.dataDir, 'cache', 'recorte');

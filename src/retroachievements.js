@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const claves = require('./claves');
 
 const API = 'https://retroachievements.org/API';
 const MEDIA = 'https://media.retroachievements.org';
@@ -38,7 +39,7 @@ class RetroAchievements {
     } catch {}
     this.log = log || (() => {});
     this.fetch = fetchFn || ((...a) => fetch(...a));
-    this.cfg = this.read(this.file) || {};
+    this.cfg = this.leerCuenta();
     this.totals = this.read(this.totalsFile) || {};
     this.seen = null; // logros ya vistos, para avisar solo los nuevos
     this.live = new Set(); // logros ya avisados por el registro del emulador
@@ -51,6 +52,18 @@ class RetroAchievements {
     } catch {
       return null;
     }
+  }
+  // La cuenta (usuario y clave) va cifrada (src/claves.js). Antes de que la app esté lista no se puede descifrar: main.js
+  // llama recargar() después.
+  leerCuenta() {
+    try {
+      return JSON.parse(claves.leer(this.file, { log: this.log }) || 'null') || {};
+    } catch {
+      return {};
+    }
+  }
+  recargar() {
+    this.cfg = this.leerCuenta();
   }
   write(file, data) {
     try {
@@ -89,8 +102,13 @@ class RetroAchievements {
     try {
       const p = await this.api('GetUserProfile', { u: user }, { key });
       if (!p || !p.User) return { ok: false, message: 'No se encontró ese usuario. Revisa cómo está escrito.' };
+      try {
+        claves.escribir(this.file, JSON.stringify({ user: p.User, key }));
+      } catch (e) {
+        this.log(`no se pudo guardar la cuenta: ${e.message}`);
+        return { ok: false, message: `La cuenta funciona, pero no se pudo guardar (${e.message}). Intenta de nuevo.` };
+      }
       this.cfg = { user: p.User, key };
-      this.write(this.file, this.cfg);
       this.totals = {};
       return { ok: true, user: p.User };
     } catch (e) {
@@ -102,8 +120,8 @@ class RetroAchievements {
     this.cfg = {};
     this.totals = {};
     this.seen = null;
+    claves.borrar(this.file);
     try {
-      fs.rmSync(this.file, { force: true });
       fs.rmSync(this.totalsFile, { force: true });
     } catch {}
   }

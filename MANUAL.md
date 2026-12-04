@@ -18,6 +18,19 @@ Para abrirla: pega esa ruta en la barra del Explorador de Windows, o usa **Ajust
 
 ---
 
+## Novedades de la versión 2.0.0
+
+- **Menú principal con 4 estilos nuevos**: Vitrina, Guía de canales, Museo y Dial (el Clásico sigue). Ajustes → Pantalla.
+- **Resumen de horas renovado**: 4 pestañas (Resumen, Juegos, Logros e Historial), logros por día y semana, racha y horas
+  por consola (sección 8).
+- **Radio de YouTube**, **playlists** y **letra** de la canción (sección 5).
+- **"Jugando a…"**: los logros del juego abierto (con qué hay que hacer) y **Ajustes rápidos** abajo a la derecha (sección 8).
+- **Renombrar, ocultar y quitar juegos** con clic derecho (sección 7), **Buscar un juego / Juego al azar** en todas las
+  consolas y las **capturas de Steam** de cada juego (sección 8).
+- **Más emuladores**: GameCube, SNES, NES, Nintendo 64, Game Boy y Game Boy Color (sección 7).
+- **Exportar respaldo** y **aviso de versión nueva** (sección 8).
+- **Claves cifradas**: tus claves se guardan cifradas con tu cuenta de Windows (sección 3).
+
 ## Novedades de la versión 1.4.0
 
 - **Menú principal nuevo, con estilos**: el selector de consolas ahora puede verse como **Estantería** (tarjetas en
@@ -77,10 +90,9 @@ Para abrirla: pega esa ruta en la barra del Explorador de Windows, o usa **Ajust
 
 ```
 %APPDATA%\NostalHub
-├── steam-api-key.txt          ← tu clave de Steam (logros, amigos, nombre y foto)   ¡no la compartas!
-├── discord.txt                ← tu aplicación de Discord (el Grupo)                  ¡no la compartas!
-├── spotify.json               ← la conexión con Spotify (cola, me gusta…)            ¡no la compartas!
-├── retroachievements.json     ← tu cuenta de RetroAchievements                       ¡no la compartas!
+├── steam-api-key.txt          ← para pegar tu clave de Steam a mano (se guarda cifrada en .cifrado)
+├── discord.txt                ← para pegar tu aplicación de Discord a mano (ídem)
+├── *.cifrado                  ← tus claves, cifradas con tu cuenta de Windows        ¡no las compartas!
 ├── config.json                ← lista de juegos y opciones
 ├── estadisticas.db            ← tus horas de juego (el Resumen)
 ├── cache\                     ← cosas que la app descarga sola (y los registros spotify.log y discord.log)
@@ -296,6 +308,18 @@ una ventana con los pasos:
 2. En "Domain Name" escribe `localhost` (hay un botón para copiarlo), acepta y presiona *Register*.
 3. Copia la clave (32 letras y números), presiona **Pegar** y **Guardar y probar**. La app la prueba con Steam y te
    dice si quedó bien y con qué nombre. Si tu perfil es privado, también te avisa.
+
+**A mano:** pega la clave en `steam-api-key.txt` (en la carpeta de datos de NostalHub) y guarda.
+
+**Tus claves van cifradas** (Steam, Discord, Spotify y RetroAchievements): NostalHub las guarda en archivos
+`.cifrado` que solo se pueden leer con **tu usuario de Windows en este PC**. Si pegas una clave a mano en
+`steam-api-key.txt` o `discord.txt`, la cifra apenas la lee y el archivo vuelve a quedar con sus instrucciones. En otro PC
+(o con otro usuario) hay que conectarlas de nuevo; el respaldo no las lleva.
+
+- **Quitar una clave:** Spotify y RetroAchievements tienen *Desconectar* en la ventana de Conectar. Para Steam o Discord,
+  borra `steam-api-key.txt.cifrado` o `discord.txt.cifrado` (borrar el `.txt` no basta).
+- **No borres `Local State`** de la carpeta de datos: ahí está lo que Windows usa para leer los `.cifrado`. Si se borra,
+  hay que volver a conectar las cuentas (tus juegos y horas no se pierden).
 
 > **No compartas la clave con nadie**, ni la pegues en un chat.
 > Si los logros dicen que tu perfil es privado: en Steam → tu perfil → *Editar perfil* → *Privacidad*,

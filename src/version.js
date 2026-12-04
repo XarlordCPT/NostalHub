@@ -73,10 +73,11 @@ class Versiones {
     return n;
   }
 
-  // ¿Se abrió una versión nueva? → { version, notas, url } una sola vez; null si es la misma o la primera instalación
+  // ¿Se abrió una versión nueva? → { version, notas, url } una sola vez; null si es la misma o la primera instalación.
+  // Las versiones de antes de la 2.0 no guardaban lastVersion: si ya hay juegos en config.json, es una actualización.
   async novedades() {
     const d = this.config.data;
-    const antes = d.lastVersion;
+    const antes = d.lastVersion || ((d.games || []).length ? 'anterior' : null);
     if (antes === this.actual) return null;
     d.lastVersion = this.actual;
     this.config.save();

@@ -24,7 +24,7 @@ y otros programas, y los muestra con el menú de la consola que elijas, con su d
 ## Qué puedes hacer
 
 - **Juegos:** los de Steam aparecen solos. También puedes agregar otros programas, accesos directos de Epic y Minecraft Java.
-- **Emuladores:** PS2 con PCSX2, GBA con RetroArch y Wii con Dolphin. NostalHub los abre directo en pantalla completa y vuelve al menú al cerrarlos.
+- **Emuladores:** PS2 con PCSX2, Wii y GameCube con Dolphin, y GBA, SNES, NES, Nintendo 64, Game Boy y Color con RetroArch. NostalHub los abre directo en pantalla completa y vuelve al menú al cerrarlos.
 - **Logros:** los de Steam, RetroAchievements y los progresos de Minecraft, con un aviso encima del juego al estilo de tu
   consola y un sello cuando completas un juego.
 - **Personalizar cada juego:** imágenes, logo, video, modelo 3D, música y descripción, con clic derecho o la tecla **I**.
@@ -80,6 +80,8 @@ NostalHub no trae emuladores, juegos ni BIOS: solo abre lo que ya tienes instala
 | PS2 | PCSX2 | `.iso`, `.chd`, `.cso`, `.zso`, `.gz`, `.cue`, `.mdf` |
 | GBA | RetroArch con el núcleo mGBA | `.gba` |
 | Wii | Dolphin | `.rvz`, `.iso`, `.wbfs`, `.wia`, `.gcz`, `.ciso` |
+| GameCube | Dolphin | `.rvz`, `.iso`, `.gcz`, `.ciso`, `.wia`, `.gcm` |
+| SNES, NES, Nintendo 64, Game Boy y Color | RetroArch con el núcleo de cada una | `.sfc` `.smc`, `.nes`, `.z64` `.n64` `.v64`, `.gb`, `.gbc` |
 
 Se agregan en **Ajustes → Implementación de Emuladores**. Los pasos, los logros y cómo usar el control están en la
 [sección 7 del manual](MANUAL.md#7-agregar-juegos).

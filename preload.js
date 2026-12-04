@@ -88,9 +88,13 @@ contextBridge.exposeInMainWorld('nostalhub', {
   openScreenshotsFolder: (id) => ipcRenderer.invoke('game:screenshots-folder', id),
   onHiddenGames: on('shell:hidden-games'), // Ajustes → Juegos → Juegos ocultos
   onNews: on('shell:novedades'), // recién actualizada: { version, notas, url }
+  // La ruta de un archivo que arrastraste (solo los del disco: uno armado en la página no tiene ruta). Se le avisa a
+  // main.js, que solo acepta en el editor de imágenes las rutas que pasaron por aquí (o las que él mismo ofreció)
   pathForFile: (file) => {
     try {
-      return webUtils.getPathForFile(file);
+      const p = webUtils.getPathForFile(file);
+      if (p) ipcRenderer.send('game:custom-allow', p);
+      return p;
     } catch {
       return '';
     }

@@ -51,4 +51,7 @@ test('Novedades: solo al abrir una versión nueva (no la primera vez que se inst
   assert.deepStrictEqual(n, { version: '2.0.0', notas: '- Logros en Jugando a\n- Renombrar juegos', url: 'u' });
   assert.ok(pedidas[0].endsWith('/releases/tags/v2.0.0'));
   assert.strictEqual(await new Versiones({ actual: '2.0.0', config: c, pedir }).novedades(), null); // ya se mostró
+  // Desde la 1.4.0 (no guardaba lastVersion) con juegos: es una actualización, sí salen
+  const vieja = config({ games: [{ id: 'steam-1' }] });
+  assert.strictEqual((await new Versiones({ actual: '2.0.0', config: vieja, pedir }).novedades()).version, '2.0.0');
 });

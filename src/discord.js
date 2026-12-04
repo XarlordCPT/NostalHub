@@ -3,14 +3,27 @@
 // Se conecta a la app de escritorio de Discord por su conexión local (la misma que usan los juegos
 // para el "Jugando a…"), y le pregunta en qué canal de voz estás y quién está contigo.
 // Necesita una aplicación tuya de Discord: su client_id y client_secret van en
-// %APPDATA%\NostalHub\discord.txt (los pasos están en MANUAL.md).
+// %APPDATA%\NostalHub\discord.txt (los pasos están en MANUAL.md). NostalHub los cifra (discord.txt.cifrado, src/claves.js),
+// igual que el permiso de Discord (cache\discord-token.json.cifrado).
 
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const crypto = require('crypto');
+const claves = require('./claves');
 
 const OP = { HANDSHAKE: 0, FRAME: 1, CLOSE: 2, PING: 3, PONG: 4 };
+// Lo que queda en discord.txt para llenarlo a mano (los datos de verdad van cifrados)
+const PLANTILLA = [
+  '# NostalHub: datos de tu aplicación de Discord (para ver tu canal de voz).',
+  '# Lo más fácil: Ajustes → Cuentas → Conectar Discord, y se llena solo. No compartas este archivo con nadie.',
+  '',
+  'client_id=',
+  'client_secret=',
+  'redirect_uri=http://localhost',
+  '',
+].join('\r\n');
+const tieneSecret = (t) => /^\s*client_secret\s*=\s*\S{20,}\s*$/im.test(t);
 
 // ---------- Conexión local con la app de Discord (también la usa la presencia) ----------
 function pipePath(i) {
@@ -59,30 +72,19 @@ class DiscordVoice {
   ensureKeyFile() {
     if (!fs.existsSync(this.keyFile)) {
       fs.mkdirSync(path.dirname(this.keyFile), { recursive: true });
-      fs.writeFileSync(
-        this.keyFile,
-        [
-          '# NostalHub: datos de tu aplicación de Discord (para ver tu canal de voz).',
-          '# Lo más fácil: Ajustes → Cuentas → Conectar Discord, y se llena solo. No compartas este archivo con nadie.',
-          '',
-          'client_id=',
-          'client_secret=',
-          'redirect_uri=http://localhost',
-          '',
-        ].join('\r\n'),
-        'utf8'
-      );
+      fs.writeFileSync(this.keyFile, PLANTILLA, 'utf8');
     }
     return this.keyFile;
   }
 
+  // El texto de discord.txt (descifrado)
+  keyText() {
+    return claves.leer(this.keyFile, { tieneClave: tieneSecret, plantilla: PLANTILLA, log: this.log }) || '';
+  }
+
   keys() {
-    let text = '';
-    try {
-      text = fs.readFileSync(this.keyFile, 'utf8');
-    } catch {
-      return null;
-    }
+    const text = this.keyText();
+    if (!text) return null;
     const get = (k) => {
       const m = text.match(new RegExp(`^\\s*${k}\\s*=\\s*(\\S+)\\s*$`, 'mi'));
       return m ? m[1] : '';
@@ -100,10 +102,7 @@ class DiscordVoice {
 
   // Lo que ya está guardado, sin mostrar el secret (para la pantalla de conectar)
   peek() {
-    let text = '';
-    try {
-      text = fs.readFileSync(this.keyFile, 'utf8');
-    } catch {}
+    const text = this.keyText();
     const get = (k) => {
       const m = text.match(new RegExp(`^\\s*${k}\\s*=\\s*(\\S+)\\s*$`, 'mi'));
       return m ? m[1] : '';
@@ -122,26 +121,25 @@ class DiscordVoice {
     if (/^[0-9a-f]{64}$/i.test(secret)) return { ok: false, message: 'Eso es la "Clave pública". El secret está en OAuth2 → Client Secret → Reset Secret.' };
     if (secret.length < 20) return { ok: false, message: 'Falta el Client Secret (o está incompleto). En OAuth2 → Client Secret presiona Reset Secret y cópialo.' };
     const scopes = old.get('scopes');
-    fs.mkdirSync(path.dirname(this.keyFile), { recursive: true });
-    fs.writeFileSync(
-      this.keyFile,
-      [
-        '# NostalHub: datos de tu aplicación de Discord (se llenan solos desde Ajustes → Cuentas → Conectar Discord).',
-        '# No compartas este archivo con nadie.',
-        '',
-        `client_id=${id}`,
-        `client_secret=${secret}`,
-        `redirect_uri=${old.get('redirect_uri') || 'http://localhost'}`,
-        ...(scopes ? [`scopes=${scopes}`] : []),
-        '',
-      ].join('\r\n'),
-      'utf8'
-    );
-    if (old.clientId && old.clientId !== id) {
-      try {
-        fs.unlinkSync(this.tokenFile); // el permiso era de la otra aplicación
-      } catch {}
+    try {
+      claves.escribir(
+        this.keyFile,
+        [
+          '# NostalHub: datos de tu aplicación de Discord (se llenan solos desde Ajustes → Cuentas → Conectar Discord).',
+          '# No compartas este archivo con nadie.',
+          '',
+          `client_id=${id}`,
+          `client_secret=${secret}`,
+          `redirect_uri=${old.get('redirect_uri') || 'http://localhost'}`,
+          ...(scopes ? [`scopes=${scopes}`] : []),
+          '',
+        ].join('\r\n'),
+        { plantilla: PLANTILLA }
+      );
+    } catch (e) {
+      return { ok: false, message: `No se pudieron guardar los datos de Discord (${e.message}). Intenta de nuevo.` };
     }
+    if (old.clientId && old.clientId !== id) claves.borrar(this.tokenFile); // el permiso era de la otra aplicación
     this.autoAuth = true;
     await this.restart();
     return { ok: true, state: this.state };
@@ -344,15 +342,14 @@ class DiscordVoice {
   // ---------- Permiso (la primera vez Discord muestra una ventana para aceptar) ----------
   readToken() {
     try {
-      return JSON.parse(fs.readFileSync(this.tokenFile, 'utf8'));
+      return JSON.parse(claves.leer(this.tokenFile, { log: this.log }) || 'null');
     } catch {
       return null;
     }
   }
 
   saveToken(t) {
-    fs.mkdirSync(path.dirname(this.tokenFile), { recursive: true });
-    fs.writeFileSync(this.tokenFile, JSON.stringify(t), 'utf8');
+    claves.escribir(this.tokenFile, JSON.stringify(t));
   }
 
   async tokenRequest(params) {
@@ -403,9 +400,7 @@ class DiscordVoice {
         return this.retryLater(5000);
       }
       this.log(`permiso rechazado: ${e.message}`);
-      try {
-        fs.unlinkSync(this.tokenFile);
-      } catch {}
+      claves.borrar(this.tokenFile);
       return this.set({ status: 'need-auth', message: '' });
     }
     await this.send('SUBSCRIBE', {}, 'VOICE_CHANNEL_SELECT');
