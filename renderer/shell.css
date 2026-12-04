@@ -463,6 +463,8 @@ img, video { -webkit-user-drag: none; }
 .ge-b { cursor: pointer; font-family: inherit; white-space: nowrap; }
 .ge-desc { margin-top: 24px; }
 .ge-text { display: block; width: 100%; height: 150px; margin-top: 10px; resize: none; font-family: inherit; outline: none; box-sizing: border-box; }
+.ge-wrap input.ge-text { height: auto; } /* el nombre: una línea */
+.ge-wrap .ge-b.warn { background: #d64545; border-color: #d64545; color: #fff; } /* "Sí, quitarlo" */
 .ge-msg { flex: none; min-height: 0; }
 .ge-msg:empty { display: none; }
 .ge-msg.pop { animation: ge-pop 0.3s ease both; }
@@ -736,6 +738,24 @@ body[data-console='3ds'] .wb-close:hover { background: #fde8e8; color: #e2402a; 
 :is(#theme-root, #selector) .ms-row.busy .ms-tx em { color: #e5484d; opacity: 1; } /* atajo que usa otro programa */
 :is(#theme-root, #selector) .ms-row.busy .ms-tag { background: #e5484d; color: #fff; }
 .ms-empty { padding: 50px 20px; text-align: center; font-size: 28px; opacity: 0.7; }
+/* Capturas de Steam de un juego (common.js, screenshotsSheet) */
+.ms-shots .ms-box { position: relative; width: 1560px; height: 920px; max-height: 920px; }
+:is(#theme-root, #selector) .ms-shots-dir { margin-left: auto; height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: var(--ms-sel, rgba(255, 255, 255, 0.12)); color: inherit; font: inherit; font-size: 22px; font-weight: 600; cursor: pointer; }
+:is(#theme-root, #selector) .ms-shots-dir + .ms-x { margin-left: 8px; }
+.ms-shots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 6px 4px 10px; }
+:is(#theme-root, #selector) .ms-shot { aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: calc(var(--ms-radius, 22px) / 2); background: #000 center / cover no-repeat; cursor: pointer; outline: 4px solid transparent; outline-offset: 3px; transition: outline-color 0.12s, transform 0.12s; }
+:is(#theme-root, #selector) .ms-shot.sel { outline-color: var(--ms-acc, #1ed760); transform: scale(1.02); }
+.ms-shots-big { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(0, 0, 0, 0.92); cursor: zoom-out; }
+.ms-shots-big[hidden] { display: none; }
+.ms-shots-big img { max-width: calc(100% - 60px); max-height: calc(100% - 90px); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.ms-shots-cap { font-size: 22px; color: #fff; opacity: 0.8; }
+/* Novedades de una versión nueva (common.js, newsSheet) */
+.ms-news-body { padding: 18px 34px 26px; font-size: 26px; line-height: 1.45; }
+.ms-news-body h3 { margin: 18px 0 6px; font-size: 30px; color: var(--ms-acc, #1ed760); }
+.ms-news-body p { margin: 8px 0; }
+.ms-news-body ul { margin: 6px 0; padding-left: 34px; }
+.ms-news-body li { margin: 6px 0; }
+.ms-news-body code { padding: 1px 8px; border-radius: 6px; background: var(--ms-sel, rgba(255, 255, 255, 0.12)); font-size: 0.9em; }
 .ms-foot { padding: 16px 30px; font-size: 22px; opacity: 0.65; border-top: 2px solid var(--ms-line, rgba(255, 255, 255, 0.14)); }
 /* Letra de la canción: la misma ventanita, más grande (los colores son los de cada consola, abajo) */
 .ms-lyrics .ms-box { width: 1160px; height: 900px; max-height: 900px; }

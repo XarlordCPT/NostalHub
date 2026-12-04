@@ -1,4 +1,5 @@
-/* Clic derecho sobre un juego (en cualquier consola) → menú con "Cambiar imágenes" y "Editar descripción".
+/* Clic derecho sobre un juego (en cualquier consola) → menú con "Cambiar imágenes", "Editar descripción", "Renombrar",
+   "Ocultar" y "Quitar de la lista" (solo los que agregaste tú: Steam y los emuladores los vuelven a agregar).
    La ventana muestra solo las imágenes que se ven en la consola actual (con un botón para ver todas),
    y cada consola le da su propio estilo con CSS (.theme-<id> .ge-…).
    Los temas marcan sus juegos con data-game-id (y el juego abierto con data-game-current). */
@@ -9,6 +10,7 @@
   if (!api || !stage || !themeRoot) return;
   const esc = window.NostalHubUtil.escapeHtml;
   const call = (fn, ...a) => (typeof api[fn] === 'function' ? api[fn](...a) : Promise.resolve(null));
+  const toast = (t) => window.NostalHubUtil.toast && window.NostalHubUtil.toast(t); // (el de shell.js)
 
   const CONSOLE_NAMES = { wii: 'Wii', ps2: 'PS2', x360: 'Xbox 360', ps4: 'PS4', vita: 'PS Vita', switch: 'Switch', ps3: 'PS3', '3ds': '3DS', xone: 'Xbox One', home: 'el menú principal' };
   // Qué imágenes se ven en cada consola (en orden)
@@ -88,22 +90,36 @@
 
   // ---------- Menú del clic derecho ----------
   let menu = null; // { el, items, sel, id }
-  function openMenu(id, x, y) {
+  let menuPide = 0;
+  async function openMenu(id, x, y, modo = '') {
     closeMenu();
+    const pide = ++menuPide;
+    const info = await call('getGameCustom', id);
+    if (!info || pide !== menuPide) return;
     const el = document.createElement('div');
     el.className = 'ge-ctx';
-    const items = [
-      { label: 'Cambiar imágenes', run: () => openEditor(id) },
-      { label: 'Editar descripción', run: () => openEditor(id, { focus: 'desc' }) },
-      { label: 'Abrir su carpeta', run: () => call('openGameFolder', id) },
-    ];
+    const items =
+      modo === 'quitar'
+        ? [
+            { label: 'Sí, quitar', run: () => quitar(id) },
+            { label: 'No', run: () => {} },
+          ]
+        : [
+            { label: 'Cambiar imágenes', run: () => openEditor(id) },
+            { label: 'Editar descripción', run: () => openEditor(id, { focus: 'desc' }) },
+            { label: 'Renombrar', run: () => openEditor(id, { focus: 'name' }) },
+            ...(info.type === 'steam' ? [{ label: 'Ver capturas', run: () => capturas(id) }] : []),
+            { label: 'Ocultar', run: () => ocultar(id) },
+            ...(info.removable ? [{ label: 'Quitar de la lista', run: () => openMenu(id, x, y, 'quitar') }] : []),
+            { label: 'Abrir su carpeta', run: () => call('openGameFolder', id) },
+          ];
     shield(el);
     el.innerHTML = `<div class="ge-ctx-title"></div>${items.map((it, i) => `<button class="ge-ci" data-i="${i}"><span>${esc(it.label)}</span></button>`).join('')}`;
+    el.querySelector('.ge-ctx-title').textContent = modo === 'quitar' ? `¿Quitar ${info.name} de la lista?` : info.name;
     host().appendChild(el);
-    call('getGameCustom', id).then((info) => info && el.isConnected && (el.querySelector('.ge-ctx-title').textContent = info.name));
     const p = toStage(x, y);
     const w = 460;
-    const h = 330;
+    const h = 90 + items.length * 78;
     el.style.left = `${Math.min(p.x, 1920 - w - 20)}px`;
     el.style.top = `${Math.min(p.y, 1080 - h - 20)}px`;
     menu = { el, items, sel: 0, id };
@@ -128,6 +144,29 @@
     menu = null;
   }
 
+  // ---------- Capturas de Steam (la ventanita común) ----------
+  async function capturas(id) {
+    const info = await call('getGameCustom', id);
+    if (!info) return;
+    if (info.type !== 'steam') return toast('Las capturas son las que sacas con Steam (F12): este juego no es de Steam');
+    closeEditor();
+    window.NostalHubUtil.screenshotsSheet({ id, name: info.name }, api);
+  }
+
+  // ---------- Ocultar y quitar ----------
+  async function ocultar(id) {
+    const r = await call('hideGame', id, true);
+    if (!r || !r.ok) return;
+    closeEditor();
+    toast(`Se ocultó ${r.name}. Para que vuelva: Ajustes → Juegos → Juegos ocultos`);
+  }
+  async function quitar(id) {
+    const r = await call('removeGame', id);
+    if (!r || !r.ok) return toast((r && r.message) || 'No se pudo quitar.');
+    closeEditor();
+    toast(`Se quitó ${r.name}. Sus imágenes y horas quedan guardadas.`);
+  }
+
   // ---------- Ventana para cambiar las imágenes ----------
   let ed = null; // { el, id, info, all, rows, r, c }
   async function openEditor(id, opts = {}) {
@@ -144,8 +183,13 @@
     shield(el);
     ed = { el, id, info, all: false, r: 0, c: 0, rows: [] };
     render();
-    if (opts.focus === 'desc') {
-      const t = el.querySelector('.ge-text');
+    if (opts.focus === 'name') {
+      const t = el.querySelector('input.ge-text');
+      const ri = ed.rows.findIndex((row) => row.includes(t));
+      if (ri >= 0) setKf(ri, 0);
+      setTimeout(() => t && (t.focus(), t.select()), 50);
+    } else if (opts.focus === 'desc') {
+      const t = el.querySelector('textarea.ge-text');
       const ri = ed.rows.findIndex((row) => row.includes(t));
       if (ri >= 0) setKf(ri, 0);
       setTimeout(() => t && t.focus(), 50);
@@ -191,22 +235,37 @@
     const d = ed.info.description;
     ed.el.querySelector('.ge-title').textContent = ed.info.name;
     ed.el.querySelector('.ge-sub').textContent = ed.all ? 'Todas las imágenes, de todas las consolas' : `Lo que se ve en ${CONSOLE_NAMES[tid] || 'esta consola'}`;
-    const typed = ed.el.querySelector('.ge-text');
+    const typed = ed.el.querySelector('textarea.ge-text');
     const draft = typed && typed.dataset.dirty ? typed.value : null;
+    const typedName = ed.el.querySelector('input.ge-text');
+    const draftName = typedName && typedName.dataset.dirty ? typedName.value : null;
+    const n = ed.info;
     ed.el.querySelector('.ge-body').innerHTML = `
       <div class="ge-grid">${kinds.map(slotHtml).join('')}</div>
       <div class="ge-desc">
         <div class="ge-name">Descripción<span class="ge-state">${d.custom ? 'La tuya' : d.steam ? 'La de Steam' : 'Sin descripción'}</span></div>
         <textarea class="ge-text" maxlength="800" spellcheck="true" placeholder="${esc(d.steam ? 'Escribe la tuya, o deja la de Steam' : 'Escribe una descripción para este juego')}"></textarea>
         <div class="ge-btns"><button class="ge-b" data-a="desc-save">Guardar descripción</button>${d.custom ? `<button class="ge-b" data-a="desc-clear">${d.steam ? 'Usar la de Steam' : 'Borrar'}</button>` : ''}</div>
+      </div>
+      <div class="ge-desc ge-nombre">
+        <div class="ge-name">Nombre<span class="ge-state">${n.customName ? 'El tuyo' : 'El original'}</span></div>
+        <input class="ge-text" maxlength="80" spellcheck="false" placeholder="${esc(n.originalName || n.name)}" />
+        <div class="ge-btns"><button class="ge-b" data-a="name-save">Guardar nombre</button>${n.customName ? `<button class="ge-b" data-a="name-clear">Volver a “${esc(n.originalName)}”</button>` : ''}</div>
       </div>`;
-    const ta = ed.el.querySelector('.ge-text');
+    const inp = ed.el.querySelector('input.ge-text');
+    inp.value = draftName != null ? draftName : n.name;
+    if (draftName != null) inp.dataset.dirty = '1';
+    inp.addEventListener('input', () => (inp.dataset.dirty = '1'));
+    const ta = ed.el.querySelector('textarea.ge-text');
     ta.value = draft != null ? draft : d.custom || d.steam || '';
     if (draft != null) ta.dataset.dirty = '1';
     ta.addEventListener('input', () => (ta.dataset.dirty = '1'));
     ed.el.querySelector('.ge-foot').innerHTML = `
       <button class="ge-b" data-a="all">${ed.all ? `Solo ${esc(CONSOLE_NAMES[tid] || 'esta consola')}` : 'Ver todas las consolas'}</button>
       <button class="ge-b" data-a="folder">Abrir carpeta</button>
+      ${n.type === 'steam' ? '<button class="ge-b" data-a="shots">Capturas</button>' : ''}
+      <button class="ge-b" data-a="hide">Ocultar</button>
+      ${n.removable ? '<button class="ge-b" data-a="remove">Quitar de la lista</button>' : ''}
       <span class="ge-gap"></span>
       <button class="ge-b main" data-a="close">Listo</button>`;
     bind();
@@ -263,8 +322,8 @@
         else if (url) apply(call('setGameFileFrom', ed.id, kind, { url }), 'Listo, ya se ve en el menú.', kind);
       });
     });
-    const ta = el.querySelector('.ge-text');
-    el.querySelectorAll('.ge-desc [data-a]').forEach((b) =>
+    const ta = el.querySelector('textarea.ge-text');
+    el.querySelectorAll('.ge-desc:not(.ge-nombre) [data-a]').forEach((b) =>
       b.addEventListener('click', () => {
         if (b.dataset.a === 'desc-save') {
           const d = ed.info.description;
@@ -280,8 +339,28 @@
         }
       })
     );
+    const inp = el.querySelector('input.ge-text');
+    el.querySelectorAll('.ge-nombre [data-a]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const text = b.dataset.a === 'name-save' ? inp.value.trim() : '';
+        inp.dataset.dirty = '';
+        if (b.dataset.a === 'name-save' && text === ed.info.name) return msg('Es el mismo nombre, no hay nada que guardar.');
+        apply(call('renameGame', ed.id, text), text && text !== ed.info.originalName ? 'Nombre guardado. Ya se ve en todas las consolas.' : 'Listo, volvió el nombre original.');
+      })
+    );
     el.querySelectorAll('.ge-foot [data-a]').forEach((b) =>
       b.addEventListener('click', () => {
+        if (b.dataset.a === 'hide') return ocultar(ed.id);
+        if (b.dataset.a === 'shots') return capturas(ed.id);
+        if (b.dataset.a === 'remove') {
+          // Dos pasos: el primero solo pregunta
+          if (!b.classList.contains('warn')) {
+            b.classList.add('warn');
+            b.textContent = 'Sí, quitarlo';
+            return msg('Se quita de la lista; sus imágenes y horas quedan guardadas. Aprieta otra vez para confirmar.', false);
+          }
+          return quitar(ed.id);
+        }
         if (b.dataset.a === 'all') {
           ed.all = !ed.all;
           render();
@@ -297,8 +376,10 @@
     const el = ed.el;
     ed.rows = [
       ...[...el.querySelectorAll('.ge-slot')].map((s) => [...s.querySelectorAll('.ge-b')]),
-      [el.querySelector('.ge-text')],
-      [...el.querySelectorAll('.ge-desc .ge-b')],
+      [el.querySelector('textarea.ge-text')],
+      [...el.querySelectorAll('.ge-desc:not(.ge-nombre) .ge-b')],
+      [el.querySelector('input.ge-text')],
+      [...el.querySelectorAll('.ge-nombre .ge-b')],
       [...el.querySelectorAll('.ge-foot .ge-b')],
     ].filter((r) => r.length);
     ed.rows.forEach((row, ri) =>
@@ -544,7 +625,19 @@
       }
       if (ed) {
         e.stopImmediatePropagation();
-        const ta = ed.el.querySelector('.ge-text');
+        const ta = ed.el.querySelector('textarea.ge-text');
+        const inp = ed.el.querySelector('input.ge-text');
+        if (inp && document.activeElement === inp) {
+          if (k === 'Escape') {
+            e.preventDefault();
+            inp.blur();
+          } else if (k === 'Enter') {
+            e.preventDefault();
+            inp.blur();
+            ed.el.querySelector('[data-a="name-save"]').click();
+          }
+          return; // se escribe normal
+        }
         if (document.activeElement === ta) {
           if (k === 'Escape') {
             e.preventDefault();
@@ -563,20 +656,22 @@
         else if (k === 'ArrowLeft') setKf(ed.r, ed.c - 1);
         else if (k === 'Enter' || k === ' ') {
           const t = ed.rows[ed.r][ed.c];
-          if (t.tagName === 'TEXTAREA') t.focus();
+          if (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT') t.focus();
           else t.click();
         }
         return;
       }
-      // Tecla I: imágenes del juego marcado
-      if ((k === 'i' || k === 'I') && !e.ctrlKey && !e.altKey && !themeRoot.hidden && !document.body.classList.contains('playing')) {
+      // Tecla I: imágenes del juego marcado. Tecla F: sus capturas de Steam
+      if ((k === 'i' || k === 'I' || k === 'f' || k === 'F') && !e.ctrlKey && !e.altKey && !themeRoot.hidden && !document.body.classList.contains('playing')) {
         const tag = e.target && e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if ((k === 'f' || k === 'F') && document.querySelector('.ms-overlay')) return; // (otra ventanita abierta)
         const id = selectedGameId();
         if (id) {
           e.stopImmediatePropagation();
           e.preventDefault();
-          openEditor(id);
+          if (k === 'f' || k === 'F') capturas(id);
+          else openEditor(id);
         }
       }
     },

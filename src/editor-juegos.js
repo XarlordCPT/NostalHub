@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { ipcMain, dialog, shell, clipboard, nativeImage } = require('electron');
 const media = require('./media');
+const { displayName } = require('./config');
 
 let nh = null;
 
@@ -81,8 +82,12 @@ function customInfo(id) {
   }
   return {
     id: g.id,
-    name: g.name,
+    name: displayName(g),
+    originalName: g.name,
+    customName: g.customName || '',
     type: g.type,
+    hidden: !!g.hidden,
+    removable: removable(g),
     slots,
     description: { custom: c.description ? nh.readDescription(c.description) : '', steam: m.description || '' },
   };
@@ -173,7 +178,7 @@ ipcMain.handle('game:custom-pick', async (_e, id, kind) => {
   if (!g || !spec) return { ok: false, message: 'No se encontró el juego.' };
   const names = { tile: 'Imagen o video', video: 'Video', model: 'Modelo 3D', music: 'Música' };
   const r = await dialog.showOpenDialog(nh.ventana(), {
-    title: `Elegir archivo para ${g.name}`,
+    title: `Elegir archivo para ${displayName(g)}`,
     properties: ['openFile'],
     filters: [{ name: names[kind] || 'Imagen', extensions: spec.ext.map((e) => e.slice(1)) }],
   });
@@ -235,6 +240,49 @@ ipcMain.handle('game:description-set', (_e, id, text) => {
   }
   return afterCustomChange(id);
 });
+// ---------- Renombrar, ocultar y quitar ----------
+// Quitar: solo lo que agregaste tú. Los de Steam (y los que agregaste a Steam) y los de emulador vuelven solos al revisar
+// la biblioteca: para esos está Ocultar. Al quitar uno, sus imágenes propias y sus horas se quedan (por si lo vuelves a agregar).
+function removable(g) {
+  return !(g.type === 'steam' || g.type === 'emulator' || g.steamShortcut);
+}
+function gamesChanged() {
+  nh.config.save();
+  nh.pushGamesSoon();
+}
+ipcMain.handle('game:rename', (_e, id, text) => {
+  const g = gameById(id);
+  if (!g) return { ok: false };
+  const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!t || t === g.name) delete g.customName; // vacío o el original: vuelve el original
+  else g.customName = t;
+  gamesChanged();
+  return { ok: true, info: customInfo(id) };
+});
+ipcMain.handle('game:hide', (_e, id, on) => {
+  const g = gameById(id);
+  if (!g) return { ok: false };
+  g.hidden = !!on;
+  gamesChanged();
+  return { ok: true, name: displayName(g) };
+});
+ipcMain.handle('game:remove', (_e, id) => {
+  const i = nh.config.games.findIndex((g) => g.id === id);
+  const g = nh.config.games[i];
+  if (!g) return { ok: false, message: 'No se encontró el juego.' };
+  if (!removable(g)) return { ok: false, message: 'Este juego vuelve solo al revisar tu biblioteca: mejor ocúltalo.' };
+  nh.config.games.splice(i, 1);
+  gamesChanged();
+  return { ok: true, name: displayName(g) };
+});
+// Ajustes → Juegos → Juegos ocultos
+ipcMain.handle('games:hidden', () =>
+  nh.config.games
+    .filter((g) => g.hidden)
+    .map((g) => ({ id: g.id, name: displayName(g), uninstalled: !!g.uninstalled }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
+);
+
 ipcMain.handle('game:open-folder', (_e, id) => {
   const g = gameById(id);
   if (!g) return;

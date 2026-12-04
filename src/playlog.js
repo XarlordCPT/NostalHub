@@ -56,7 +56,7 @@ class PlayLog {
     if (game && !this.cur) {
       const r = this.db
         .prepare('INSERT INTO sessions (game_id, game_name, app_id, started_at, ended_at, console) VALUES (?, ?, ?, ?, ?, ?)')
-        .run(game.id, game.name, game.appId ? String(game.appId) : null, now, now, game.console || null);
+        .run(game.id, game.customName || game.name, game.appId ? String(game.appId) : null, now, now, game.console || null);
       this.cur = { id: Number(r.lastInsertRowid), gameId: game.id, startedAt: now };
     } else if (this.cur) {
       this.db.prepare('UPDATE sessions SET ended_at = ? WHERE id = ?').run(now, this.cur.id); // si la app se cae, se pierden segundos, no la sesión
@@ -164,7 +164,7 @@ class PlayLog {
       this.db.exec('BEGIN');
       for (const a of list) {
         if (!a.done || !a.unlockTime) continue;
-        ins.run(String(game.id), String(a.id), String(game.name || ''), String(a.name || ''), a.icon || null, a.percent == null ? null : Number(a.percent), Number(a.unlockTime));
+        ins.run(String(game.id), String(a.id), String(game.customName || game.name || ''), String(a.name || ''), a.icon || null, a.percent == null ? null : Number(a.percent), Number(a.unlockTime));
         n++;
       }
       const done = res.done != null ? Number(res.done) : list.filter((a) => a.done).length;

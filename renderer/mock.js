@@ -9,12 +9,12 @@
     const a = (id, label, desc, extra) => ({ id, type: 'action', label, desc, ...extra });
     return [
       { id: 'general', title: 'General', items: [a('consoles', 'Cambiar de consola', 'Vuelve al selector de consolas.', { closes: true }), a('open-stats', 'Resumen de horas', 'Cuánto has jugado y a qué, por semana, mes y año.', { closes: true }), a('reload', 'Recargar', 'Vuelve a cargar la pantalla, por si algo se ve raro.', { closes: true }), a('open-manual', 'Abrir manual', 'Dónde va cada archivo que pones a mano.'), a('quit', 'Salir de NostalHub', 'Cierra la app.', { confirm: true })] },
-      { id: 'games', title: 'Juegos', items: [a('import', 'Buscar juegos nuevos de Steam', 'Agrega los juegos de Steam que instalaste desde la última vez.'), a('add-game', 'Agregar juego o programa', 'Elige el .exe o el acceso directo de un juego que no es de Steam.'), a('add-riot', 'Agregar juegos de Riot', 'VALORANT, League of Legends y Teamfight Tactics. Se abren por el Riot Client y vuelven solos al menú.'), a('add-minecraft', 'Agregar Minecraft (Java)', 'Con el launcher oficial. Sus progresos salen como logros encima del juego (Minecraft en inglés).'), a('add-modrinth', 'Agregar modpacks de Minecraft (Modrinth)', 'Cada modpack de la app de Modrinth como un juego aparte, con sus horas y sus progresos encima del juego.'), a('art', 'Volver a descargar el arte', 'Descarga otra vez las imágenes de Steam de todos los juegos.'), t('tileTitle', 'Título encima de cada canal', 'En la Wii, pone el logo del juego encima de su imagen de fondo.'), t('trailers', 'Mostrar tráileres de Steam', 'Usa el tráiler de Steam como animación del juego.')] },
+      { id: 'games', title: 'Juegos', items: [a('import', 'Buscar juegos nuevos de Steam', 'Agrega los juegos de Steam que instalaste desde la última vez.'), a('add-game', 'Agregar juego o programa', 'Elige el .exe o el acceso directo de un juego que no es de Steam.'), a('add-riot', 'Agregar juegos de Riot', 'VALORANT, League of Legends y Teamfight Tactics. Se abren por el Riot Client y vuelven solos al menú.'), a('add-minecraft', 'Agregar Minecraft (Java)', 'Con el launcher oficial. Sus progresos salen como logros encima del juego (Minecraft en inglés).'), a('add-modrinth', 'Agregar modpacks de Minecraft (Modrinth)', 'Cada modpack de la app de Modrinth como un juego aparte, con sus horas y sus progresos encima del juego.'), a('hidden-games', 'Juegos ocultos', 'Los que ocultaste (clic derecho o tecla I sobre un juego → Ocultar). Elige uno para que vuelva a aparecer.', { closes: true }), a('art', 'Volver a descargar el arte', 'Descarga otra vez las imágenes de Steam de todos los juegos.'), t('tileTitle', 'Título encima de cada canal', 'En la Wii, pone el logo del juego encima de su imagen de fondo.'), t('trailers', 'Mostrar tráileres de Steam', 'Usa el tráiler de Steam como animación del juego.')] },
       { id: 'screen', title: 'Pantalla', items: [{ id: 'menuStyle', type: 'choice', label: 'Estilo del menú principal', desc: 'Cómo se ve el menú donde eliges la consola.', confirmChange: true, options: [{ value: 'estanteria', label: 'Vitrina' }, { value: 'panel', label: 'Guía de canales' }, { value: 'linea', label: 'Museo' }, { value: 'rueda', label: 'Dial' }, { value: 'clasico', label: 'Clásico' }], value: o.menuStyle }, { id: 'windowMode', type: 'choice', label: 'Modo', desc: 'Pantalla completa, o una ventana que puedes mover, achicar y minimizar.', options: [{ value: 'fullscreen', label: 'Pantalla completa' }, { value: 'window', label: 'Ventana' }], value: 'fullscreen' }, { id: 'display', type: 'choice', label: 'Pantalla', desc: 'En qué pantalla se muestra NostalHub.', options: [{ value: 'auto', label: 'Automática (la secundaria)', short: 'Automática' }, { value: '1', label: 'Pantalla 1 — 1920×1080 (principal)', short: 'Pantalla 1' }, { value: '2', label: 'Pantalla 2 — 1920×1080', short: 'Pantalla 2' }], value: String(o.display) }, t('fullscreen', 'Cubrir la barra de tareas', 'Desactívalo si la barra de Windows aparece encima del menú.'), t('autoStart', 'Iniciar con Windows', 'Abre NostalHub sola al prender el PC.')] },
       { id: 'sound', title: 'Sonido', items: [t('music', 'Música de fondo', 'La música de cada consola (musica.mp3).'), t('sounds', 'Sonidos del menú', 'Los sonidos al moverte, elegir y volver.'), t('intros', 'Videos de inicio de las consolas', 'El video (intro.mp4) al entrar a una consola.'), { id: 'musicVolume', type: 'choice', label: 'Volumen de la música', options: [['Bajo', 0.15], ['Medio', 0.35], ['Alto', 0.6], ['Máximo', 1]].map(([label, value]) => ({ label, value })), value: Number(o.musicVolume) }, { id: 'sfxVolume', type: 'choice', label: 'Volumen de los sonidos', options: [['Bajo', 0.3], ['Medio', 0.6], ['Alto', 1]].map(([label, value]) => ({ label, value })), value: Number(o.sfxVolume) }, { id: 'musicApp', type: 'choice', label: 'App de música', desc: 'De qué app se muestra la canción en la sección Música y al jugar.', options: [{ value: 'spotify', label: 'Spotify' }, { value: 'apple', label: 'Apple Music' }, { value: 'ytmusic', label: 'YouTube Music (en el navegador)', short: 'YouTube Music' }, { value: 'auto', label: 'Automático (la que esté sonando)', short: 'Automático' }], value: o.musicApp }, ...(o.musicApp === 'spotify' ? [t('spotifyApi', 'Spotify conectado directamente', 'Muestra la cola, el avance, aleatorio, repetir, me gusta, volumen y dispositivos. Apagado: solo los botones básicos.')] : []), t('musicBar', 'Barra de música al jugar', 'Sale encima del juego al cambiar de canción o al apretar un atajo (en juegos en ventana sin bordes).'), a('musicbar', 'Opciones de la barra de música', 'Lugar, tamaño, moverla a mano y sus atajos.', { closes: true })] },
-      { id: 'emulators', title: 'Implementación de Emuladores', short: 'Emuladores', items: [a('add-pcsx2', 'Buscar juegos de PS2 (PCSX2)', 'Agrega los juegos nuevos de tus carpetas de PCSX2. Al elegir uno, se abre directo en el emulador.'), a('add-gba', 'Buscar juegos de GBA (RetroArch)', 'Agrega los juegos de la carpeta de RetroArch, con su núcleo mGBA. Al elegir uno, se abre directo en el emulador.'), a('add-wii', 'Buscar juegos de Wii (Dolphin)', 'Agrega los juegos de Wii de las carpetas de Dolphin (los de GameCube no). Al elegir uno, se abre directo en el emulador.')] },
+      { id: 'emulators', title: 'Implementación de Emuladores', short: 'Emuladores', items: [a('add-pcsx2', 'Buscar juegos de PS2 (PCSX2)', 'Agrega los juegos nuevos de tus carpetas de PCSX2. Al elegir uno, se abre directo en el emulador.'), a('add-gba', 'Buscar juegos de GBA (RetroArch)', 'Agrega los juegos de la carpeta de RetroArch, con su núcleo mGBA. Al elegir uno, se abre directo en el emulador.'), a('add-wii', 'Buscar juegos de Wii (Dolphin)', 'Agrega los juegos de Wii de las carpetas de Dolphin (los de GameCube no). Al elegir uno, se abre directo en el emulador.'), a('add-more', 'Buscar juegos de otras consolas', 'GameCube (Dolphin) y SNES, NES, Nintendo 64, Game Boy y Game Boy Color (RetroArch, con el núcleo de cada una).', { closes: true })] },
       { id: 'accounts', title: 'Cuentas', items: [a('setup-steam', 'Conectar Steam (logros)', 'Pega tu clave de Steam aquí mismo para ver tus logros, tu nombre y tu foto.', { closes: true }), a('setup-retro', 'Conectar RetroAchievements', 'Para ver y recibir los logros de tus juegos de emulador. Tu cuenta también tiene que estar iniciada en el emulador.', { closes: true }), a('setup-discord', 'Conectar Discord (grupo)', 'Conecta tu Discord para ver tu canal de voz y quiénes están contigo.', { closes: true }), t('discordPresence', 'Mostrar en Discord lo que juegas', 'Tu estado dice que usas NostalHub, con el juego y tus logros. Lo ve cualquiera que abra tu perfil. Necesita Discord abierto.')] },
-      { id: 'files', title: 'Archivos', items: [a('open-custom', 'Carpeta de personalización', 'Logos, fondos, videos y modelos de cada juego.'), a('open-consoles', 'Carpeta de consolas', 'Íconos, música, sonidos y videos de inicio de cada consola.'), a('open-config', 'Abrir config.json', 'Lista de juegos y opciones.'), a('devtools', 'Herramientas de desarrollo', 'Para ver errores.')] },
+      { id: 'files', title: 'Archivos', items: [a('open-custom', 'Carpeta de personalización', 'Logos, fondos, videos y modelos de cada juego.'), a('open-consoles', 'Carpeta de consolas', 'Íconos, música, sonidos y videos de inicio de cada consola.'), a('open-config', 'Abrir config.json', 'Lista de juegos y opciones.'), a('export-backup', 'Exportar respaldo', 'Copia tus horas, tu lista de juegos y tus imágenes a una carpeta que elijas (un pendrive, la nube…). Sin tus claves.'), a('devtools', 'Herramientas de desarrollo', 'Para ver errores.')] },
     ];
   }
 
@@ -134,6 +134,9 @@
   };
   const spCbs = new Set();
   const gamesCbs = new Set();
+  const hiddenCbs = new Set(); // Ajustes → Juegos → Juegos ocultos
+  const emuCbs = new Set(); // Ajustes → Emuladores → Buscar juegos de otras consolas
+  const mockHidden = []; // los que se ocultaron (con clic derecho → Ocultar)
   const MB_DEFAULT = { toggle: 'Control+Alt+B', lyrics: 'Control+Alt+L', play: 'Control+Alt+P', next: 'Control+Alt+Right', prev: 'Control+Alt+Left', like: 'Control+Alt+Up' };
   const mbKeys = { ...MB_DEFAULT };
   const barCbs = new Set();
@@ -178,6 +181,8 @@
       if (id === 'open-stats' && window.NostalHubStats) window.NostalHubStats.open();
       if (/^setup-/.test(id)) window.NostalHubSetup && window.NostalHubSetup.open(id.slice(6));
       if (id === 'musicbar') setTimeout(() => barCbs.forEach((cb) => cb()), 50);
+      if (id === 'hidden-games') setTimeout(() => hiddenCbs.forEach((cb) => cb()), 50);
+      if (id === 'add-more') setTimeout(() => emuCbs.forEach((cb) => cb()), 50);
       return mockMenu();
     },
     // (las pruebas pueden mandar la lista de juegos de nuevo con __pushGames(), como hace la app real seguido)
@@ -356,7 +361,7 @@
       const c = (mockCustom[id] = mockCustom[id] || {});
       const slot = (k, auto) => ({ custom: c[k] || null, customName: c[k] ? 'archivo.png' : null, auto: auto || null, isVideo: false });
       return {
-        id, name: g.name, type: g.type,
+        id, name: g.name, originalName: g.__orig || g.name, customName: g.__orig ? g.name : '', type: g.type, hidden: false, removable: g.type !== 'steam' && g.type !== 'emulator',
         slots: { tile: slot('tile', g.tile), hero: slot('hero', g.heroIsReal ? g.hero : null), logo: slot('logo', g.logo), video: slot('video'), model: slot('model'), cover: slot('cover', g.cover), bubble: slot('bubble', g.cover), square: slot('square'), thumb: slot('thumb'), icon0: slot('icon0', g.tile), music: slot('music') },
         description: { custom: c.desc || '', steam: g.description || '' },
       };
@@ -382,6 +387,46 @@
       return { ok: true, info: await window.mockNostalHub.getGameCustom(id) };
     },
     openGameFolder: async (id) => console.log('[mock] carpeta', id),
+    renameGame: async (id, text) => {
+      const g = games.find((x) => x.id === id);
+      if (!g) return { ok: false };
+      const orig = g.__orig || g.name;
+      const t = String(text || '').trim();
+      if (!t || t === orig) (g.name = orig), delete g.__orig;
+      else (g.__orig = orig), (g.name = t);
+      window.mockNostalHub.__pushGames();
+      return { ok: true, info: await window.mockNostalHub.getGameCustom(id) };
+    },
+    hideGame: async (id, on) => {
+      const i = games.findIndex((x) => x.id === id);
+      const h = mockHidden.findIndex((x) => x.id === id);
+      if (on && i >= 0) mockHidden.push(games.splice(i, 1)[0]);
+      else if (!on && h >= 0) games.push(mockHidden.splice(h, 1)[0]);
+      else return { ok: false };
+      window.mockNostalHub.__pushGames();
+      return { ok: true, name: (on ? mockHidden[mockHidden.length - 1] : games[games.length - 1]).name };
+    },
+    removeGame: async (id) => {
+      const i = games.findIndex((x) => x.id === id);
+      if (i < 0) return { ok: false, message: 'No se encontró el juego.' };
+      const [g] = games.splice(i, 1);
+      window.mockNostalHub.__pushGames();
+      return { ok: true, name: g.name };
+    },
+    // Capturas de Steam: 7 del primer juego (las pruebas), ninguna en los demás
+    getScreenshots: async (id) => {
+      if (id !== 'mock-0') return { status: 'none', list: [] };
+      const pals = [['#ff9a8b', '#6a4c93'], ['#43cea2', '#185a9d'], ['#f7971e', '#ffd200'], ['#4568dc', '#b06ab3'], ['#56ab2f', '#a8e063'], ['#ee0979', '#ff6a00'], ['#1d976c', '#93f9b9']];
+      return { status: 'ok', list: pals.map((p, i) => ({ url: art(1920, 1080, p, `Captura ${i + 1}`, 120), thumb: art(400, 225, p, `${i + 1}`, 90), time: Date.now() - i * 2 * 86400000 })) };
+    },
+    openScreenshotsFolder: async (id) => console.log('[mock] carpeta de capturas', id),
+    getMoreEmulators: async () => [['gc', 'GameCube', 'Dolphin', 2], ['snes', 'SNES', 'RetroArch', 0], ['nes', 'NES', 'RetroArch', 0], ['n64', 'Nintendo 64', 'RetroArch', 0], ['gb', 'Game Boy', 'RetroArch', 0], ['gbc', 'Game Boy Color', 'RetroArch', 0]].map(([id, system, emulator, games]) => ({ id, system, emulator, games })),
+    addMoreEmulator: async (id) => console.log('[mock] buscar juegos de', id),
+    onEmulators: (cb) => (emuCbs.add(cb), () => emuCbs.delete(cb)),
+    getHiddenGames: async () => mockHidden.map((g) => ({ id: g.id, name: g.name, uninstalled: false })),
+    onHiddenGames: (cb) => (hiddenCbs.add(cb), () => hiddenCbs.delete(cb)),
+    onNews: noop,
+    __hiddenGames: () => hiddenCbs.forEach((cb) => cb()),
     readClipboard: async () => '0123456789ABCDEF0123456789ABCDEF',
     writeClipboard: async () => {},
     onSetup: noop,

@@ -48,7 +48,7 @@ function startRetroLog(game) {
       load();
     }
     const won = line.match(emu.liveLog.unlock);
-    const a = won && raGame && nh.retro.liveUnlock(nh.retro.key(raGame), won[1], won[2], list, game.name);
+    const a = won && raGame && nh.retro.liveUnlock(nh.retro.key(raGame), won[1], won[2], list, game.customName || game.name);
     if (a) {
       nh.showAchievement(a);
       nh.send('steam:achievement', a); // la lista de logros abierta se vuelve a pedir

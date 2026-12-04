@@ -99,6 +99,7 @@
   <div class="p4g-actions">
     <button class="p4-btn" data-g="start">${icon('play')}<span>Iniciar</span></button>
     <button class="p4-btn" data-g="troph">${icon('trophy')}<span>Trofeos</span></button>
+    <button class="p4-btn" data-g="shots">${icon('image')}<span>Capturas</span></button>
   </div>
   <div class="p4g-panels">
     <div class="p4-panel p4g-about"><div class="p4-panel-h">Información</div><div class="p4g-desc"></div></div>
@@ -736,6 +737,7 @@
       $('.p4g-meta').textContent = [typeLabel(g), U.hours(g.playtimeMin), g.lastPlayed ? `Jugado ${U.ago(g.lastPlayed)}` : ''].filter(Boolean).join('   ·   ');
       $('.p4g-desc').textContent = g.description || 'Sin descripción. Puedes escribir una en descripcion.txt, en la carpeta de personalización del juego.';
       $('[data-g="troph"]').hidden = !g.hasAch;
+      $('[data-g="shots"]').hidden = g.type !== 'steam'; // (las capturas de Steam)
       setGameBtn(0);
       paintGameTrophies(g);
     }
@@ -779,7 +781,7 @@
     }
     $$('.p4g-actions .p4-btn').forEach((b) => {
       b.addEventListener('mouseenter', () => setGameBtn($$('.p4g-actions .p4-btn').filter((x) => !x.hidden).indexOf(b)));
-      b.addEventListener('click', () => (b.dataset.g === 'start' ? p4.jugando.start(p4.current) : p4.trofeos.openList(p4.current)));
+      b.addEventListener('click', () => (b.dataset.g === 'start' ? p4.jugando.start(p4.current) : b.dataset.g === 'shots' ? U.screenshotsSheet(p4.current) : p4.trofeos.openList(p4.current)));
     });
     function key(k) {
       if (k === 'ArrowRight') setGameBtn(gameBtn + 1);

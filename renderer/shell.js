@@ -116,6 +116,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
+  window.NostalHubUtil.toast = toast; // (el editor de juegos avisa con este)
   api.onToast && api.onToast(toast);
 
   const { wait } = window.NostalHubUtil;
@@ -940,6 +941,12 @@
   api.onShowSelector && api.onShowSelector(() => leave());
   // Ajustes → Sonido → Opciones de la barra de música (en cualquier consola o en el menú principal)
   api.onMusicBar && api.onMusicBar(() => window.NostalHubUtil.musicBarSheet(api));
+  // Ajustes → Juegos → Juegos ocultos (para volver a mostrarlos)
+  api.onHiddenGames && api.onHiddenGames(() => window.NostalHubUtil.hiddenGamesSheet(api, { toast }));
+  // Ajustes → Emuladores → Buscar juegos de otras consolas
+  api.onEmulators && api.onEmulators(() => window.NostalHubUtil.emulatorsSheet(api));
+  // Recién actualizada: las novedades de la versión
+  api.onNews && api.onNews((n) => window.NostalHubUtil.newsSheet(api, n));
   // Playlists del panel de música (Spotify o la Radio de YouTube): también desde "Abrir YouTube" de las consolas
   api.onPlaylists && api.onPlaylists(() => window.NostalHubUtil.playlistsSheet(api, { toast }));
 

@@ -497,6 +497,19 @@ instalas de nuevo y terminan de descargarse.
 
 Para ponerle arte propio a cualquiera de ellos, usa clic derecho → Cambiar imágenes (sección 2).
 
+### Renombrar, ocultar o quitar un juego
+
+Clic derecho sobre el juego (o tecla **I** / **□** con el juego marcado, para abrir su editor):
+
+- **Renombrar:** escribe el nombre que quieras y **Guardar nombre** (o Enter). Se ve igual en las 9 consolas, el menú
+  principal, el Resumen y Discord. **Volver a "…"** deja el nombre original. Tus imágenes siguen en la misma carpeta de
+  `personalizar` (la del nombre original).
+- **Ocultar:** el juego desaparece de todos los menús, sin borrar nada. Para que vuelva: **Ajustes → Juegos → Juegos
+  ocultos**, y elige cuál.
+- **Quitar de la lista:** solo en los que agregaste tú (un `.exe`, un acceso directo, Riot o Minecraft). Pregunta antes.
+  Sus imágenes y sus horas quedan guardadas, por si lo vuelves a agregar. Los de Steam y los de emulador no se pueden
+  quitar, porque vuelven solos al revisar tu biblioteca: para esos está **Ocultar**.
+
 **Juegos de Riot** (VALORANT, League of Legends y Teamfight Tactics): Ajustes → Juegos → **Agregar juegos de Riot**. Agrega
 los que tengas instalados. Al elegir uno, NostalHub le pide al Riot Client que lo inicie directo, como si apretaras
 **Jugar**. Si el Riot Client está cerrado, lo abre y lo inicia apenas esté listo; si te pide iniciar sesión, hazlo y aprieta
@@ -541,10 +554,11 @@ usar la opción (los que ya estaban no se repiten).
 - `target` puede ser un acceso directo `.lnk`, un `.exe` o una URL de otro launcher.
 - En las rutas, cada `\` va doble: `\\`. Si el archivo queda mal escrito, NostalHub te avisa, guarda una
   copia (`config.roto-….json`) y **no guarda nada encima** hasta que lo arregles; al guardarlo bien, se recarga solo.
-- **Ocultar un juego:** agrégale `"hidden": true`. No lo borres, porque los de Steam se vuelven a importar.
+- **Ocultar o renombrar un juego:** mejor desde la app (clic derecho, arriba). A mano: `"hidden": true` lo oculta y
+  `"customName": "Otro nombre"` le cambia el nombre que se ve.
 - **Cambiar el orden:** cada consola tiene su opción para ordenar (sección 8, *Ordenar los juegos*).
 
-### Juegos de emulador (PS2, GBA y Wii)
+### Juegos de emulador (PS2, GBA, Wii, GameCube y más)
 
 NostalHub no trae emuladores, juegos ni BIOS: abre lo que ya tienes. El emulador tiene que estar instalado y funcionando.
 
@@ -552,11 +566,18 @@ NostalHub no trae emuladores, juegos ni BIOS: abre lo que ya tienes. El emulador
 |---|---|---|---|
 | PS2 | **PCSX2** | `.iso`, `.chd`, `.cso`, `.zso`, `.gz`, `.cue`, `.mdf` | Las carpetas que configuraste en PCSX2 (Ajustes → Lista de juegos) |
 | GBA | **RetroArch** con el núcleo **mGBA** | `.gba` | La carpeta inicial de RetroArch (Settings → Directory → File Browser) |
-| Wii | **Dolphin** | `.rvz`, `.iso`, `.wbfs`, `.wia`, `.gcz`, `.ciso` (los de GameCube no se agregan) | Las carpetas de su lista de juegos (Opciones → Configuración → Rutas) |
+| Wii | **Dolphin** | `.rvz`, `.iso`, `.wbfs`, `.wia`, `.gcz`, `.ciso` (los de GameCube van aparte) | Las carpetas de su lista de juegos (Opciones → Configuración → Rutas) |
+| GameCube | **Dolphin** | `.rvz`, `.iso`, `.gcz`, `.ciso`, `.wia`, `.gcm` | Las mismas carpetas de Dolphin (distingue Wii de GameCube solo) |
+| SNES | **RetroArch** con **Snes9x** (o bsnes) | `.sfc`, `.smc` | La carpeta inicial de RetroArch |
+| NES | **RetroArch** con **Mesen** (o FCEUmm, Nestopia) | `.nes` | La carpeta inicial de RetroArch |
+| Nintendo 64 | **RetroArch** con **Mupen64Plus-Next** (o ParaLLEl N64) | `.z64`, `.n64`, `.v64` | La carpeta inicial de RetroArch |
+| Game Boy / Color | **RetroArch** con **Gambatte** (o SameBoy, mGBA) | `.gb` / `.gbc` | La carpeta inicial de RetroArch |
 
-1. En RetroArch, baja el núcleo mGBA: **Main Menu → Online Updater → Core Downloader**. Si falta, NostalHub te avisa.
+1. En RetroArch, baja el núcleo de cada consola (mGBA para GBA, Snes9x, Mesen…): **Main Menu → Online Updater → Core
+   Downloader**. Si falta, NostalHub te avisa cuál.
 2. **Ajustes → Implementación de Emuladores → Buscar juegos de PS2 (PCSX2)**, **Buscar juegos de GBA (RetroArch)** o
-   **Buscar juegos de Wii (Dolphin)**. Si no encuentra el emulador, te pregunta dónde está (Dolphin portable lo busca solo
+   **Buscar juegos de Wii (Dolphin)**. Las demás (GameCube, SNES, NES, Nintendo 64, Game Boy y Color) están en
+   **Buscar juegos de otras consolas**: elige una y aprieta Enter. Si no encuentra el emulador, te pregunta dónde está (Dolphin portable lo busca solo
    en Documentos, Escritorio y Descargas). Si no tiene ninguna carpeta configurada, te pregunta dónde están tus juegos.
 3. Los juegos aparecen en todas las consolas. Al elegir uno se abre directo en el emulador, a pantalla completa, y al
    cerrarlo vuelves al menú. Sus horas se cuentan en el Resumen.
@@ -802,6 +823,33 @@ actualiza cada 30 segundos.
   privacidad).
 - Si un amigo tiene sus juegos en privado, sale "En línea" aunque esté jugando (Steam no dice a qué).
 
+### Capturas de pantalla (Steam)
+
+Las capturas que sacas con **F12** mientras juegas (la tecla de Steam) se ven en NostalHub, como el Álbum de la Switch:
+
+- **PS3, Switch, Xbox One y 3DS:** en las opciones del juego → **Capturas**.
+- **PS4:** en la ficha del juego (↓), botón **Capturas**.
+- **Cualquier consola:** clic derecho sobre el juego → **Ver capturas**, el botón **Capturas** del editor (**I** / **□**),
+  o la tecla **F** con el juego marcado.
+
+Las más nuevas salen primero. Flechas para elegir, **Enter** la ve en grande (← → pasa a la otra), **Esc** vuelve.
+**Abrir carpeta** abre la carpeta de Steam donde están. Solo en los juegos de Steam.
+
+### Exportar respaldo
+
+NostalHub guarda solo una copia diaria de tus horas y tu lista de juegos (las últimas 7, en `cache\respaldos`). Para
+llevarte todo a otro lado (un pendrive, la nube, otro PC): **Ajustes → Archivos → Exportar respaldo** y elige la carpeta.
+Crea una carpeta "NostalHub respaldo <fecha>" con tus horas, `config.json` y tus carpetas `personalizar` y `consolas`, más
+un `LEEME.txt` con los pasos para devolverlo. **No lleva tus claves** (Steam, Discord, Spotify, RetroAchievements): al
+devolverlo, vuelve a conectarlas.
+
+### Versión nueva
+
+Una vez al día NostalHub revisa si hay una versión nueva publicada en GitHub. Si hay, sale un aviso y aparece
+**Descargar NostalHub X** en **Ajustes → General** (y en el menú del ícono junto al reloj): abre la página para bajar el
+instalador. NostalHub nunca descarga ni instala nada sola. Al abrir la versión nueva sale una ventanita con sus
+**Novedades**.
+
 ### Mientras juegas
 
 Al abrir un juego, cada consola muestra su pantalla de "jugando" con el tiempo que llevas y, debajo, la hora y la fecha
@@ -988,7 +1036,7 @@ juegos. En el selector, **△** ordena las consolas y **Options** abre los Ajust
 | Selector de consolas | Flechas elegir (Vitrina: ← →, y ↑ a los botones de arriba) · Enter entrar · **A** ajustes · **O** ordenar las consolas · **R** resumen de horas · **Esc** pregunta si cerrar la app (Esc otra vez = cerrar) |
 | Resumen de horas | **Q / E** (L1 / R1) pestañas · ← → semana, mes, año o todo · **Z / C** (L2 / R2) período anterior o siguiente · ↑ ↓ elegir · △ ordenar los juegos · Esc cerrar |
 | Recortar una imagen | Flechas mover · **Q / E** o la rueda cambiar el tamaño · **O** forma · **I** usar completa · Enter recortar y guardar · Esc cancelar |
-| Cualquier consola | **Clic derecho** sobre un juego, o **I** con el juego marcado: cambiar imágenes y descripción · **F3** FPS · **Ctrl + Alt + Shift + L** logro de prueba |
+| Cualquier consola | **Clic derecho** sobre un juego, o **I** con el juego marcado: cambiar imágenes, descripción y nombre, ocultar o quitar · **F** capturas de Steam del juego marcado · **F3** FPS · **Ctrl + Alt + Shift + L** logro de prueba |
 | Wii | Flechas elegir canal (↓ a los botones de abajo) · RePág / AvPág páginas · ← → cambiar de canal (dentro de un canal) · Enter abrir / iniciar · ↓ logros (en el canal) · **A** amigos · **O** ordenar · Esc volver (en el menú: selector) |
 | PS2 | Flechas moverse · Enter elegir · **A** amigos · **C** configuración · **O** ordenar · **B** buscar · Esc volver (en la Memory Card: selector) |
 | Xbox 360 | Flechas moverse · **Q / E** cambiar de pestaña · **G** la Guía · Enter seleccionar · **O** ordenar (Mis juegos) · **B** buscar · Esc volver |

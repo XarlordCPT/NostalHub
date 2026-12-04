@@ -81,8 +81,11 @@ src/minecraft.js        Minecraft Java (launcher oficial): findLauncher y progre
                         íconos salen de ModrinthApp\meta\versions ("1.21.1-21.1.267"). Nunca leas su app.db (tiene sesiones)
 src/minecraft-icons.js  Ícono de cada progreso desde el .jar del juego (advancement JSON + en_us.json + textura
                         16×16 agrandada sin suavizar), guardado en cache\minecraft\<versión>\
-src/emulators.js        Emuladores (EMULATORS: PCSX2, RetroArch con mGBA y Dolphin para Wii): dónde está, carpetas, cómo
-                        abrir un juego. Dolphin: discSystem (Wii o GameCube por la cabecera), sus logros al instante con
+src/emulators.js        Emuladores (EMULATORS: PCSX2, Dolphin para Wii y GameCube 'gc', y RetroArch con retroarchSystem: GBA,
+                        SNES, NES, N64, GB, GBC, cada una con su lista de núcleos, usa el primero que tengas): dónde está,
+                        carpetas, cómo abrir un juego. MAS_SISTEMAS: los que van en "Buscar juegos de otras consolas"
+                        (U.emulatorsSheet, canales emulators:more / emulators:add). Dolphin: discSystem (Wii o GameCube por
+                        la cabecera), sus logros al instante con
                         -C Logger.* (su propio dolphin.log, keep + fromEnd: no se borra y solo se lee lo nuevo)
 src/retroachievements.js Logros de los juegos de emulador: reconoce por nombre, lista con la forma de Steam, avisos
 src/launcher.js         Abre los juegos y avisa cuando terminan (Minecraft: vigila javaw.exe; .url de Epic: los .exe de su
@@ -116,9 +119,16 @@ src/playlog.js          Contador de horas: sesiones en estadisticas.db (node:sql
                         el Resumen: stats (período, el anterior, mapa 7×24, racha, logros por día y semana), history (7
                         días) y gameHistory (ficha). Tablas achievements y ach_games: logros con fecha (saveAchievements)
 src/respaldo.js         Respaldo diario de estadisticas.db (VACUUM INTO, con la base abierta) y config.json en
-                        cache\respaldos\<fecha>\ (las últimas 7; nunca las claves). Se arma en <fecha>.tmp y se renombra
+                        cache\respaldos\<fecha>\ (las últimas 7; nunca las claves). Se arma en <fecha>.tmp y se renombra.
+                        exportar(destino): "Exportar respaldo" (Ajustes → Archivos), también personalizar\ y consolas\
+src/version.js          Aviso de versión nueva (GitHub Releases de XarlordCPT/NostalHub, una vez al día: toast y "Descargar
+                        NostalHub X" en Ajustes → General, solo abre la página) y Novedades al abrir una versión nueva
+                        (notas de su Release → shell:novedades → U.newsSheet). Guarda update*, lastVersion en config.json
 src/registro.js         Registro de errores (cache\nostalhub.log): `anotar('dónde', error)` en vez de un catch vacío
-src/editor-juegos.js    Editor de imágenes de cada juego (canales game:custom-*, recorte, descripción) y portapapeles
+src/editor-juegos.js    Editor de imágenes de cada juego (canales game:custom-*, recorte, descripción) y portapapeles.
+                        Renombrar (game:rename → g.customName; `displayName(g)` de config.js es el que se muestra: el `name`
+                        original sigue para la carpeta personalizar\ y para buscar en RetroAchievements), ocultar
+                        (game:hide, games:hidden) y quitar (game:remove, solo removable(): ni Steam ni emuladores)
 src/consolas-archivos.js Archivos de cada consola (CONSOLE_FILES, trimImage, consoleAssets, fondos propios, consoles:*)
 src/juegos-emulador.js  Juegos de emulador (sync/addEmulatorGames) y RetroAchievements mientras juegas (startRetroLog,
                         retroTick, linkRetroGames)
@@ -203,6 +213,11 @@ tests/                  `npm test`: logica/*.test.js (node --test) y pantallas.j
   - Buscar un juego: `gameFinder(api, { games, open, toast })` (la ventanita de la cola con un cuadro para escribir;
     arriba *Juego al azar*; `open(g)` = lo que hace la consola al elegir, su ficha, nunca abrir el juego). Tecla **B** en
     todas; en el control, L1 en PS2 y Switch (`gamepad.js`), y en las demás en sus opciones (△).
+  - Capturas de Steam: `screenshotsSheet(g)` (cuadrícula, Enter grande, ← → pasa). Desde las opciones del juego (PS3,
+    Switch, Xbox One, 3DS: solo `g.type === 'steam'`), el botón de la ficha de la PS4, y en todas el clic derecho, el
+    botón del editor (□ / I) y la tecla F (`game-editor.js`). Otras ventanitas con la misma forma (`.ms-overlay`):
+    `hiddenGamesSheet` (Juegos ocultos), `emulatorsSheet` (otras consolas), `newsSheet` (Novedades). El toast de shell.js
+    también está en `NostalHubUtil.toast`.
   - Fondo propio (PS3, PS4, 3DS): `wallpaper(api, id)` → `{ value, set, load(), choices(games), url(games), label,
     openFolder() }`. Lee `consolas\<id>\fondos\` (`api.getConsoleBackgrounds`) o usa el `hero` de un juego.
   - Otros: `partyView`, `hours`, `ago`, `playLine`, `escapeHtml` (también `'`; el 0 se muestra), `npIcon`, `fmtTime`,
@@ -370,6 +385,8 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - La presencia en Discord viene **apagada**: es pública y cada uno decide. Las horas cuentan desde su implementación.
 - Emuladores: los juegos salen en todas las consolas, como los de Steam. NostalHub nunca trae emuladores, juegos ni
   BIOS.
+- Epic: sus juegos **no** se agregan solos (descartado: Fortnite y GTA siguen con su acceso directo `.url`).
+- Quitar un juego deja sus imágenes propias y sus horas (por si lo vuelve a agregar).
 - RetroAchievements: solo el aviso de NostalHub (el del emulador se apaga allá) y sus logros se suman al total de Steam.
 - Amigos: sin aviso de "amigo conectado" (ninguna consola lo tenía). Siempre **Ver perfil** y **Enviar mensaje**,
   y fotos con **esquinas redondeadas**.

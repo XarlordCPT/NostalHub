@@ -230,6 +230,8 @@ const PANTALLAS = {
 };
 const ATAJOS = ['js', 'window.NostalHubUtil.hotkeysSheet(window.mockNostalHub), 1'];
 const BARRA = ['js', 'window.NostalHubUtil.musicBarSheet(window.mockNostalHub), 1'];
+// Las capturas de Steam del primer juego (la ventanita común, con los colores de cada consola)
+const GALERIA = ['js', "window.NostalHubUtil.screenshotsSheet({ id: 'mock-0', name: 'Horizonte Perdido' }), 1"];
 const PLAYLISTS = ['js', 'window.NostalHubUtil.playlistsSheet(window.mockNostalHub), 1'];
 // La ventanita con YouTube como app de música (el botón "Agregar a la cola")
 const YT_COLA = ['js', "(() => { const m = window.mockNostalHub; m.getPlaylists = async () => ({ app: 'youtube', status: 'ok', items: (await m.getSetup()).youtube.playlists }); window.NostalHubUtil.playlistsSheet(m, { focus: true }); return 1; })()"];
@@ -241,6 +243,7 @@ for (const pantallas of Object.values(PANTALLAS)) {
   // (con clic: las teclas de la prueba van directo a window y le llegarían también a la consola de atrás)
   pantallas['barra-opciones'] = { pasos: [espera(400), BARRA, espera(600)], ve: '.ms-bar .ms-row.sel .ms-tag' }; // Ajustes → Sonido → Opciones de la barra de música
   pantallas.atajos = { pasos: [espera(400), ATAJOS, espera(500), clic('.ms-keys .ms-row[data-i="2"]'), espera(300)], ve: '.ms-keys .ms-row.on' };
+  pantallas.capturas = { pasos: [espera(400), GALERIA, espera(900)], ve: '.ms-shots .ms-shot.sel' };
   pantallas.playlists = { pasos: [espera(400), PLAYLISTS, espera(700)], ve: '.ms-playlists .ms-row.sel' }; // botón Playlists del panel de música
   // Ajustes rápidos de "Jugando a…": el botón de abajo a la derecha (con clic: las teclas de la prueba le llegarían a la consola)
   if (pantallas.jugando) pantallas['ajustes-rapidos'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-quick-btn'), espera(800)], ve: '.ms-quick .ms-row.sel' };
@@ -288,6 +291,15 @@ const GENERALES = {
   'rueda-barra': { query: { estilo: 'rueda' }, pasos: [k('ArrowLeft'), k('ArrowDown', 3)], ve: '.di-b.kf[data-a="cfg"]' },
   'rueda-ajustes': { query: { estilo: 'rueda' }, pasos: [k('a'), espera(600), k('ArrowDown', 3), k('Enter')], ve: '.look-rueda .hc-opt.kf' },
   // Clic derecho sobre un juego del menú principal → Cambiar imágenes (la miniatura es el Canal)
+  // Clic derecho sobre un juego: el menú con Renombrar, Ocultar…; Renombrar (el cuadro del nombre en el editor) y la lista
+  // de Ajustes → Juegos → Juegos ocultos (con uno oculto)
+  'juego-menu': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.gu-juego').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(500)], ve: '#selector .ge-ctx .ge-ci[data-i="4"]' },
+  renombrar: { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.gu-juego').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(500), clic('.ge-ci[data-i="2"]'), espera(900)], ve: '#selector .ge-nombre input.ge-text' },
+  'renombrar-guardado': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.gu-juego').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(500), clic('.ge-ci[data-i="2"]'), espera(900), ['js', "(() => { const i = document.querySelector('.ge-nombre input'); i.value = 'Mi juego favorito'; i.dispatchEvent(new Event('input')); document.querySelector('[data-a=\"name-save\"]').click(); return 1; })()"], espera(800)], ve: '#selector .ge-nombre [data-a="name-clear"]' },
+  'captura-grande': { pasos: [espera(400), GALERIA, espera(900), clic('.ms-shot[data-i="2"]'), espera(600)], ve: '.ms-shots-big img' },
+  novedades: { pasos: [espera(400), ['js', "window.NostalHubUtil.newsSheet(window.mockNostalHub, { version: '2.0.0', notas: '## Jugando a\\n- **Logros** del juego abierto, con qué hay que hacer\\n- Ajustes rápidos abajo a la derecha\\n\\n## Juegos\\n- Renombrar, ocultar y quitar juegos (clic derecho o tecla `I`)' }), 1"], espera(600)], ve: '.ms-news .ms-news-body li' },
+  'otras-consolas': { pasos: [espera(400), ['js', 'window.NostalHubUtil.emulatorsSheet(window.mockNostalHub), 1'], espera(700)], ve: '.ms-emus .ms-row.sel' },
+  'juegos-ocultos': { pasos: [espera(400), ['js', "window.mockNostalHub.hideGame('mock-2', true).then(() => window.NostalHubUtil.hiddenGamesSheet(window.mockNostalHub)), 1"], espera(800)], ve: '.ms-hidden-games .ms-row.sel' },
   'panel-imagen': { query: { estilo: 'panel' }, pasos: [espera(800), ['js', `document.querySelector('.gu-juego').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 })), 1`], espera(400), clic('.ge-ci[data-i="0"]')], ve: '#selector .ge-wrap .ge-slot' },
   // Abrir la app con el Clásico ya guardado (pasó: el selector quedaba vacío, solo el fondo)
   'inicio-clasico': { query: { estilo: 'clasico' }, pasos: [], ve: '#selector[data-style="clasico"] .sel-item.active' },

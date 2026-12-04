@@ -1020,6 +1020,7 @@ void main(){
         { label: 'Información', run: () => ps.info.open(g) },
         ...(g.hasAch ? [{ label: 'Logros', run: () => ps.trofeos.openOf(g) }] : []),
         { label: 'Cambiar imágenes y descripción', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
+        ...(g.type === 'steam' ? [{ label: 'Capturas', run: () => U.screenshotsSheet(g) }] : []),
         { label: 'Buscar un juego', run: () => ps.buscar() },
         { label: `Ordenar: ${order.label()}`, run: () => openSortOpts() },
       ];

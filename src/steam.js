@@ -306,6 +306,34 @@ async function listShortcuts(accountId) {
     .filter((s) => s.exe);
 }
 
+// Capturas de pantalla que sacaste con Steam (F12) en un juego: userdata\<cuenta>\760\remote\<appId>\screenshots\
+// (la miniatura de cada una, con el mismo nombre, en screenshots\thumbnails). Las más nuevas primero.
+// → { dir, list: [{ file, thumb, time }] } (dir = null si no se encontró Steam o tu cuenta)
+async function listScreenshots(accountId, appId, steamPath = null) {
+  const sp = steamPath || (await findSteamPath());
+  if (!sp || !accountId || !appId) return { dir: null, list: [] };
+  const dir = path.join(sp, 'userdata', String(accountId), '760', 'remote', String(appId), 'screenshots');
+  let names = [];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return { dir, list: [] };
+  }
+  const list = names
+    .filter((n) => /\.(jpe?g|png)$/i.test(n))
+    .map((n) => {
+      const file = path.join(dir, n);
+      const thumb = path.join(dir, 'thumbnails', n);
+      let time = 0;
+      try {
+        time = fs.statSync(file).mtimeMs;
+      } catch {}
+      return { file, thumb: fs.existsSync(thumb) ? thumb : file, time };
+    })
+    .sort((a, b) => b.time - a.time);
+  return { dir, list };
+}
+
 // Carpetas donde aparecen los juegos nuevos que descargas (para detectarlos al tiro)
 async function watchPaths(accountId) {
   const steamPath = await findSteamPath();
@@ -326,6 +354,7 @@ module.exports = {
   getSteamUser,
   getLocalAppStats,
   listShortcuts,
+  listScreenshots,
   watchPaths,
   parseBinaryVdf,
 };

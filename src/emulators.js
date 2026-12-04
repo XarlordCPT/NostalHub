@@ -1,5 +1,5 @@
 // Emuladores: encuentra el programa y tus juegos, y arma cómo abrir cada uno directo.
-// Por ahora PCSX2 (PS2), RetroArch con el núcleo mGBA (GBA) y Dolphin (Wii).
+// PCSX2 (PS2), Dolphin (Wii y GameCube) y RetroArch con un núcleo por consola (GBA, SNES, NES, N64, Game Boy y Color).
 // NostalHub no trae emuladores, juegos ni BIOS: solo abre lo que ya tienes.
 
 const fs = require('fs');
@@ -38,6 +38,35 @@ function retroarchOption(exe, name) {
 }
 function retroarchCore(exe, dll) {
   return path.join(retroarchOption(exe, 'libretro_directory') || path.join(path.dirname(exe), 'cores'), dll);
+}
+// El primer núcleo de la lista que tengas bajado (o el primero, para el mensaje de que falta)
+function retroarchCoreOf(exe, dlls) {
+  return dlls.map((d) => retroarchCore(exe, d)).find((f) => fs.existsSync(f)) || null;
+}
+// Una consola con RetroArch: sus archivos, su núcleo (el primero que tengas de `cores`) y su número en RetroAchievements.
+// Los juegos se buscan en la carpeta inicial de RetroArch (Ajustes → Directorio → Explorador de archivos).
+function retroarchSystem({ system, idPrefix, artRepo, raConsole, exts, cores, coreName }) {
+  return {
+    name: 'RetroArch',
+    system,
+    idPrefix,
+    artRepo,
+    raConsole,
+    exts,
+    exe: retroarchExe,
+    folders(exe) {
+      const dir = retroarchOption(exe, 'rgui_browser_directory');
+      return dir ? [{ dir, recursive: true }] : [];
+    },
+    problem: (exe) => (retroarchCoreOf(exe, cores) ? null : `Falta el núcleo ${coreName}: bájalo en RetroArch, en Online Updater → Core Downloader`),
+    args: (rom, exe) => ['-L', retroarchCoreOf(exe, cores) || retroarchCore(exe, cores[0]), '--fullscreen', rom],
+    // Su registro dice al instante qué logro ganaste (no guarda tu token)
+    liveLog: {
+      args: (file) => ['--verbose', `--log-file=${file}`],
+      game: /\[RCHEEVOS\] Identified game: (\d+) /,
+      unlock: /\[RCHEEVOS\] Awarding achievement (\d+): (.*)$/,
+    },
+  };
 }
 
 // ---------- Dolphin ----------
@@ -141,29 +170,15 @@ const EMULATORS = {
     // completa salga en la pantalla donde dejaste PCSX2: no tiene opción para elegirla y sin ventana sale en cualquiera
     args: (rom) => ['-batch', '-fullscreen', '--', rom],
   },
-  gba: {
-    name: 'RetroArch',
-    system: 'GBA',
-    idPrefix: 'gba',
-    artRepo: 'Nintendo_-_Game_Boy_Advance',
-    raConsole: 5,
-    exts: ['.gba'],
-    exe: retroarchExe,
-    // La carpeta inicial de RetroArch (Ajustes → Directorio → Explorador de archivos)
-    folders(exe) {
-      const dir = retroarchOption(exe, 'rgui_browser_directory');
-      return dir ? [{ dir, recursive: true }] : [];
-    },
-    problem: (exe) => (fs.existsSync(retroarchCore(exe, 'mgba_libretro.dll')) ? null : 'Falta el núcleo mGBA: bájalo en RetroArch, en Online Updater → Core Downloader'),
-    args: (rom, exe) => ['-L', retroarchCore(exe, 'mgba_libretro.dll'), '--fullscreen', rom],
-    // Su registro dice al instante qué logro ganaste (no guarda tu token)
-    liveLog: {
-      args: (file) => ['--verbose', `--log-file=${file}`],
-      game: /\[RCHEEVOS\] Identified game: (\d+) /,
-      unlock: /\[RCHEEVOS\] Awarding achievement (\d+): (.*)$/,
-    },
-  },
-  // Wii con Dolphin. Los juegos de GameCube de las mismas carpetas no se agregan (only).
+  gba: retroarchSystem({ system: 'GBA', idPrefix: 'gba', artRepo: 'Nintendo_-_Game_Boy_Advance', raConsole: 5, exts: ['.gba'], cores: ['mgba_libretro.dll'], coreName: 'mGBA' }),
+  // Más consolas con RetroArch (Ajustes → Emuladores → Buscar juegos de otras consolas). Sin probar con juegos de verdad:
+  // usan lo mismo que la GBA, cambiando el núcleo y los archivos.
+  snes: retroarchSystem({ system: 'SNES', idPrefix: 'snes', artRepo: 'Nintendo_-_Super_Nintendo_Entertainment_System', raConsole: 3, exts: ['.sfc', '.smc'], cores: ['snes9x_libretro.dll', 'bsnes_libretro.dll'], coreName: 'Snes9x' }),
+  nes: retroarchSystem({ system: 'NES', idPrefix: 'nes', artRepo: 'Nintendo_-_Nintendo_Entertainment_System', raConsole: 7, exts: ['.nes'], cores: ['mesen_libretro.dll', 'fceumm_libretro.dll', 'nestopia_libretro.dll'], coreName: 'Mesen' }),
+  n64: retroarchSystem({ system: 'Nintendo 64', idPrefix: 'n64', artRepo: 'Nintendo_-_Nintendo_64', raConsole: 2, exts: ['.z64', '.n64', '.v64'], cores: ['mupen64plus_next_libretro.dll', 'parallel_n64_libretro.dll'], coreName: 'Mupen64Plus-Next' }),
+  gb: retroarchSystem({ system: 'Game Boy', idPrefix: 'gb', artRepo: 'Nintendo_-_Game_Boy', raConsole: 4, exts: ['.gb'], cores: ['gambatte_libretro.dll', 'sameboy_libretro.dll', 'mgba_libretro.dll'], coreName: 'Gambatte' }),
+  gbc: retroarchSystem({ system: 'Game Boy Color', idPrefix: 'gbc', artRepo: 'Nintendo_-_Game_Boy_Color', raConsole: 6, exts: ['.gbc'], cores: ['gambatte_libretro.dll', 'sameboy_libretro.dll', 'mgba_libretro.dll'], coreName: 'Gambatte' }),
+  // Wii con Dolphin. Los juegos de GameCube de las mismas carpetas no se agregan aquí (only): son de 'gc'.
   wii: {
     name: 'Dolphin',
     system: 'Wii',
@@ -199,6 +214,18 @@ const EMULATORS = {
     },
   },
 };
+// GameCube con Dolphin: lo mismo que la Wii (mismo programa, carpetas y registro de logros), solo sus juegos.
+EMULATORS.gc = {
+  ...EMULATORS.wii,
+  system: 'GameCube',
+  idPrefix: 'gc',
+  artRepo: 'Nintendo_-_GameCube',
+  raConsole: 16,
+  exts: ['.rvz', '.iso', '.gcz', '.ciso', '.wia', '.gcm'],
+  only: (file) => discSystem(file) === 'gc',
+};
+// Los que van en "Buscar juegos de otras consolas" (los de siempre tienen su propia opción en Ajustes)
+const MAS_SISTEMAS = ['gc', 'snes', 'nes', 'n64', 'gb', 'gbc'];
 
 // Lee las líneas nuevas de un archivo mientras otro programa lo escribe. Devuelve la función para dejar de leer.
 // fromEnd: no lee lo que ya había (el archivo es del emulador y puede traer sesiones anteriores)
@@ -269,4 +296,4 @@ function gameId(prefix, file) {
   return `${prefix}-${slug}`;
 }
 
-module.exports = { EMULATORS, scanFolders, gameName, gameId, tailFile, discSystem, dolphinUserDir };
+module.exports = { EMULATORS, MAS_SISTEMAS, scanFolders, gameName, gameId, tailFile, discSystem, dolphinUserDir };

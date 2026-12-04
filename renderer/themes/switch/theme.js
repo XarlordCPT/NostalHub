@@ -1171,6 +1171,7 @@
         { icon: 'grid', label: 'Información del software', run: () => s.ficha.open(g, s.view === 'library' ? 'library' : 'home') },
         ...(g.hasAch ? [{ icon: 'trophy', label: 'Logros', run: () => s.ficha.open(g, s.view === 'library' ? 'library' : 'home', 'ach') }] : []),
         { icon: 'image', label: 'Cambiar imágenes y descripción', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
+        ...(g.type === 'steam' ? [{ icon: 'image', label: 'Capturas', run: () => U.screenshotsSheet(g) }] : []),
         { icon: 'search', label: 'Buscar un juego', run: () => s.buscar() },
       ]);
     }

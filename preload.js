@@ -77,6 +77,17 @@ contextBridge.exposeInMainWorld('nostalhub', {
   cropGameFile: (id, kind, bytes, ext) => ipcRenderer.invoke('game:custom-crop', id, kind, bytes, ext),
   setGameDescription: (id, text) => ipcRenderer.invoke('game:description-set', id, text),
   openGameFolder: (id) => ipcRenderer.invoke('game:open-folder', id),
+  renameGame: (id, text) => ipcRenderer.invoke('game:rename', id, text), // vacío: vuelve el nombre original
+  hideGame: (id, on) => ipcRenderer.invoke('game:hide', id, on),
+  removeGame: (id) => ipcRenderer.invoke('game:remove', id), // solo los que agregaste tú (info.removable)
+  getHiddenGames: () => ipcRenderer.invoke('games:hidden'),
+  getMoreEmulators: () => ipcRenderer.invoke('emulators:more'), // GameCube, SNES, NES, N64, Game Boy y Color
+  addMoreEmulator: (id) => ipcRenderer.invoke('emulators:add', id),
+  onEmulators: on('shell:emulators'), // Ajustes → Emuladores → Buscar juegos de otras consolas
+  getScreenshots: (id) => ipcRenderer.invoke('game:screenshots', id), // capturas de Steam: { status, list: [{ url, thumb, time }] }
+  openScreenshotsFolder: (id) => ipcRenderer.invoke('game:screenshots-folder', id),
+  onHiddenGames: on('shell:hidden-games'), // Ajustes → Juegos → Juegos ocultos
+  onNews: on('shell:novedades'), // recién actualizada: { version, notas, url }
   pathForFile: (file) => {
     try {
       return webUtils.getPathForFile(file);

@@ -114,21 +114,28 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
     la derecha (pedido de Cristóbal). Pruebas `jugando-logro` y `jugando-grupo`.
 - ~~**"Jugando a…" aunque el juego se abra fuera de NostalHub**~~ Descartada (decisión de Cristóbal: los juegos que no
   son de Steam son difíciles de seguir desde afuera).
-- [ ] **Ocultar, quitar y renombrar juegos desde la app** (chico a mediano).
+- [x] **Ocultar, quitar y renombrar juegos desde la app** (chico a mediano).
   - Hoy hay que editar `config.json` a mano.
   - Agregarlo al editor de clic derecho / tecla I.
   - Agregar una lista "Juegos ocultos" en Ajustes → Juegos para volver a mostrarlos.
-- [ ] **Respaldo de datos** (chico a mediano).
+  - Hecho: clic derecho → Renombrar / Ocultar / Quitar de la lista (solo los agregados a mano), sección Nombre en el editor,
+    `customName` en config.json (el `name` original sigue para la carpeta y RetroAchievements), `U.hiddenGamesSheet`.
+- [x] **Respaldo de datos** (chico a mediano).
   - [x] Copia diaria de `estadisticas.db` y `config.json` en `cache\respaldos`, guardando las últimas 7.
-  - "Exportar respaldo" en Ajustes → Archivos, **sin las claves**.
-- [ ] **Aviso de versión nueva** (chico). Revisar una vez al día la última versión en GitHub Releases y avisar con un
+  - [x] "Exportar respaldo" en Ajustes → Archivos, **sin las claves** (`respaldo.exportar`: también personalizar y consolas).
+- [x] **Aviso de versión nueva** (chico). Revisar una vez al día la última versión en GitHub Releases y avisar con un
       botón que abra la página. Además, una pantalla de "Novedades" al abrir una versión nueva.
-- [ ] **GameCube con Dolphin** (chico): consola 16 en RetroAchievements y arte de `Nintendo_-_GameCube`. **Más sistemas
+  - Hecho en `src/version.js`. Ojo: en GitHub solo está publicado el Release v1.0.0; el aviso sale cuando se publique uno
+    nuevo (con su instalador) y las Novedades son las notas de ese Release.
+- [x] **GameCube con Dolphin** (chico): consola 16 en RetroAchievements y arte de `Nintendo_-_GameCube`. **Más sistemas
       con RetroArch** (SNES, NES, N64, GB/GBC): entradas como la de GBA, con su núcleo.
-- [ ] **Capturas de pantalla de Steam por juego** (mediano), como el Álbum de la Switch o las capturas de PS4 / Xbox One.
-      Una pestaña más en la ficha del juego. (Confirmar dónde las guarda Steam.)
-- [ ] **Agregar juegos de Epic solos** (mediano), sin acceso directo, leyendo los archivos que guarda el launcher de Epic.
-      (Confirmar dónde están.)
+  - Hecho, sin probar con juegos de verdad (Cristóbal no tiene juegos de esas consolas a mano). En Ajustes → Emuladores →
+    "Buscar juegos de otras consolas" (`U.emulatorsSheet`), para no alargar la sección.
+- [x] **Capturas de pantalla de Steam por juego** (mediano), como el Álbum de la Switch o las capturas de PS4 / Xbox One.
+  - Hecho: `U.screenshotsSheet` (userdata\<cuenta>\760\remote\<appId>\screenshots). Desde las opciones del juego (PS3,
+    Switch, Xbox One, 3DS), la ficha de la PS4, el clic derecho, el editor y la tecla F.
+- ~~**Agregar juegos de Epic solos**~~ Descartada (decisión de Cristóbal: no le gusta Epic; Fortnite y GTA siguen con su
+  acceso directo).
 
 ---
 

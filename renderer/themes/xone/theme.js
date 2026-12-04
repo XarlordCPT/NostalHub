@@ -590,6 +590,7 @@
         { icon: 'info', label: 'Ver la ficha', run: () => xo.ficha.open(g) },
         ...(g.hasAch ? [{ icon: 'trophy', label: 'Logros', run: () => xo.logros.open(g) }] : []),
         { icon: 'image', label: 'Cambiar imágenes y descripción', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
+        ...(g.type === 'steam' ? [{ icon: 'image', label: 'Capturas', run: () => U.screenshotsSheet(g) }] : []),
         { icon: 'sort', label: `Ordenar: ${xo.order.label()}`, run: () => sortMenu() },
         { icon: 'search', label: 'Buscar un juego', run: () => xo.buscar() },
       ]);

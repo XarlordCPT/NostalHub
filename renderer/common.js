@@ -1201,6 +1201,267 @@
     return sheet;
   }
 
+  // ---------- Capturas de Steam de un juego (como el Álbum de la Switch o las capturas de PS4 / Xbox One) ----------
+  // Las que sacas con F12 en Steam. Cuadrícula con las más nuevas primero; Enter la ve grande (← → pasa a la otra), Esc
+  // vuelve. Se abre desde las opciones del juego de cada consola, el clic derecho, el editor (□ / I) o la tecla F.
+  // g = { id, name } (un juego de la lista).
+  const SHOTS_COLS = 4;
+  function screenshotsSheet(g, api = window.nostalhub || window.mockNostalHub) {
+    if (!g || !api) return null;
+    if (sheet) sheet.close();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-shots';
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('image')}<span>Capturas · ${escapeHtml(g.name)}</span><button class="ms-shots-dir">Abrir carpeta</button><button class="ms-x">${npIcon('close')}</button></div><div class="ms-list"><div class="ms-empty">Cargando…</div></div><div class="ms-foot">Flechas elegir · Enter ver grande · Esc cerrar</div><div class="ms-shots-big" hidden><img alt="" /><div class="ms-shots-cap"></div></div></div>`;
+    sheetHost().appendChild(el);
+    const list = el.querySelector('.ms-list');
+    const big = el.querySelector('.ms-shots-big');
+    let shots = null;
+    let sel = 0;
+    let closed = false;
+    const fecha = (t) => (t ? new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+    function paint() {
+      if (!shots) return;
+      if (!shots.length) {
+        list.innerHTML = `<div class="ms-empty">Todavía no hay capturas de este juego.<br>Mientras juegas, aprieta F12 (la tecla de Steam) para sacar una.</div>`;
+        return;
+      }
+      list.innerHTML = `<div class="ms-shots-grid">${shots
+        .map((s, i) => `<button class="ms-shot${i === sel ? ' sel' : ''}" data-i="${i}" style="background-image:url('${escapeHtml(s.thumb || s.url)}')" title="${escapeHtml(fecha(s.time))}"></button>`)
+        .join('')}</div>`;
+      list.querySelectorAll('.ms-shot').forEach((b) => {
+        b.addEventListener('mouseenter', () => setSel(Number(b.dataset.i), false));
+        b.addEventListener('click', () => (setSel(Number(b.dataset.i)), ver(true)));
+      });
+    }
+    function setSel(i, scroll = true) {
+      if (!shots || !shots.length) return;
+      sel = Math.max(0, Math.min(shots.length - 1, i));
+      list.querySelectorAll('.ms-shot').forEach((b) => b.classList.toggle('sel', Number(b.dataset.i) === sel));
+      const b = list.querySelector('.ms-shot.sel');
+      if (b && scroll) b.scrollIntoView({ block: 'nearest' });
+      if (!big.hidden) ver(true);
+    }
+    function ver(on) {
+      const s = shots && shots[sel];
+      big.hidden = !on || !s;
+      if (big.hidden) return;
+      big.querySelector('img').src = s.url;
+      big.querySelector('.ms-shots-cap').textContent = `${sel + 1} de ${shots.length}${s.time ? ` · ${fecha(s.time)}` : ''}`;
+    }
+    function key(e) {
+      e.stopImmediatePropagation();
+      const k = e.key;
+      const grande = !big.hidden;
+      if (k === 'ArrowRight') setSel(sel + 1);
+      else if (k === 'ArrowLeft') setSel(sel - 1);
+      else if (k === 'ArrowDown' && !grande) setSel(sel + SHOTS_COLS);
+      else if (k === 'ArrowUp' && !grande) setSel(sel - SHOTS_COLS);
+      else if (k === 'Enter' || k === ' ') (e.preventDefault(), ver(!grande));
+      else if (k === 'Escape' || k === 'Backspace') (e.preventDefault(), grande ? ver(false) : close());
+      else return;
+      e.preventDefault();
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    big.addEventListener('click', () => ver(false));
+    el.querySelector('.ms-x').addEventListener('click', close);
+    el.querySelector('.ms-shots-dir').addEventListener('click', () => typeof api.openScreenshotsFolder === 'function' && api.openScreenshotsFolder(g.id));
+    sheet = { el, close };
+    Promise.resolve(typeof api.getScreenshots === 'function' ? api.getScreenshots(g.id) : null).then((r) => {
+      shots = (r && r.list) || [];
+      if (!closed) paint();
+    });
+    return sheet;
+  }
+
+  // ---------- Ventanita "Novedades" (al abrir una versión nueva) ----------
+  // n = { version, notas, url }: las notas del Release de GitHub (Markdown sencillo: títulos #, listas - y **negrita**).
+  function newsHtml(notas) {
+    const linea = (t) => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    let html = '';
+    let lista = false;
+    for (const raw of String(notas || '').split(/\r?\n/)) {
+      const l = raw.trim();
+      const item = l.match(/^[-*]\s+(.*)/);
+      if (item && !lista) (html += '<ul>'), (lista = true);
+      if (!item && lista) (html += '</ul>'), (lista = false);
+      if (item) html += `<li>${linea(item[1])}</li>`;
+      else if (/^#+\s/.test(l)) html += `<h3>${linea(l.replace(/^#+\s*/, ''))}</h3>`;
+      else if (l) html += `<p>${linea(l)}</p>`;
+    }
+    return html + (lista ? '</ul>' : '');
+  }
+  function newsSheet(api, n = {}) {
+    if (sheet) sheet.close();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-news';
+    const cuerpo = n.notas ? newsHtml(n.notas) : `<p>NostalHub se actualizó a la versión ${escapeHtml(n.version || '')}.</p>`;
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('plus')}<span>Novedades de la versión ${escapeHtml(n.version || '')}</span><button class="ms-x">${npIcon('close')}</button></div><div class="ms-list ms-news-body">${cuerpo}</div><div class="ms-foot">↑ ↓ bajar · Enter o Esc cerrar</div></div>`;
+    sheetHost().appendChild(el);
+    const body = el.querySelector('.ms-news-body');
+    let closed = false;
+    function key(e) {
+      e.stopImmediatePropagation();
+      const k = e.key;
+      if (k === 'ArrowDown' || k === 'PageDown') (e.preventDefault(), body.scrollBy({ top: 160, behavior: 'smooth' }));
+      else if (k === 'ArrowUp' || k === 'PageUp') (e.preventDefault(), body.scrollBy({ top: -160, behavior: 'smooth' }));
+      else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') (e.preventDefault(), close());
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    el.querySelector('.ms-x').addEventListener('click', close);
+    sheet = { el, close };
+    return sheet;
+  }
+
+  // ---------- Ventanita "Buscar juegos de otras consolas" (Ajustes → Emuladores) ----------
+  // GameCube (Dolphin) y las de RetroArch: Enter busca los juegos de esa consola (la primera vez pregunta dónde está el
+  // emulador o la carpeta, si no los encuentra solo). El aviso de cuántos se agregaron sale como siempre.
+  function emulatorsSheet(api) {
+    if (sheet) sheet.close();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-emus';
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('plus')}<span>Juegos de otras consolas</span><button class="ms-x">${npIcon('close')}</button></div><div class="ms-list"><div class="ms-empty">Cargando…</div></div><div class="ms-foot">↑ ↓ elegir · Enter buscar sus juegos · Esc cerrar</div></div>`;
+    sheetHost().appendChild(el);
+    const list = el.querySelector('.ms-list');
+    let rows = null;
+    let sel = 0;
+    let closed = false;
+    const cargar = () =>
+      Promise.resolve(typeof api.getMoreEmulators === 'function' ? api.getMoreEmulators() : []).then((l) => {
+        rows = l || [];
+        if (!closed) paint();
+      });
+    function paint() {
+      list.innerHTML = rows
+        .map((r, i) => `<button class="ms-row${i === sel ? ' sel' : ''}" data-i="${i}"><span class="ms-tx"><b>${escapeHtml(r.system)}</b><em>Con ${escapeHtml(r.emulator)}${r.games ? ` · ${r.games} ${r.games === 1 ? 'juego' : 'juegos'}` : ''}</em></span><span class="ms-tag">Buscar</span></button>`)
+        .join('');
+      list.querySelectorAll('.ms-row').forEach((b) => {
+        b.addEventListener('mouseenter', () => setSel(Number(b.dataset.i)));
+        b.addEventListener('click', () => (setSel(Number(b.dataset.i)), buscar()));
+      });
+    }
+    function setSel(i) {
+      if (!rows || !rows.length) return;
+      sel = Math.max(0, Math.min(rows.length - 1, i));
+      list.querySelectorAll('.ms-row').forEach((b) => b.classList.toggle('sel', Number(b.dataset.i) === sel));
+    }
+    async function buscar() {
+      const r = rows && rows[sel];
+      if (!r || typeof api.addMoreEmulator !== 'function') return;
+      await api.addMoreEmulator(r.id);
+      if (!closed) cargar();
+    }
+    function key(e) {
+      e.stopImmediatePropagation();
+      const k = e.key;
+      if (k === 'ArrowDown') setSel(sel + 1);
+      else if (k === 'ArrowUp') setSel(sel - 1);
+      else if (k === 'Enter' || k === ' ') (e.preventDefault(), buscar());
+      else if (k === 'Escape' || k === 'Backspace') (e.preventDefault(), close());
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    el.querySelector('.ms-x').addEventListener('click', close);
+    sheet = { el, close };
+    cargar();
+    return sheet;
+  }
+
+  // ---------- Ventanita "Juegos ocultos" (Ajustes → Juegos) ----------
+  // Los que ocultaste con clic derecho / tecla I → Ocultar. Enter (o clic) en uno lo vuelve a mostrar en todas las consolas.
+  function hiddenGamesSheet(api, { toast = () => {} } = {}) {
+    if (sheet) sheet.close();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-hidden-games';
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('eye')}<span>Juegos ocultos</span><button class="ms-x">${npIcon('close')}</button></div><div class="ms-list"><div class="ms-empty">Cargando…</div></div><div class="ms-foot">↑ ↓ elegir · Enter mostrar otra vez · Esc cerrar</div></div>`;
+    sheetHost().appendChild(el);
+    const list = el.querySelector('.ms-list');
+    let games = null;
+    let sel = 0;
+    let closed = false;
+    function paint() {
+      if (!games) return;
+      if (!games.length) {
+        list.innerHTML = `<div class="ms-empty">No tienes juegos ocultos.<br>Para ocultar uno: clic derecho o tecla I sobre él → Ocultar.</div>`;
+        return;
+      }
+      sel = Math.max(0, Math.min(games.length - 1, sel));
+      list.innerHTML = games
+        .map((g, i) => `<button class="ms-row${i === sel ? ' sel' : ''}" data-i="${i}"><span class="ms-tx"><b>${escapeHtml(g.name)}</b><em>${g.uninstalled ? 'Oculto (además no está instalado)' : 'Oculto'}</em></span><span class="ms-tag">Mostrar</span></button>`)
+        .join('');
+      list.querySelectorAll('.ms-row').forEach((b) => {
+        b.addEventListener('mouseenter', () => setSel(Number(b.dataset.i)));
+        b.addEventListener('click', () => (setSel(Number(b.dataset.i)), mostrar()));
+      });
+    }
+    function setSel(i) {
+      if (!games || !games.length) return;
+      sel = Math.max(0, Math.min(games.length - 1, i));
+      list.querySelectorAll('.ms-row').forEach((b) => b.classList.toggle('sel', Number(b.dataset.i) === sel));
+      const b = list.querySelector('.ms-row.sel');
+      if (b) b.scrollIntoView({ block: 'nearest' });
+    }
+    async function mostrar() {
+      const g = games && games[sel];
+      if (!g || typeof api.hideGame !== 'function') return;
+      const r = await api.hideGame(g.id, false);
+      if (!r || !r.ok) return;
+      toast(`${g.name} volvió a la lista`);
+      games = games.filter((x) => x.id !== g.id);
+      if (!closed) paint();
+    }
+    function key(e) {
+      e.stopImmediatePropagation();
+      const k = e.key;
+      if (k === 'ArrowDown') setSel(sel + 1);
+      else if (k === 'ArrowUp') setSel(sel - 1);
+      else if (k === 'Enter' || k === ' ') (e.preventDefault(), mostrar());
+      else if (k === 'Escape' || k === 'Backspace') (e.preventDefault(), close());
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    el.querySelector('.ms-x').addEventListener('click', close);
+    sheet = { el, close };
+    Promise.resolve(typeof api.getHiddenGames === 'function' ? api.getHiddenGames() : []).then((l) => {
+      games = l || [];
+      if (!closed) paint();
+    });
+    return sheet;
+  }
+
   // ---------- Ajustes rápidos (en "Jugando a…": botón del engranaje del panel de música, tecla A u Options del control) ----------
   // Lo útil mientras juegas, sin cerrar el juego ni salir de la pantalla: la app de música, su volumen, la barra encima del
   // juego (encendida, lugar, tamaño, moverla a mano) y sus atajos. Las opciones salen de las mismas de Ajustes
@@ -1329,6 +1590,8 @@
 
   // Íconos simples (trazo del color del texto)
   const NP_ICONS = {
+    eye: '<path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24Z"/><circle cx="24" cy="24" r="6"/>',
+    image: '<rect x="6" y="9" width="36" height="30" rx="4"/><circle cx="17" cy="19" r="4"/><path d="M6 33l11-10 9 8 6-5 10 8"/>',
     trophy: '<path d="M15 8h18v10a9 9 0 0 1-18 0Z"/><path d="M15 12H8v3a7 7 0 0 0 7 7M33 12h7v3a7 7 0 0 1-7 7M24 27v7M16 40h16M19 34h10"/>',
     search: '<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>',
     dice: '<rect x="8" y="8" width="32" height="32" rx="7"/><circle cx="17" cy="17" r="2.6" fill="currentColor"/><circle cx="31" cy="31" r="2.6" fill="currentColor"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/><circle cx="31" cy="17" r="2.6" fill="currentColor"/><circle cx="17" cy="31" r="2.6" fill="currentColor"/>',
@@ -1878,6 +2141,10 @@
     lyricsLine,
     hotkeysSheet,
     musicBarSheet,
+    hiddenGamesSheet,
+    emulatorsSheet,
+    newsSheet,
+    screenshotsSheet,
     accelText,
     keyAccel,
     SHUFFLE_LABEL,

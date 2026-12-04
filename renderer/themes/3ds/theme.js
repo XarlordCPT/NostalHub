@@ -680,6 +680,7 @@
           { label: 'Abrir', run: () => ds.jugando.start(g) },
           ...(g.hasAch ? [{ label: 'Logros', run: async () => (await ds.apps.open('trophies'), ds.app.open(g)) }] : []),
           { label: 'Cambiar imágenes', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
+          ...(g.type === 'steam' ? [{ label: 'Capturas', run: () => U.screenshotsSheet(g) }] : []),
           { label: 'Ordenar', run: () => sortDlg() },
           { label: 'Mover', run: () => startMove() },
           { label: 'Buscar un juego', run: () => ds.buscar() },

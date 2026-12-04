@@ -32,6 +32,18 @@ test('RetroArch: carpeta de juegos con "~" (tu carpeta personal) y con ":" (la d
   assert.deepEqual(EMULATORS.gba.folders(exe), [], '"default" = sin carpeta');
 });
 
+test('RetroArch, más consolas: usa el primer núcleo que tengas y avisa si no hay ninguno', (t) => {
+  const dir = carpetaTemporal(t);
+  const exe = path.join(dir, 'retroarch.exe');
+  escribir(dir, { 'retroarch.exe': '', 'retroarch.cfg': 'libretro_directory = ":\\cores"\n' });
+  assert.match(EMULATORS.nes.problem(exe), /Mesen/);
+  escribir(dir, { 'cores/fceumm_libretro.dll': '' }); // (no tiene Mesen, el primero de la lista)
+  assert.equal(EMULATORS.nes.problem(exe), null);
+  assert.match(EMULATORS.nes.args('C:\\j.nes', exe)[1], /cores[\\/]fceumm_libretro\.dll$/);
+  assert.deepEqual([EMULATORS.snes.raConsole, EMULATORS.n64.raConsole, EMULATORS.gb.raConsole, EMULATORS.gbc.raConsole, EMULATORS.nes.raConsole], [3, 2, 4, 6, 7]);
+  assert.ok(EMULATORS.n64.exts.includes('.z64') && EMULATORS.snes.exts.includes('.sfc'));
+});
+
 test('RetroArch: el aviso de logro y el juego se reconocen en su registro', () => {
   const live = EMULATORS.gba.liveLog;
   assert.deepEqual(live.unlock.exec('[INFO] [RCHEEVOS] Awarding achievement 1234: A Rocky Battle').slice(1), ['1234', 'A Rocky Battle']);
@@ -89,6 +101,10 @@ test('Dolphin: sus carpetas (Dolphin.ini) y distinguir Wii de GameCube por la ca
     assert.equal(EMULATORS.wii.only(f), quees !== 'gc', `${tipo}: los de GameCube no se agregan`);
   }
   assert.deepEqual(EMULATORS.wii.args('C:\\j.rvz'), ['-b', '-e', 'C:\\j.rvz']);
+  // GameCube: el mismo Dolphin, solo sus juegos
+  for (const [tipo, quees] of [['rvz-wii', 'wii'], ['rvz-gc', 'gc'], ['iso-gc', 'gc'], ['nada', null]]) assert.equal(EMULATORS.gc.only(path.join(dir, `${tipo}.bin`)), quees === 'gc', `GameCube: ${tipo}`);
+  assert.deepEqual(EMULATORS.gc.folders(exe, dir), EMULATORS.wii.folders(exe, dir));
+  assert.deepEqual([EMULATORS.gc.raConsole, EMULATORS.gc.idPrefix, EMULATORS.gc.artRepo], [16, 'gc', 'Nintendo_-_GameCube']);
 });
 
 test('Dolphin: el logro y el juego se reconocen en su registro; se enciende solo con -C', () => {

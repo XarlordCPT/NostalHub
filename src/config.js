@@ -99,6 +99,7 @@ function normalizeGame(g, i) {
   return {
     id: g.id || (appId ? `steam-${appId}` : `juego-${slug || i}`),
     name,
+    customName: g.customName || undefined, // el nombre que le pusiste tú (Renombrar); name sigue siendo el original
     type, // steam | shortcut | exe | url | minecraft | emulator
     appId: appId ? String(appId) : undefined,
     target: g.target || undefined, // ruta del .lnk/.exe o URL
@@ -123,4 +124,10 @@ function normalizeGame(g, i) {
   };
 }
 
-module.exports = { Config, normalizeGame, detectType, DEFAULTS };
+// El nombre que se muestra: el tuyo (Renombrar) o el original. El original (name) se sigue usando para la carpeta
+// personalizar\<juego> y para encontrar el juego en RetroAchievements, y Steam o los emuladores lo pueden reescribir.
+function displayName(g) {
+  return (g && (g.customName || g.name)) || '';
+}
+
+module.exports = { Config, normalizeGame, detectType, displayName, DEFAULTS };

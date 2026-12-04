@@ -6,12 +6,13 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const { Config } = require('./src/config');
+const { Config, displayName } = require('./src/config');
 const steam = require('./src/steam');
 const media = require('./src/media');
 const { Launcher } = require('./src/launcher');
 const { PlayLog } = require('./src/playlog');
 const { Respaldo } = require('./src/respaldo');
+const { Versiones } = require('./src/version');
 const emulators = require('./src/emulators');
 const opciones = require('./src/opciones');
 const registro = require('./src/registro'); // cache\nostalhub.log: lo que falla sin verse
@@ -204,6 +205,13 @@ const TRACK_EVERY_MS = 15000;
 const playLog = new PlayLog(path.join(DATA_DIR, 'estadisticas.db'), (m) => anotar('horas', m));
 // Copia diaria de las horas y de config.json en la carpeta cache/respaldos (las últimas 7; nunca las claves)
 const respaldo = new Respaldo({ dataDir: DATA_DIR, playLog, log: (m) => anotar('respaldo', m) });
+// Versión nueva en GitHub (una vez al día): un aviso y "Descargar NostalHub X" en Ajustes → General. Novedades al actualizar.
+const versiones = new Versiones({
+  actual: app.getVersion(),
+  config,
+  log: (m) => anotar('version', m),
+  avisar: (n) => send('toast', `Hay una versión nueva de NostalHub (${n.version}). Descárgala en Ajustes → General`),
+});
 const retro = new RetroAchievements({ dataDir: DATA_DIR, log: (m) => anotar('retro', m) });
 const presence = new DiscordPresence({ clientId: DISCORD_PRESENCE_ID, log: (m) => anotar('presencia', m) });
 let trackTimer = null;
@@ -227,15 +235,16 @@ function presenceActivity(game) {
     const key = achievementKey(game);
     const per = key && allAchievements().perGame[key];
     const emu = game.type === 'emulator' && emulators.EMULATORS[game.emulator];
+    const name = displayName(game);
     return {
-      details: clip(game.name.length >= 2 ? game.name : `Juego ${game.name}`),
+      details: clip(name.length >= 2 ? name : `Juego ${name}`),
       ...(per && per.total ? { state: `${per.done} de ${per.total} logros` } : emu ? { state: `Emulador de ${emu.system}` } : {}),
       timestamps: { start: Math.round(playLog.cur ? playLog.cur.startedAt / 1000 : Date.now() / 1000) },
       assets:
         game.type === 'steam'
-          ? { large_image: `https://cdn.akamai.steamstatic.com/steam/apps/${game.appId}/header.jpg`, large_text: clip(game.name), small_image: 'nostalhub', small_text: 'NostalHub' }
+          ? { large_image: `https://cdn.akamai.steamstatic.com/steam/apps/${game.appId}/header.jpg`, large_text: clip(name), small_image: 'nostalhub', small_text: 'NostalHub' }
           : emu && game.media && game.media.cover
-            ? { large_image: media.emulatorArtUrl(game.rom, emu.artRepo, 'Named_Boxarts', (game.media || {}).artName), large_text: clip(game.name), small_image: 'nostalhub', small_text: 'NostalHub' }
+            ? { large_image: media.emulatorArtUrl(game.rom, emu.artRepo, 'Named_Boxarts', (game.media || {}).artName), large_text: clip(name), small_image: 'nostalhub', small_text: 'NostalHub' }
             : { large_image: 'nostalhub', large_text: 'NostalHub' },
     };
   }
@@ -328,7 +337,7 @@ function showAchievement(a, { test = false, estilo = null } = {}) {
   // Completaste todos los logros del juego: en las PlayStation sale además el trofeo de platino
   if (a.completed && PLAYSTATION.includes(style)) {
     const g = a.appId && config.games.find((x) => String(x.appId) === String(a.appId));
-    overlay.show({ ...base, name: a.gameName || (g ? g.name : 'Todos los trofeos'), tier: 'platinum', icon: null });
+    overlay.show({ ...base, name: a.gameName || (g ? displayName(g) : 'Todos los trofeos'), tier: 'platinum', icon: null });
   }
 }
 // Logros recién ganados: NostalHub los ve al tiro en los archivos de Steam, pero la lista de internet de Steam tarda unos
@@ -528,7 +537,7 @@ function gamesView() {
       const video = c.video || null;
       return {
         id: g.id,
-        name: g.name,
+        name: displayName(g),
         type: g.type,
         tile: fileUrl(tile),
         tileIsVideo: media.isVideoFile(tile),
@@ -772,6 +781,7 @@ app.on('before-quit', () => {
   for (const w of mcWatchers.values()) w.stop();
   clearInterval(trackTimer);
   respaldo.detener();
+  versiones.detener();
   playLog.dispose();
   presence.dispose();
   overlay.destroy();
@@ -831,6 +841,20 @@ function menuSections() {
       title: 'General',
       items: [
         { id: 'show', type: 'action', label: 'Mostrar el menú', trayOnly: true, run: showWindow },
+        ...(versiones.nueva()
+          ? [
+              {
+                id: 'update',
+                type: 'action',
+                label: `Descargar NostalHub ${versiones.nueva().version}`,
+                desc: 'Hay una versión nueva. Abre su página: baja el instalador y ábrelo (se instala encima, tus datos se quedan).',
+                run: () => {
+                  const url = versiones.nueva().url;
+                  if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url);
+                },
+              },
+            ]
+          : []),
         {
           id: 'consoles',
           type: 'action',
@@ -889,6 +913,14 @@ function menuSections() {
           label: 'Agregar modpacks de Minecraft (Modrinth)',
           desc: 'Cada modpack de la app de Modrinth como un juego aparte, con sus horas y sus progresos encima del juego.',
           run: () => addModrinthPacks(),
+        },
+        {
+          id: 'hidden-games',
+          type: 'action',
+          label: 'Juegos ocultos',
+          desc: 'Los que ocultaste (clic derecho o tecla I sobre un juego → Ocultar). Elige uno para que vuelva a aparecer.',
+          closes: true,
+          run: () => (showWindow(), send('shell:hidden-games')),
         },
         {
           id: 'art',
@@ -1111,6 +1143,14 @@ function menuSections() {
           desc: 'Agrega los juegos de Wii de las carpetas de Dolphin (los de GameCube no). Al elegir uno, se abre directo en el emulador.',
           run: () => addEmulatorGames('wii'),
         },
+        {
+          id: 'add-more',
+          type: 'action',
+          label: 'Buscar juegos de otras consolas',
+          desc: 'GameCube (Dolphin) y SNES, NES, Nintendo 64, Game Boy y Game Boy Color (RetroArch, con el núcleo de cada una).',
+          closes: true,
+          run: () => (showWindow(), send('shell:emulators')),
+        },
       ],
     },
     {
@@ -1148,6 +1188,20 @@ function menuSections() {
           run: () => (fs.mkdirSync(CONSOLES_DIR, { recursive: true }), shell.openPath(CONSOLES_DIR)),
         },
         { id: 'open-config', type: 'action', label: 'Abrir config.json', desc: 'Lista de juegos y opciones.', run: () => shell.openPath(config.file) },
+        {
+          id: 'export-backup',
+          type: 'action',
+          label: 'Exportar respaldo',
+          desc: 'Copia tus horas, tu lista de juegos y tus imágenes a una carpeta que elijas (un pendrive, la nube…). Sin tus claves.',
+          run: async () => {
+            const r = await dialog.showOpenDialog(win, { title: '¿Dónde guardo el respaldo?', properties: ['openDirectory', 'createDirectory'] });
+            if (r.canceled || !r.filePaths[0]) return;
+            send('toast', 'Exportando el respaldo…');
+            const res = await respaldo.exportar(r.filePaths[0]);
+            send('toast', res.ok ? 'Respaldo listo' : res.message);
+            if (res.ok) shell.openPath(res.dir);
+          },
+        },
         { id: 'devtools', type: 'action', label: 'Herramientas de desarrollo', desc: 'Para ver errores.', run: () => win && win.webContents.openDevTools({ mode: 'detach' }) },
       ],
     },
@@ -1370,6 +1424,36 @@ ipcMain.handle('steam:profile', async () => {
 });
 
 ipcMain.handle('steam:friends', () => steamWeb.friends(steamUser && steamUser.steamId));
+// Ajustes → Emuladores → Buscar juegos de otras consolas (U.emulatorsSheet): cuáles hay y cuántos juegos tienes de cada una
+ipcMain.handle('emulators:more', () =>
+  emulators.MAS_SISTEMAS.map((id) => {
+    const e = emulators.EMULATORS[id];
+    const n = config.games.filter((g) => g.type === 'emulator' && g.emulator === id && !g.uninstalled).length;
+    return { id, system: e.system, emulator: e.name, games: n };
+  })
+);
+ipcMain.handle('emulators:add', async (_e, id) => {
+  if (emulators.MAS_SISTEMAS.includes(id)) await addEmulatorGames(id);
+});
+
+// Capturas de pantalla de Steam de un juego (U.screenshotsSheet): las sacas con F12 mientras juegas
+async function capturasDe(id) {
+  const g = config.games.find((x) => x.id === id);
+  if (!g || g.type !== 'steam' || !g.appId) return { status: 'not-steam', dir: null, list: [] };
+  const user = steamUser || (await steam.getSteamUser());
+  const r = await steam.listScreenshots(user && user.accountId, g.appId);
+  return { status: r.list.length ? 'ok' : 'none', dir: r.dir, list: r.list };
+}
+ipcMain.handle('game:screenshots', async (_e, id) => {
+  const r = await capturasDe(id);
+  return { status: r.status, list: r.list.map((s) => ({ url: fileUrl(s.file), thumb: fileUrl(s.thumb), time: s.time })) };
+});
+ipcMain.handle('game:screenshots-folder', async (_e, id) => {
+  const r = await capturasDe(id);
+  if (r.dir && fs.existsSync(r.dir)) return shell.openPath(r.dir);
+  send('toast', 'Este juego todavía no tiene capturas: sácalas con F12 mientras juegas');
+});
+
 ipcMain.handle('steam:achievements', async (_e, appId) => {
   const ra = /^ra-/.test(String(appId));
   let r = ra ? await retro.achievements(String(appId)) : await steamWeb.achievements(String(appId), steamUser && steamUser.steamId);
@@ -1570,6 +1654,7 @@ app.on('second-instance', showWindow);
 
 app.whenReady().then(async () => {
   respaldo.iniciar();
+  versiones.iniciar();
   // Logros para el Resumen: un rato después de abrir y cada 30 min (solo revisa los que no están al día)
   setTimeout(syncAchievements, 90 * 1000);
   setInterval(syncAchievements, 30 * 60 * 1000);
@@ -1598,6 +1683,11 @@ app.whenReady().then(async () => {
   createTray();
   applyAutoStart();
   if (config.broken) win.webContents.once('did-finish-load', () => setTimeout(warnBrokenConfig, 1500));
+  // Recién actualizada: las novedades de esta versión (las notas de su Release en GitHub)
+  win.webContents.once('did-finish-load', async () => {
+    const n = await versiones.novedades();
+    if (n) setTimeout(() => send('shell:novedades', n), 2500);
+  });
 
   screen.on('display-added', placeWindow);
   screen.on('display-removed', placeWindow);

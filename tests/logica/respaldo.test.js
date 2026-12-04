@@ -23,6 +23,27 @@ function carpeta(t) {
   return { dir, playLog, abiertas };
 }
 
+test('Exportar respaldo: horas, config.json, personalizar y consolas en una carpeta nueva, sin las claves', async (t) => {
+  const { dir, playLog } = carpeta(t);
+  fs.mkdirSync(path.join(dir, 'personalizar', 'Juego'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'personalizar', 'Juego', 'logo.png'), 'png');
+  fs.mkdirSync(path.join(dir, 'consolas', 'wii'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'consolas', 'wii', 'musica.mp3'), 'mp3');
+  fs.writeFileSync(path.join(dir, 'spotify.json'), '{"token":"SECRETO"}');
+  const destino = path.join(dir, 'pendrive');
+  fs.mkdirSync(destino);
+  const r = new Respaldo({ dataDir: dir, playLog });
+  const res = await r.exportar(destino, new Date(2026, 0, 15, 10, 5).getTime());
+  assert.ok(res.ok, res.message);
+  assert.strictEqual(path.basename(res.dir), 'NostalHub respaldo 2026-01-15 10.05');
+  assert.deepStrictEqual(fs.readdirSync(res.dir).sort(), ['LEEME.txt', 'config.json', 'consolas', 'estadisticas.db', 'personalizar']);
+  assert.strictEqual(fs.readFileSync(path.join(res.dir, 'personalizar', 'Juego', 'logo.png'), 'utf8'), 'png');
+  assert.deepStrictEqual(fs.readdirSync(destino), ['NostalHub respaldo 2026-01-15 10.05']); // (sin el .tmp)
+  // Otra vez en el mismo minuto: no pisa el anterior
+  const otra = await r.exportar(destino, new Date(2026, 0, 15, 10, 5).getTime());
+  assert.strictEqual(otra.ok, false);
+});
+
 test('copia las horas (con la base abierta) y config.json, sin las claves', (t) => {
   const { dir, playLog, abiertas } = carpeta(t);
   const t0 = Date.now() - 3600000;
