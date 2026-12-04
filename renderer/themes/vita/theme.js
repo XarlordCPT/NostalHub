@@ -2016,7 +2016,7 @@
       document.body.classList.add('playing');
       root.classList.add('is-playing');
       nowPlaying.start();
-      const started = Date.now();
+      const started = (res && res.startedAt) || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);
         const h = Math.floor(s / 3600);

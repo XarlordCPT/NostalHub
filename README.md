@@ -19,11 +19,12 @@ y otros programas, y los muestra con el menú de la consola que elijas, con su d
 | **PS Vita** | 2011 | Burbujas y tarjetas con la esquina que se despega |
 | **Nintendo Switch** | 2017 | Fila de juegos con botones redondos, en tema claro u oscuro |
 | **Nintendo 3DS** | 2011 | Las dos pantallas, con profundidad 3D y la consola abierta |
+| **Xbox One** | 2013 | El menú de 2013: mosaicos de color en Pins, Inicio y Tienda, con "Mi color" |
 
 ## Qué puedes hacer
 
 - **Juegos:** los de Steam aparecen solos. También puedes agregar otros programas, accesos directos de Epic y Minecraft Java.
-- **Emuladores:** PS2 con PCSX2 y GBA con RetroArch. NostalHub los abre directo en pantalla completa y vuelve al menú al cerrarlos.
+- **Emuladores:** PS2 con PCSX2, GBA con RetroArch y Wii con Dolphin. NostalHub los abre directo en pantalla completa y vuelve al menú al cerrarlos.
 - **Logros:** los de Steam, RetroAchievements y los progresos de Minecraft, con un aviso encima del juego al estilo de tu
   consola y un sello cuando completas un juego.
 - **Personalizar cada juego:** imágenes, logo, video, modelo 3D, música y descripción, con clic derecho o la tecla **I**.
@@ -78,6 +79,7 @@ NostalHub no trae emuladores, juegos ni BIOS: solo abre lo que ya tienes instala
 |---|---|---|
 | PS2 | PCSX2 | `.iso`, `.chd`, `.cso`, `.zso`, `.gz`, `.cue`, `.mdf` |
 | GBA | RetroArch con el núcleo mGBA | `.gba` |
+| Wii | Dolphin | `.rvz`, `.iso`, `.wbfs`, `.wia`, `.gcz`, `.ciso` |
 
 Se agregan en **Ajustes → Implementación de Emuladores**. Los pasos, los logros y cómo usar el control están en la
 [sección 7 del manual](MANUAL.md#7-agregar-juegos).

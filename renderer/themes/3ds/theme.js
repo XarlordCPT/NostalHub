@@ -1234,10 +1234,10 @@
       ctx.sound('gameboot');
       root.classList.add('launching');
       await wait(900);
-      showPlaying(g);
+      showPlaying(g, res.startedAt);
       root.classList.remove('launching');
     }
-    function showPlaying(g) {
+    function showPlaying(g, desde) {
       ds.view = 'playing';
       const p = $('.d-playing');
       p.hidden = false;
@@ -1256,7 +1256,7 @@
         endPlaying('manual');
       });
       nowPlaying.start();
-      const started = Date.now();
+      const started = desde || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);
         const hh = Math.floor(s / 3600);

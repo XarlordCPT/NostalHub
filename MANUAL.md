@@ -86,7 +86,7 @@ Para abrirla: pega esa ruta en la barra del Explorador de Windows, o usa **Ajust
 ├── cache\                     ← cosas que la app descarga sola (y los registros spotify.log y discord.log)
 │   └── respaldos\             ← copia diaria de estadisticas.db y config.json (las últimas 7)
 ├── consolas\                  ← una carpeta por consola del selector
-│   ├── wii\  ps2\  x360\  ps3\  ps4\  vita\  switch\  3ds\
+│   ├── wii\  ps2\  x360\  ps3\  ps4\  vita\  switch\  3ds\  xone\
 │   │   ├── icono.png  /  modelo.glb   ← imagen o modelo 3D de la consola en el selector
 │   │   ├── logo.png                   ← el nombre de la consola en letras
 │   │   ├── fondo.jpg                  ← fondo del selector
@@ -159,7 +159,7 @@ En todos:
   con las flechas.
 - **Esc**: pregunta si quieres cerrar NostalHub (Esc otra vez = cerrar).
 
-Las carpetas se llaman `wii`, `ps2`, `x360`, `ps3`, `ps4`, `vita`, `switch` y `3ds`.
+Las carpetas se llaman `wii`, `ps2`, `x360`, `ps3`, `ps4`, `vita`, `switch`, `3ds` y `xone`.
 Para abrirlas: Ajustes → Archivos → **Carpeta de consolas** (en la Xbox también el mosaico *Íconos de consolas*).
 
 | Archivo | Qué hace | Recomendación |
@@ -435,6 +435,7 @@ la ventana para conectarlo.
 | PS Vita | Burbuja **Música** (los botones extra abajo; su nombre aparece al marcarlos) |
 | Switch | Botón **Música** (↓ para la fila de aleatorio, repetir, me gusta…) |
 | 3DS | App **Nintendo 3DS Sonido** |
+| Xbox One | Inicio → mosaico **Música** |
 
 ---
 
@@ -452,6 +453,7 @@ Muestra el canal de voz donde estás, el servidor y quiénes están contigo (con
 | PS Vita | Burbuja naranja **Grupo** (con un número rojo: cuántas personas hay en tu canal) |
 | Switch | Botón redondo **Grupo** |
 | 3DS | Atajo **Grupo** (los audífonos, arriba en la pantalla de abajo; el número es cuántos hay en tu canal) |
+| Xbox One | Inicio → mosaico **Grupo** |
 
 En todas, mientras juegas, también aparece al lado del juego.
 
@@ -614,6 +616,7 @@ Son las mismas opciones del menú del ícono junto al reloj, con el estilo de ca
 | PS Vita | Burbuja **Ajustes** o el menú rápido (**P**) | Se abre como tarjeta: categorías → opciones; Esc vuelve a las categorías |
 | Switch | Botón redondo **Ajustes** | Categorías a la izquierda y opciones a la derecha. Ahí está el **Tema** (claro u oscuro) |
 | 3DS | App **Configuración de la consola** (o la casita con el pincel, para el tema) | Tema de las pantallas, fondo personalizado, color de la carcasa y las opciones de NostalHub |
+| Xbox One | Inicio → *Más* → **Configuración** | **Mi color** (el de los mosaicos) y las opciones de NostalHub |
 
 Las secciones son: **General** (cambiar de consola, resumen de horas, recargar, abrir este manual, salir), **Juegos** (buscar juegos
 nuevos, agregar un juego, volver a descargar el arte, título encima de cada canal de la Wii, tráileres de Steam),
@@ -637,6 +640,7 @@ consolas reales: eliges *Mover* y llevas el juego a otro lugar.
 | PS Vita | **O** en el inicio, o **mantén apretada** una burbuja con el mouse. *Mover* lleva la burbuja con las flechas o un clic; **Enter** la deja |
 | Switch | **Todo el software**: tecla **S** |
 | 3DS | **O** o **X** sobre un juego → **Ordenar** o **Mover** (flechas para llevarlo, **A** lo deja, **B** cancela) |
+| Xbox One | **O** en cualquier mosaico (sobre un juego: sus opciones → Ordenar). En **Pins** quedan en el orden que elijas |
 
 ### Fondo propio (PS3, PS4 y 3DS)
 
@@ -709,6 +713,7 @@ En **Ajustes → Pantalla**:
   - Las que no tenían logros tienen uno hecho a su estilo: **Wii** (cartel blanco con borde celeste, arriba al
     centro), **PS2** (panel azul que brilla, arriba a la derecha), **Switch** (notificación oscura, arriba a la
     izquierda) y **3DS** (aviso blanco con la luz azul parpadeando, arriba al centro).
+  - **Xbox One**: arriba al centro, "Logro desbloqueado" con los puntos G.
 - En Steam se detecta **al instante** leyendo los archivos de logros que guarda en tu PC (no necesita internet). En
   RetroArch también es al instante, y en PCSX2 tarda hasta un minuto (sección 7).
 - El juego tiene que estar en **ventana sin bordes** ("Borderless" / "Ventana completa"). En pantalla completa
@@ -741,6 +746,7 @@ lista en los mismos lugares.
 | PS Vita | Burbuja **Trofeos**, y en la tarjeta de cada juego |
 | Switch | Botón redondo **Logros**, o la pestaña *Logros* de cada juego |
 | 3DS | App **Logros**, o el atajo **Notas de juego** |
+| Xbox One | Inicio → *Más* → **Logros**, o **Logros** en la ficha de cada juego |
 
 ### Amigos de Steam
 
@@ -758,6 +764,7 @@ actualiza cada 30 segundos.
 | PS Vita | Burbuja **Amigos** (se abre como tarjeta) | ← → para elegir el botón, Enter |
 | Switch | Botón redondo **Amigos** | Enter abre las opciones |
 | 3DS | Atajo **Lista de amigos** (arriba en la pantalla de abajo) | Enter abre la ventanita |
+| Xbox One | Inicio → tu **perfil** (o las fotos de arriba a la izquierda) | Enter abre las opciones |
 
 - Necesita tu clave de Steam y que tu **lista de amigos** sea pública (Steam → Editar perfil → Configuración de
   privacidad).

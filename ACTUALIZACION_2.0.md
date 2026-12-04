@@ -82,9 +82,9 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
   - Es también la base de "Logros del juego abierto en Jugando a…".
 - [x] **El atajo del logro de prueba (Ctrl + Alt + Shift + L) queda tomado en todo Windows.** Se lo quita a cualquier
       otro programa. Activarlo solo en modo desarrollo o con NostalHub activa.
-- [ ] **El reloj de "Jugando a…" vuelve a cero** al recargar o al salir y volver a entrar. Usar la hora real de inicio
+- [x] **El reloj de "Jugando a…" vuelve a cero** al recargar o al salir y volver a entrar. Usar la hora real de inicio
       de la sesión (`playLog`).
-- [ ] **Documentación al día con las 9 consolas.**
+- [x] **Documentación al día con las 9 consolas.**
   - README: Xbox One en la tabla de consolas y Dolphin (Wii) en la de emuladores.
   - MANUAL: Xbox One en el mapa de carpetas, en los nombres de carpeta, en las tablas de Música, Grupo, Ajustes,
     Ordenar, Logros y Amigos, y en los avisos de logro. Falta la Wii donde se habla de buscar juegos de emulador.

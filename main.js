@@ -467,9 +467,12 @@ function ensureCustomFolders() {
     '  logo.png                            -> título (mejor con fondo transparente)',
     '  canal.jpg / canal.png / canal.mp4   -> cuadrito del juego en el menú',
     '  modelo.glb / modelo.gltf            -> modelo 3D (tema PS2), por ejemplo exportado desde Blockbench',
+    '  caratula.jpg / caratula.png         -> carátula vertical (Xbox 360)',
+    '  burbuja.png                         -> burbuja redonda (PS Vita)',
+    '  cuadrado.png                        -> imagen cuadrada (Switch, 3DS y Xbox One)',
     '  descripcion.txt                     -> descripción propia del juego (reemplaza la de Steam)',
     '  icono.png                           -> icono del juego en la PS3 (320×176)',
-    '  musica.mp3                          -> música que suena al quedarte sobre el juego en la PS3',
+    '  musica.mp3                          -> música que suena al quedarte sobre el juego (Wii y PS3)',
     '  miniatura.png                       -> cuadro del juego en el menú principal (sin entrar a una consola)',
     '',
     'Los cambios se aplican solos al guardar el archivo. Para volver al arte automático, borra el archivo.',
@@ -968,7 +971,7 @@ function menuSections() {
           id: 'achOverlay',
           type: 'toggle',
           label: 'Logros sobre el juego',
-          desc: 'Cuando ganas un logro de Steam, aparece encima del juego con el estilo de la consola que estás usando. Pon el juego en "ventana sin bordes". Para probarlo: Ctrl + Alt + Shift + L.',
+          desc: 'Cuando ganas un logro (de Steam, de RetroAchievements o un progreso de Minecraft), aparece encima del juego con el estilo de la consola que estás usando. Pon el juego en "ventana sin bordes". Para probarlo: Ctrl + Alt + Shift + L con NostalHub al frente.',
           value: config.data.achOverlay !== false,
           set: (v) => setOption('achOverlay', !!v),
         },
@@ -1248,13 +1251,16 @@ ipcMain.handle('game:launch', async (_e, id) => {
   const game = config.findGame(id);
   if (!game) return { ok: false, error: 'Juego no encontrado' };
   try {
+    // ¿Ya estabas jugando a este juego? (lo abriste antes, volviste al menú o recargaste) El reloj de "Jugando a…" sigue
+    // desde que empezó la sesión, no desde cero.
+    const desde = playLog.cur && playLog.cur.gameId === game.id ? playLog.cur.startedAt : null;
     config.data.launchLog = { ...(config.data.launchLog || {}), [game.id]: Date.now() };
     launchedFrom = { gameId: game.id, console: config.data.lastConsole || null, at: Date.now() };
     config.save();
     pushGamesSoon();
     const r = await launcher.launch(game, startRetroLog(game));
     if (r && r.ok) barraMusica.activar(); // "Jugando a…": la barra de música encima del juego
-    return r;
+    return r && r.ok ? { ...r, startedAt: desde || Date.now() } : r;
   } catch (e) {
     return { ok: false, error: e.message };
   }

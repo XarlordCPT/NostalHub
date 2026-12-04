@@ -1678,11 +1678,11 @@ void main(){
       ps.fondo.tweenW('boom', 0, 900);
       ps.fondo.tweenW('spark', 0, 900);
       await wait(1050);
-      showPlaying(g);
+      showPlaying(g, res.startedAt);
       root.classList.remove('gameboot');
       gb.classList.remove('go');
     }
-    function showPlaying(g) {
+    function showPlaying(g, desde) {
       ps.mode = 'playing';
       const p = $('.p3-playing');
       const icn = $('.p3-play-icon');
@@ -1694,7 +1694,7 @@ void main(){
       document.body.classList.add('playing');
       root.classList.add('is-playing');
       nowPlaying.start();
-      const started = Date.now();
+      const started = desde || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);
         const hh = Math.floor(s / 3600);

@@ -1157,7 +1157,7 @@
       wii.view = 'playing';
       nowPlaying.start(); // Spotify y Grupo a los lados
 
-      const started = Date.now();
+      const started = (res && res.startedAt) || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const timeEl = playing.querySelector('.pl-time');
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);
