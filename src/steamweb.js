@@ -211,8 +211,12 @@ class SteamWeb {
 
   // Vuelve a pedir los logros de un juego sin usar lo guardado (al cerrar el juego)
   refreshGame(appId, steamId) {
-    for (const k of [...this.memo.keys()]) if (k.includes('GetPlayerAchievements') && k.includes(`appid=${appId}&`)) this.memo.delete(k);
+    this.forget(appId);
     return this.achievements(String(appId), steamId);
+  }
+  // Olvida la lista de logros guardada de un juego (para que la próxima vez se pida de nuevo)
+  forget(appId) {
+    for (const k of [...this.memo.keys()]) if (k.includes('GetPlayerAchievements') && k.includes(`appid=${appId}&`)) this.memo.delete(k);
   }
 
   // Un logro nuevo recién ganado (lo avisa el vigilante de logros): suma 1 al total de ese juego al tiro

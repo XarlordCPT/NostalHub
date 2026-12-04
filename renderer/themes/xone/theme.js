@@ -286,8 +286,11 @@
       xo.inicio.focusFirst();
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => xo.logros.vivo(), () => xo.logros.recargar());
     return {
       unmount() {
+        offLogro();
         pics.disconnect();
         U.liveBackground(null, 'xone-mosaico');
         xo.jugando.dispose();
@@ -770,6 +773,8 @@
       },
       // al volver de la lista de un juego a la de juegos
       resume: () => paintGames(),
+      vivo: () => (xo.view === 'ach' && game ? game.appId : null),
+      recargar: () => showGame(game),
     };
   }
 

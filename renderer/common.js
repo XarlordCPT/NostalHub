@@ -54,6 +54,23 @@
   const pad2 = (n) => String(n).padStart(2, '0');
 
   // Mensaje para cuando no hay logros que mostrar
+  // Un logro recién ganado mientras miras la lista de logros de ese juego: la lista se vuelve a pedir y dibujar (main.js
+  // la marca como ganada aunque Steam todavía no la tenga). abierto(): el appId de la lista que se ve ahora (o null);
+  // recargar(): la vuelve a pedir. → off() (para el unmount del tema)
+  function onNewAchievement(api, abierto, recargar) {
+    if (typeof api.onAchievement !== 'function') return () => {};
+    let t = null;
+    const off = api.onAchievement((a) => {
+      const id = abierto();
+      if (!id || !a || String(a.appId) !== String(id)) return;
+      clearTimeout(t);
+      t = setTimeout(recargar, 1200); // (varios seguidos: una sola vez)
+    });
+    return () => {
+      clearTimeout(t);
+      if (off) off();
+    };
+  }
   function achievementMessage(res) {
     const texts = {
       'no-key': 'Para ver tus logros, conecta tu Steam.<br><small>Ajustes → Cuentas → Conectar Steam (se hace aquí mismo, en 1 minuto).</small>',
@@ -1630,6 +1647,7 @@
     playLine,
     escapeHtml,
     achievementMessage,
+    onNewAchievement,
     sortAchievements,
     achievementSetHead,
     setHeadHtml,

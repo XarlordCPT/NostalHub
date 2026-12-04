@@ -292,7 +292,7 @@ class RetroAchievements {
     const t = this.totals[key];
     if (t && t.done < t.total) this.setTotal(key, t.done + 1, t.total);
     const now = this.totals[key];
-    return { name, gamerscore: points, tier: tierOf(points), icon, completed: !!(now && now.total && now.done >= now.total), gameName };
+    return { appId: key, name, gamerscore: points, tier: tierOf(points), icon, completed: !!(now && now.total && now.done >= now.total), gameName };
   }
 }
 

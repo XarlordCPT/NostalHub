@@ -511,8 +511,11 @@ void main(){
       ps.menu.firstEntry();
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => ps.trofeos.vivo(), () => ps.trofeos.recargar());
     return {
       unmount() {
+        offLogro();
         ps.fondo.dispose();
         ps.feed.dispose();
         ps.jugando.dispose();
@@ -1494,6 +1497,7 @@ void main(){
     function gameTrophies(g) {
       const lv = {
         title: g.name,
+        achGame: g, // (para recargarla si llega un logro nuevo)
         big: true,
         rows: [],
         empty: 'Cargando…',
@@ -1526,7 +1530,14 @@ void main(){
       if (!g) return;
       ps.sub.open(gameTrophies(g));
     }
-    return { level: trophyLevel, openOf: openTrophiesOf };
+    // La lista de logros de un juego abierta ahora (o null)
+    const abierta = () => (ps.mode === 'sub' && ps.sub.cur() && ps.sub.cur().achGame ? ps.sub.cur() : null);
+    return {
+      level: trophyLevel,
+      openOf: openTrophiesOf,
+      vivo: () => (abierta() ? abierta().achGame.appId : null),
+      recargar: () => abierta() && abierta().load(abierta()),
+    };
   }
 
   // ---------- Menú de opciones (el triángulo → tecla O) ----------

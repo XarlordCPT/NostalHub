@@ -410,8 +410,11 @@
       s.setFocus(s.firstIn(s.scope()));
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => s.logros.vivo(), () => s.logros.recargar());
     return {
       unmount() {
+        offLogro();
         U.liveBackground(null, 'x360-estante');
         s.jugando.dispose();
         clearInterval(clockTimer);
@@ -913,7 +916,9 @@
     let achList = [];
     let achSel = 0;
     let achToken = 0;
+    let achGame = null;
     async function openAchievements(g) {
+      achGame = g;
       s.showView('ach');
       s.hints([['Flechas', 'Mover'], ['Esc', 'Atrás']]);
       s.setFocus(null);
@@ -978,7 +983,7 @@
       else if (dir === 'down') setAch(U.gridMove($$('.xb-ach-cell'), achSel, 1));
       else if (k === 'Escape' || k === 'Backspace') s.back();
     }
-    return { key, open: openAchievements };
+    return { key, open: openAchievements, vivo: () => (s.view === 'ach' && achGame ? achGame.appId : null), recargar: () => openAchievements(achGame) };
   }
 
   // ---------- Iniciar y "Jugando a…" ----------

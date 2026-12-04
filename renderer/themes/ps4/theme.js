@@ -393,8 +393,11 @@
       setTimeout(() => root.classList.remove('intro'), 1400);
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => p4.trofeos.vivo(), () => p4.trofeos.recargar());
     return {
       unmount() {
+        offLogro();
         p4.jugando.dispose();
         p4.barra.dispose();
         window.removeEventListener('keydown', onKey);
@@ -1104,7 +1107,13 @@
         } else p4.back();
       }
     }
-    return { open: openTrophies, openList: openTrophyList, key: trophyKey };
+    return {
+      open: openTrophies,
+      openList: openTrophyList,
+      key: trophyKey,
+      vivo: () => (p4.view === 'trophies' && tMode === 'list' && p4.current ? p4.current.appId : null),
+      recargar: () => openTrophyList(p4.current),
+    };
   }
 
   function pantallaAmigos(p4) {

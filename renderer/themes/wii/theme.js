@@ -301,8 +301,11 @@
       wii.canales.intro();
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => wii.logros.vivo(), () => wii.logros.recargar());
     return {
       unmount() {
+        offLogro();
         wii.jugando.dispose();
         wii.amigos.dispose();
         wii.canal.dispose();
@@ -1206,8 +1209,9 @@
     let achToken = 0;
     const wa = $('#wii-ach');
 
-    async function openAch() {
-      if (wii.view !== 'channel' || wii.current < 0) return;
+    // again: la misma lista otra vez (llegó un logro nuevo), ya abierta
+    async function openAch(again) {
+      if (again === true ? wii.view !== 'ach' : wii.view !== 'channel' || wii.current < 0) return;
       const g = wii.games[wii.current];
       wii.view = 'ach';
       wa.hidden = false;
@@ -1281,7 +1285,7 @@
       else if (e.key === 'ArrowUp') setAch(U.gridMove([...wa.querySelectorAll('.wa-cell')], achSel, -1));
       else if (e.key === 'ArrowDown') setAch(U.gridMove([...wa.querySelectorAll('.wa-cell')], achSel, 1));
     }
-    return { key, open: openAch };
+    return { key, open: openAch, vivo: () => (wii.view === 'ach' && wii.games[wii.current] ? wii.games[wii.current].appId : null), recargar: () => openAch(true) };
   }
 
   // ---------- Amigos (de Steam) ----------

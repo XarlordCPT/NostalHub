@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('nostalhub', {
   getFriends: () => ipcRenderer.invoke('steam:friends'),
   onSteamSummary: on('steam:summary'),
   onSteamChanged: on('steam:changed'),
+  onAchievement: on('steam:achievement'), // un logro recién ganado (Steam, RetroAchievements): { appId, id, name… }
   // Spotify
   spotifyWatch: (on) => ipcRenderer.invoke('spotify:watch', on),
   spotifyControl: (cmd, arg) => ipcRenderer.invoke('spotify:control', cmd, arg),

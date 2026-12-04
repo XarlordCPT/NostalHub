@@ -304,8 +304,11 @@
     root.classList.add('boot');
     setTimeout(() => root.classList.remove('boot'), 900);
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => (ds.view === 'trophies' && ds.app && ds.app.vivo ? ds.app.vivo() : null), () => ds.app && ds.app.recargar && ds.app.recargar());
     return {
       unmount() {
+        offLogro();
         ds.feed.dispose();
         ds.aspecto.dispose();
         ds.jugando.dispose();
@@ -1065,6 +1068,8 @@
       ds.apps.paint();
     }
     self.open = openGameTrophies;
+    self.vivo = () => st.game && st.game.appId;
+    self.recargar = () => openGameTrophies(st.game);
     return self;
   }
 

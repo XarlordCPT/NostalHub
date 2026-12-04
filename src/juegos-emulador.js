@@ -51,6 +51,7 @@ function startRetroLog(game) {
     const a = won && raGame && nh.retro.liveUnlock(nh.retro.key(raGame), won[1], won[2], list, game.name);
     if (a) {
       nh.showAchievement(a);
+      nh.send('steam:achievement', a); // la lista de logros abierta se vuelve a pedir
       nh.sendSummary();
     }
   }, 500, !!live.keep);
@@ -92,7 +93,10 @@ async function linkRetroGames() {
   refreshRetroTotals();
 }
 async function retroPoll() {
-  for (const a of await nh.retro.newUnlocks()) nh.showAchievement(a);
+  for (const a of await nh.retro.newUnlocks()) {
+    nh.showAchievement(a);
+    nh.send('steam:achievement', a); // la lista de logros abierta se vuelve a pedir
+  }
   nh.sendSummary();
 }
 // Si lo último jugado en RetroAchievements cambió desde que abriste el juego, es este juego: arregla el nombre que no

@@ -331,10 +331,23 @@ function showAchievement(a, { test = false, estilo = null } = {}) {
     overlay.show({ ...base, name: a.gameName || (g ? g.name : 'Todos los trofeos'), tier: 'platinum', icon: null });
   }
 }
+// Logros recién ganados: NostalHub los ve al tiro en los archivos de Steam, pero la lista de internet de Steam tarda unos
+// segundos (o minutos) en tenerlos. Mientras, la lista que se pide los marca igual como ganados (ver steam:achievements).
+const recientes = new Map(); // appId → Map(id del logro → hora)
+function recordarLogro(a) {
+  if (!a || !a.appId || !a.id) return;
+  const k = String(a.appId);
+  const m = recientes.get(k) || new Map();
+  m.set(String(a.id), a.time || Date.now());
+  recientes.set(k, m);
+  setTimeout(() => m.delete(String(a.id)), 15 * 60 * 1000); // para entonces Steam ya lo tiene
+}
 const achWatcher = new AchievementWatcher({
   onUnlock: (a) => {
     showAchievement(a);
-    send('steam:achievement', a);
+    recordarLogro(a);
+    steamWeb.forget(String(a.appId)); // la próxima vez que se pida la lista, de nuevo a Steam
+    send('steam:achievement', a); // la lista de logros abierta de ese juego se vuelve a pedir (U.onNewAchievement)
     if (steamWeb.bumpTotal(String(a.appId))) sendSummary(); // "20 de 42" al tiro, sin esperar
   },
   log: (...m) => anotar('logros', m.join(' ')),
@@ -1363,6 +1376,12 @@ ipcMain.handle('steam:achievements', async (_e, appId) => {
   // Sets de Steam (juego base y DLC): cada logro lleva el nombre de su set
   const sets = !ra && r && r.status === 'ok' ? achWatcher.setsOf(String(appId)) : null;
   if (sets && sets.size) r = { ...r, list: r.list.map((a) => (sets.has(a.id) ? { ...a, set: sets.get(a.id) } : a)) };
+  // Recién ganados que Steam todavía no tiene en su lista: se marcan igual
+  const rec = !ra && r && r.status === 'ok' && recientes.get(String(appId));
+  if (rec && rec.size) {
+    const list = r.list.map((a) => (!a.done && rec.has(String(a.id)) ? { ...a, done: true, unlockTime: rec.get(String(a.id)) } : a));
+    r = { ...r, list, done: list.filter((a) => a.done).length };
+  }
   if (r && r.status === 'ok') {
     sendSummary(); // al mirar la lista, el contador de la ficha también se pone al día
     const g = config.games.find((x) => achievementKey(x) === String(appId));

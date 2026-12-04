@@ -466,8 +466,11 @@
     vita.paintHint();
     api.getState().then((st) => setGames(st.games));
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => vita.trofeos.vivo(), () => vita.trofeos.recargar());
     return {
       unmount() {
+        offLogro();
         vita.jugando.dispose();
         vita.feed.dispose();
         vita.reloj.dispose();
@@ -1542,7 +1545,17 @@
       } else return false;
       return true;
     }
-    return { paint: paintTrophyCard, key: trophyKey };
+    // La tarjeta de logros de un juego, si es la que se ve ahora
+    const abierta = () => {
+      const c = vita.view === 'card' && vita.cards[vita.at];
+      return c && c.kind === 'trophies' && c.trophyGame ? c : null;
+    };
+    return {
+      paint: paintTrophyCard,
+      key: trophyKey,
+      vivo: () => (abierta() ? abierta().trophyGame.appId : null),
+      recargar: () => abierta() && vita.tarjetas.refresh(abierta()),
+    };
   }
 
   function tarjetaBiblioteca(vita) {

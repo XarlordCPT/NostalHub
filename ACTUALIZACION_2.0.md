@@ -77,8 +77,10 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
   - Por qué: así nació el "Cargando…" para siempre de la Switch, y causa tirones en todas las consolas.
 - [x] **La barra de música y el aviso de logro salen en el mismo lugar** (arriba al centro en Wii, Xbox 360, 3DS y Xbox
       One) y se pueden tapar. Esconder la barra mientras dura el aviso.
-- [ ] **Un logro recién ganado no aparece en la lista de logros abierta.**
+- [x] **Un logro recién ganado no aparece en la lista de logros abierta.**
   - El aviso `steam:achievement` (`main.js`) se manda, pero nadie lo escucha: falta `onAchievement` en `preload.js`.
+  - Hecho: `api.onAchievement` + `U.onNewAchievement` en las 9 consolas (también RetroAchievements); `main.js` marca
+    ganados los recién ganados aunque Steam todavía no los tenga (`recientes`). Prueba `logro-nuevo` en cada consola.
   - Es también la base de "Logros del juego abierto en Jugando a…".
 - [x] **El atajo del logro de prueba (Ctrl + Alt + Shift + L) queda tomado en todo Windows.** Se lo quita a cualquier
       otro programa. Activarlo solo en modo desarrollo o con NostalHub activa.

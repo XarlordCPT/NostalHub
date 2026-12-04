@@ -186,7 +186,9 @@ tests/                  `npm test`: logica/*.test.js (node --test) y pantallas.j
     app de música, el volumen, la barra y los atajos, leídos de `getMenu`/`getMusicBar`), `SHUFFLE_LABEL`, `REPEAT_LABEL`.
   - Amigos: `friendsFeed(api)` → `{ data, list, online, watch(on), onChange, profile(f), chat(f), dispose }`,
     `friendsGrouped`, `friendClass`, `friendStatus`, `friendsMessage`.
-  - Logros: `achievementMessage`, `sortAchievements` (agrupa por `a.set`), `achievementTexts`. Sets (juego base, DLC,
+  - Logros: `achievementMessage`, `sortAchievements` (agrupa por `a.set`), `achievementTexts`, `onNewAchievement(api,
+    abierto, recargar)` (un logro recién ganado con la lista de ese juego abierta: se vuelve a pedir; cada tema le da
+    `vivo()` y `recargar()` a su pantalla de logros). Sets (juego base, DLC,
     subsets): `achievementSetHead(lista, i)` + `setHeadHtml` (títulos dentro de una cuadrícula; ↑ ↓ con `gridMove`), o
     `withSetHeads` + `skipSetHead` (títulos como filas del mismo alto que se saltan al moverse). Juego al 100 %: `isComplete(per)`,
     `completeBadge(tipo, 'on-icon')` (platinum, medal, ps2star, seal, crown, star) y `completeKey(summary)` para
@@ -272,6 +274,9 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
   El permiso guardado (`discord-token.json`) solo se borra si Discord responde ERROR a AUTHENTICATE (`e.deDiscord`): si la
   conexión se corta a medias (cerrar la app, entrar a una consola) se reintenta. Antes se borraba y había que aceptarlo
   otra vez; pasó al conectarse los menús 2.0 apenas abre la app. Las horas de `discord.log` y `nostalhub.log` son UTC.
+- Logro recién ganado: NostalHub lo ve al tiro en los archivos de Steam, pero la lista de la Web API tarda segundos o
+  minutos en tenerlo. `main.js` lo anota 15 min en `recientes` y `steam:achievements` lo marca ganado igual; además olvida
+  la lista guardada (`steamWeb.forget`). En el mock: `mockNostalHub.__achievement('a13')` (prueba `logro-nuevo`).
 - Logros para el Resumen: se guardan con su fecha cada vez que se piden (`steam:achievements`) y `syncAchievements` de
   `main.js` los junta en segundo plano (de a uno: 2,5 s Steam, 8 s RetroAchievements; cada juego una vez al día o si lo
   jugaste después). La consola de cada sesión: `launchedFrom` (el último juego abierto desde una consola) en `trackTick`.

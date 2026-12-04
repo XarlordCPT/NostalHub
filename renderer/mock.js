@@ -116,6 +116,8 @@
       set: i < 6 ? 'La estación del atardecer' : 'Desafío del Profesor',
     })),
   ];
+  const achCbs = new Set();
+  const logrosNuevos = new Set();
   // Spotify de prueba, como si estuviera conectado con su API (cola, avance, aleatorio…)
   const mockQueue = [
     ['Luces de Neón', 'Los Pixeles', ['#06d6a0', '#118ab2']],
@@ -182,6 +184,11 @@
     onGamesUpdated: (cb) => (gamesCbs.add(cb), () => gamesCbs.delete(cb)),
     __pushGames: () => gamesCbs.forEach((cb) => cb(games.map((g) => ({ ...g })))),
     __slowAch: 0, // ms que tardan los logros (como Steam la primera vez); lo cambian las pruebas
+    // Logro recién ganado (las pruebas): queda ganado en la lista de todos los juegos, como lo marca main.js
+    __achievement: (id) => {
+      logrosNuevos.add(id);
+      games.forEach((g) => achCbs.forEach((cb) => cb({ appId: g.appId, id, name: 'Logro de prueba' })));
+    },
     onGameEnded: (cb) => ((endedCb = cb), () => {}),
     onToast: noop,
     getConsoleAssets: async (ids) => ({ assets: {}, last: 'wii' }),
@@ -401,12 +408,14 @@
     getAchievements: async (appId) => {
       if (window.mockNostalHub.__slowAch) await new Promise((r) => setTimeout(r, window.mockNostalHub.__slowAch));
       if (appId === '1003') return { status: 'none', list: [] };
-      const list = appId === '1001' ? fakeAch : fakeAchSets; // el total es de todos los sets
+      let list = appId === '1001' ? fakeAch : fakeAchSets; // el total es de todos los sets
+      if (logrosNuevos.size) list = list.map((a) => (!a.done && logrosNuevos.has(a.id) ? { ...a, done: true, unlockTime: Date.now() } : a));
       return { status: 'ok', list, done: list.filter((a) => a.done).length, total: list.length };
     },
     getAchievementSummary: async () => ({ done: 213, total: 488, hasKey: true, perGame: { 1000: { done: 13, total: 18 }, 1001: { done: 40, total: 52 }, 1002: { done: 3, total: 30 }, 1005: { done: 22, total: 22 }, 1007: { done: 9, total: 41 } } }),
     onSteamSummary: noop,
     onSteamChanged: noop,
+    onAchievement: (cb) => (achCbs.add(cb), () => achCbs.delete(cb)),
     spotifyWatch: async () => spState,
     spotifyControl: async (c, arg) => {
       const now = Date.now();

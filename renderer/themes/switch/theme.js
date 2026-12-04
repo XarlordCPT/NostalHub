@@ -288,8 +288,11 @@
       setTimeout(() => root.classList.remove('intro'), 1200);
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => s.logros.vivo(), () => s.logros.recargar());
     return {
       unmount() {
+        offLogro();
         ['switch-inicio', 'switch-lib', 'switch-ficha'].forEach((grupo) => U.liveBackground(null, grupo));
         s.jugando.dispose();
         s.feed.dispose();
@@ -798,7 +801,7 @@
         paintAchFocus();
       }
     }
-    return { open: openTrophies, key: achKey };
+    return { open: openTrophies, key: achKey, vivo: () => (s.view === 'trophies' && achGames[achSel] ? achGames[achSel].appId : null), recargar: () => setAchGame(achSel) };
   }
 
   // ---------- Grupo (Discord) ----------

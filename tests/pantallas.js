@@ -39,6 +39,7 @@ const PANTALLAS = {
     inicio: { pasos: [], ve: '.tile.game' },
     canal: { pasos: [clic('.tile.game[data-index="0"]')], ve: '#btn-start' },
     logros: { pasos: [clic('.tile.game[data-index="0"]'), espera(1300), clic('#btn-ach')], ve: '.wa-cell' },
+    'logro-nuevo': { pasos: [clic('.tile.game[data-index="0"]'), espera(1300), clic('#btn-ach'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.wa-cell' },
     jugando: { pasos: [clic('.tile.game[data-index="0"]'), espera(1300), clic('#btn-start')], ve: '#btn-stop' },
     ajustes: { pasos: [clic('#btn-settings')], ve: '#ws-back' },
     amigos: { pasos: [k('a')], ve: '#wf-back' },
@@ -60,6 +61,7 @@ const PANTALLAS = {
     inicio: { pasos: [], ve: '.ps-cell, [data-game-id]' },
     ficha: { pasos: [k('Enter')], ve: '[data-game-current]' },
     logros: { pasos: [k('Enter'), espera(1300), texto('Logros')], ve: '.pa-cell' },
+    'logro-nuevo': { pasos: [k('Enter'), espera(1300), texto('Logros'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.pa-cell' },
     ajustes: { pasos: [k('c')], ve: '.ps-cfg, [class*="cfg"]' },
     amigos: { pasos: [k('a')], ve: '[class*="fr"]' },
     // Con el mouse: abrir un juego, iniciarlo, volver al menú, Amigos y Configuración
@@ -74,6 +76,7 @@ const PANTALLAS = {
     juegos: { pasos: [clic('[data-act="games"]')], ve: '[data-game-id]' },
     ficha: { pasos: [clic('[data-act="games"]'), espera(900), k('Enter')], ve: '[data-dact="play"]' },
     logros: { pasos: [clic('[data-act="games"]'), espera(900), k('Enter'), espera(900), texto('Logros')], ve: '.xb-ach-cell' },
+    'logro-nuevo': { pasos: [clic('[data-act="games"]'), espera(900), k('Enter'), espera(900), texto('Logros'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.xb-ach-cell' },
     guia: { pasos: [k('g')], ve: '[class*="guide"], [class*="xg-"]' },
     'guia-juegos': { pasos: [k('g'), espera(700), k('e'), espera(500), k('ArrowDown', 6)], ve: '.xg-item.sel' }, // la sección más larga: la lista no tapa la descripción
     social: { pasos: [k('e')], ve: '[data-act]' },
@@ -88,6 +91,7 @@ const PANTALLAS = {
   ps3: {
     inicio: { pasos: [], ve: '.p3-row, [class*="p3-"]' },
     trofeos: { pasos: [k('ArrowUp', 3), espera(400), k('Enter'), espera(1200), k('Enter')], ve: '.p3-sub-list .p3-row' },
+    'logro-nuevo': { pasos: [k('ArrowUp', 3), espera(400), k('Enter'), espera(1200), k('Enter'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.p3-sub-list .p3-row' },
     ajustes: { pasos: [k('ArrowLeft', 2)], ve: '[class*="p3-"]' },
     amigos: { pasos: [k('ArrowRight', 2)], ve: '[class*="p3-"]' },
     // Lo que faltaba: opciones de un juego, información, sus trofeos, música, tema, Grupo, apagar, jugar y volver
@@ -106,6 +110,7 @@ const PANTALLAS = {
     inicio: { pasos: [], ve: '[data-game-id]' },
     ficha: { pasos: [k('ArrowDown')], ve: '.p4g-actions' },
     trofeos: { pasos: [k('ArrowDown'), espera(1200), clic('.p4g-actions [data-g="troph"]')], ve: '.p4t-row.ach' },
+    'logro-nuevo': { pasos: [k('ArrowDown'), espera(1200), clic('.p4g-actions [data-g="troph"]'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.p4t-row.ach' },
     funciones: { pasos: [k('ArrowUp')], ve: '[class*="p4-"]' },
     'menu-rapido': { pasos: [k('p')], ve: '[class*="qm"], [class*="p4-q"]' },
     ajustes: { pasos: [k('ArrowUp'), espera(700), texto('Ajustes')], ve: '[class*="p4-set"], [class*="p4s"]' },
@@ -128,6 +133,7 @@ const PANTALLAS = {
     bloqueo: { pasos: [], ve: '[class*="v-"]' },
     inicio: { pasos: [k('Enter')], ve: '.v-bub' },
     trofeos: { pasos: [k('Enter'), espera(1800), texto('Trofeos'), espera(2200), k('Enter')], ve: '.v-tr-row.ach' },
+    'logro-nuevo': { pasos: [k('Enter'), espera(1800), texto('Trofeos'), espera(2200), k('Enter'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.v-tr-row.ach' },
     amigos: { pasos: [k('Enter'), espera(1800), texto('Amigos')], ve: '[class*="v-card"]' },
     ajustes: { pasos: [k('Enter'), espera(1800), texto('Ajustes')], ve: '[class*="v-card"]' },
     'menu-rapido': { pasos: [k('Enter'), espera(1800), k('p')], ve: '[class*="v-qm"], [class*="v-quick"]' },
@@ -152,6 +158,7 @@ const PANTALLAS = {
     inicio: { pasos: [], ve: '[data-game-id]' },
     botones: { pasos: [k('ArrowDown')], ve: '.sw-rb.sel, .sw-rb.on, .sw-btns' },
     logros: { pasos: [k('ArrowDown'), k('ArrowRight', 3), k('Enter'), espera(1400), k('ArrowRight')], ve: '.sw-ach-row' },
+    'logro-nuevo': { pasos: [k('ArrowDown'), k('ArrowRight', 3), k('Enter'), espera(1400), k('ArrowRight'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.sw-ach-row' },
     amigos: { pasos: [k('ArrowDown'), k('ArrowRight', 5), k('Enter')], ve: '[class*="sw-"]' },
     ajustes: { pasos: [k('ArrowDown'), k('ArrowRight', 6), k('Enter')], ve: '[class*="sw-"]' },
     // Lo que faltaba: Todo el software, la ficha, jugar y volver, y los botones con el mouse
@@ -179,6 +186,7 @@ const PANTALLAS = {
     tema: { pasos: [clic('.b-theme'), espera(400), k('ArrowDown')], ve: '.b-app .ba-row.sel' },
     opciones: { pasos: [k('o')], ve: '.b-dlg:not([hidden]) button.sel' },
     'logros-del-juego': { pasos: [k('o'), espera(300), texto('Logros'), espera(1300), k('ArrowDown')], ve: '.b-app .ba-row.sel' },
+    'logro-nuevo': { pasos: [k('o'), espera(300), texto('Logros'), espera(1300), k('ArrowDown'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.b-app .ba-row.sel' },
     mover: { pasos: [k('o'), espera(300), texto('Mover'), espera(300), k('ArrowRight')], ve: '.b-moving .b-slot.sel' },
     'amigo-ventana': { pasos: [clic('[data-s="friends"]'), espera(600), k('Enter')], ve: '.b-dlg:not([hidden]) button.sel' },
     jugando: { pasos: [k('Enter'), espera(1600)], ve: '.bp-btn' },
@@ -190,6 +198,7 @@ const PANTALLAS = {
     tienda: { pasos: [k('e'), espera(700)], ve: '.xo-page.on[data-page="store"] .xo-tile.focus' },
     ficha: { pasos: [k('Enter'), espera(700)], ve: '[data-game-current] [data-g="play"].focus' },
     logros: { pasos: [k('Enter'), espera(700), k('ArrowRight'), k('Enter'), espera(1300), k('ArrowDown', 2)], ve: '.xo-row.ach.focus' },
+    'logro-nuevo': { pasos: [k('Enter'), espera(700), k('ArrowRight'), k('Enter'), espera(1300), k('ArrowDown', 2), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.xo-row.ach.focus' },
     'logros-juegos': { pasos: [k('ArrowRight', 2), k('Enter'), espera(800), k('ArrowDown')], ve: '.xo-row.ag.focus' },
     biblioteca: { pasos: [k('ArrowRight'), k('Enter'), espera(800), k('ArrowRight'), k('ArrowDown')], ve: '.xo-cell.focus' },
     amigos: { pasos: [k('ArrowLeft'), k('ArrowDown'), k('Enter'), espera(800), k('ArrowDown', 2)], ve: '.xo-row.fr.focus' },

@@ -609,8 +609,11 @@
       s.juegos.intro();
     });
 
+    // Un logro recién ganado con la lista de logros de ese juego abierta: se vuelve a pedir (U.onNewAchievement)
+    const offLogro = U.onNewAchievement(api, () => s.logros.vivo(), () => s.logros.recargar());
     return {
       unmount() {
+        offLogro();
         s.detalle.dispose();
         s.amigos.dispose();
         s.encabezado.dispose();
@@ -1000,11 +1003,12 @@
     let achSel = 0;
     let achToken = 0;
 
-    async function openAch() {
-      if (s.view !== 'detail') return;
+    // again: la misma lista otra vez (llegó un logro nuevo), ya abierta
+    async function openAch(again) {
+      if (again === true ? s.view !== 'ach' : s.view !== 'detail') return;
       const g = s.games[s.current];
       s.view = 'ach';
-      s.detalle.away(true);
+      if (again !== true) s.detalle.away(true);
       pa.hidden = false;
       pa.classList.remove('leave');
       $('.pa-grid').innerHTML = '';
@@ -1081,7 +1085,7 @@
       else if (e.key === 'ArrowDown') setAch(U.gridMove([...pa.querySelectorAll('.pa-cell')], achSel, 1));
     }
 
-    return { key, open: openAch };
+    return { key, open: openAch, vivo: () => (s.view === 'ach' && s.games[s.current] ? s.games[s.current].appId : null), recargar: () => openAch(true) };
   }
 
   // ---------- Configuración del sistema ----------
