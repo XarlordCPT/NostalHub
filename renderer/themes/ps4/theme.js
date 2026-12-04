@@ -1808,7 +1808,7 @@
       p.classList.remove('leave');
       document.body.classList.add('playing');
       root.classList.add('is-playing');
-      nowPlaying.start(); // Spotify y Grupo a los lados
+      nowPlaying.start(g, res && res.startedAt); // Spotify, logros y Grupo a los lados
       const started = (res && res.startedAt) || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);

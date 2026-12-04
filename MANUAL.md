@@ -417,8 +417,8 @@ combinación nueva, con Ctrl o Alt; Supr vuelve al de por defecto). Los atajos s
 ya usa uno (por ejemplo, Claude usa Ctrl + Alt + Espacio), en Atajos sale en rojo con "Lo usa otro programa" y NostalHub no
 te deja elegir uno ocupado.
 
-**Ajustes rápidos** (sin cerrar el juego): en "Jugando a…" de cualquier consola, el **engranaje** del panel de música, la
-tecla **A** u **Options** en el control abren una ventanita con la **app de música**, su **volumen**, la **barra de música**
+**Ajustes rápidos** (sin cerrar el juego): en "Jugando a…" de cualquier consola, el botón **Ajustes rápidos** de abajo a
+la derecha, la tecla **A** u **Options** en el control abren una ventanita con la **app de música**, su **volumen**, la **barra de música**
 (encendida, lugar, tamaño y moverla a mano) y sus **atajos**. ← → cambian, Enter elige y Esc (o A otra vez) la cierra.
 
 Para usar solo los botones básicos sin desconectar Spotify: Ajustes → Sonido → **Spotify conectado directamente** →
@@ -719,6 +719,18 @@ En **Ajustes → Pantalla**:
   pantalla, NostalHub queda como **ventana** en la principal (se puede mover y minimizar) y vuelve sola a pantalla
   completa cuando la conectas de nuevo.
 - **Iniciar con Windows**.
+
+### Logros del juego mientras juegas
+
+En "Jugando a…", el panel de la derecha tiene dos pestañas: **Logros** (en PS3, PS4 y PS Vita, **Trofeos**) y **Grupo**
+(tu canal de Discord). Se cambia con **Q / E**, **L1 / R1** en el control o con un clic. En Logros se ve:
+
+- Cuántos llevas del juego ("21 de 31") y el porcentaje.
+- Los que ganaste **en esta partida**, el más nuevo marcado en amarillo. Al ganar uno, la lista se actualiza sola y vuelve
+  a la pestaña Logros.
+- Los que **te faltan** que más jugadores tienen (los más fáciles de sacar), con su porcentaje.
+
+Si el juego no tiene logros, el panel muestra solo el Grupo, como antes. NostalHub recuerda la última pestaña que elegiste.
 
 ### Logros sobre el juego
 

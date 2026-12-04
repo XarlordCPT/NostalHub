@@ -1158,7 +1158,7 @@
       document.body.classList.add('playing');
       wii.canal.setMusic(null);
       wii.view = 'playing';
-      nowPlaying.start(); // Spotify y Grupo a los lados
+      nowPlaying.start(g, res && res.startedAt); // Spotify, logros y Grupo a los lados
 
       const started = (res && res.startedAt) || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const timeEl = playing.querySelector('.pl-time');

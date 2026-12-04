@@ -6,6 +6,8 @@
 //   npx electron tests/pantallas.js               compara con las capturas de referencia
 //   npx electron tests/pantallas.js --referencia  guarda las capturas actuales como referencia
 //   npx electron tests/pantallas.js wii ps2       solo esas consolas
+//   npx electron tests/pantallas.js --solo=jugando,letra   solo esas pantallas (de todas las consolas, o de las nombradas);
+//                                                          mientras se trabaja, mejor esto que todo (el completo, al final)
 //
 // Las capturas quedan en tests/capturas/ (no se suben a git). Las ventanas se abren fuera de la pantalla y sin
 // quitarle el foco a lo que estés usando.
@@ -17,6 +19,7 @@ const ROOT = path.join(__dirname, '..');
 const CAPTURAS = path.join(__dirname, 'capturas');
 const args = process.argv.slice(2).filter((a) => !a.startsWith('-') && !a.endsWith('.js') && a !== '.');
 const REFERENCIA = process.argv.includes('--referencia');
+const SOLO = ((process.argv.find((a) => a.startsWith('--solo=')) || '').slice(7) || '').split(',').filter(Boolean);
 const EN_PARALELO = 4;
 const BLOQUE = 4; // se compara el promedio de cada cuadrito de 4×4 píxeles
 const BLOQUES_PERMITIDOS = 12; // de 129 600 cuadritos
@@ -238,8 +241,11 @@ for (const pantallas of Object.values(PANTALLAS)) {
   pantallas['barra-opciones'] = { pasos: [espera(400), BARRA, espera(600)], ve: '.ms-bar .ms-row.sel .ms-tag' }; // Ajustes → Sonido → Opciones de la barra de música
   pantallas.atajos = { pasos: [espera(400), ATAJOS, espera(500), clic('.ms-keys .ms-row[data-i="2"]'), espera(300)], ve: '.ms-keys .ms-row.on' };
   pantallas.playlists = { pasos: [espera(400), PLAYLISTS, espera(700)], ve: '.ms-playlists .ms-row.sel' }; // botón Playlists del panel de música
-  // Ajustes rápidos de "Jugando a…": el engranaje del panel de música (con clic: las teclas de la prueba le llegarían a la consola)
-  if (pantallas.jugando) pantallas['ajustes-rapidos'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-music [data-mx="quick"]'), espera(800)], ve: '.ms-quick .ms-row.sel' };
+  // Ajustes rápidos de "Jugando a…": el botón de abajo a la derecha (con clic: las teclas de la prueba le llegarían a la consola)
+  if (pantallas.jugando) pantallas['ajustes-rapidos'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-quick-btn'), espera(800)], ve: '.ms-quick .ms-row.sel' };
+  // "Jugando a…": un logro recién ganado (queda arriba, marcado) y la otra pestaña del panel derecho, el Grupo
+  if (pantallas.jugando) pantallas['jugando-logro'] = { pasos: [...pantallas.jugando.pasos, espera(700), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2000)], ve: '.np-party.tab-ach .np-ach-row.new' };
+  if (pantallas.jugando) pantallas['jugando-grupo'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-tab[data-tab="party"]'), espera(500)], ve: '.np-party.has-tabs:not(.tab-ach) .np-list' };
 }
 // Pantallas que no son de una consola
 const GENERALES = {
@@ -511,6 +517,7 @@ app.whenReady().then(async () => {
   const trabajos = [];
   if (!args.length || args.includes('general')) for (const [n, rec] of Object.entries(GENERALES)) trabajos.push([null, n, rec]);
   for (const c of consolas) for (const [n, rec] of Object.entries(PANTALLAS[c])) trabajos.push([c, n, rec]);
+  if (SOLO.length) trabajos.splice(0, trabajos.length, ...trabajos.filter(([, n]) => SOLO.includes(n)));
   const t0 = Date.now();
   const resultados = [];
   let siguiente = 0;

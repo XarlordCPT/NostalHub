@@ -1329,6 +1329,7 @@
 
   // Íconos simples (trazo del color del texto)
   const NP_ICONS = {
+    trophy: '<path d="M15 8h18v10a9 9 0 0 1-18 0Z"/><path d="M15 12H8v3a7 7 0 0 0 7 7M33 12h7v3a7 7 0 0 1-7 7M24 27v7M16 40h16M19 34h10"/>',
     search: '<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>',
     dice: '<rect x="8" y="8" width="32" height="32" rx="7"/><circle cx="17" cy="17" r="2.6" fill="currentColor"/><circle cx="31" cy="31" r="2.6" fill="currentColor"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/><circle cx="31" cy="17" r="2.6" fill="currentColor"/><circle cx="17" cy="31" r="2.6" fill="currentColor"/>',
     music: '<path d="M19 35V11l20-4v23"/><circle cx="14" cy="35" r="5.5" fill="currentColor"/><circle cx="34" cy="30" r="5.5" fill="currentColor"/>',
@@ -1362,17 +1363,32 @@
     return `<svg class="np-ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${NP_ICONS[name] || ''}</svg>`;
   }
 
-  // Paneles de la pantalla "Jugando a…": Spotify a la izquierda y el Grupo de Discord a la derecha.
-  // Cada consola les da su propio estilo con CSS (.np-panel, .np-music, .np-party…).
+  // Paneles de la pantalla "Jugando a…": Spotify a la izquierda y, a la derecha, dos pestañas: los logros del juego
+  // abierto y el Grupo de Discord (solo el Grupo si el juego no tiene logros). Abajo a la derecha, el botón de los Ajustes
+  // rápidos. Cada consola les da su propio estilo con CSS (.np-panel, .np-music, .np-party, .np-ach…, .np-quick-btn).
+  // start(g, desde): el juego abierto y desde cuándo se juega (los logros ganados después son "de esta partida").
+  let npTab = 'ach'; // la última pestaña elegida (la recuerda entre partidas)
   function nowPlaying(container, api, toast = () => {}) {
     const music = document.createElement('aside');
     music.className = 'np-panel np-music';
     const party = document.createElement('aside');
     party.className = 'np-panel np-party';
-    container.append(music, party);
+    const quickBtn = document.createElement('button');
+    quickBtn.className = 'np-quick-btn';
+    quickBtn.innerHTML = `${npIcon('gear')}<span>Ajustes rápidos</span><kbd class="np-key" data-pad="Options">A</kbd>`;
+    quickBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      quickSheet(api, { toast });
+    });
+    container.append(music, party, quickBtn);
     let sp = null;
     let dc = { status: 'off', channel: null, members: [] };
     let active = false;
+    let game = null; // el juego abierto
+    let desde = 0;
+    let ach = null; // su lista de logros (la respuesta de getAchievements)
+    let conLogros = false;
+    let achTimer = null;
     const offs = [];
     const has = (fn) => typeof api[fn] === 'function';
 
@@ -1389,8 +1405,7 @@
         })
         .join('');
       const lyrics = v.on && v.title ? `<button class="np-mini" data-mx="lyrics" title="Letra">${npIcon('lyrics')}</button>` : '';
-      const quick = `<button class="np-mini np-quick" data-mx="quick" title="Ajustes rápidos (A)">${npIcon('gear')}</button>`;
-      const extra = `<div class="np-extra">${minis}${lyrics}${quick}</div>`;
+      const extra = minis || lyrics ? `<div class="np-extra">${minis}${lyrics}</div>` : '';
       music.innerHTML = `
         <div class="np-head">${npIcon('music')}<span>${escapeHtml(v.app)}</span><em>${v.on ? (v.playing ? 'Sonando' : 'En pausa') : ''}</em></div>
         <div class="np-cover"${v.cover ? ` style="background-image:url('${escapeHtml(v.cover)}')"` : ''}>${v.cover ? '' : npIcon('music')}</div>
@@ -1429,11 +1444,38 @@
       );
     }
 
+    // ---------- Panel derecho: Logros / Grupo ----------
+    const palabraLogros = () => (/^(ps3|ps4|vita)$/.test(document.body.dataset.console || '') ? 'Trofeos' : 'Logros');
     function renderParty() {
+      party.classList.toggle('has-tabs', conLogros);
+      party.classList.toggle('tab-ach', conLogros && npTab === 'ach');
+      if (!conLogros) {
+        party.innerHTML = grupoHtml(true);
+        return;
+      }
       const v = partyView(dc);
       const n = v.members ? v.members.length : 0;
-      party.innerHTML = `
-        <div class="np-head">${npIcon('headset')}<span>Grupo</span><em>${v.members ? `${n} ${n === 1 ? 'persona' : 'personas'}` : ''}</em></div>
+      const tab = (id, icon, label, extra = '') =>
+        `<button class="np-tab${npTab === id ? ' on' : ''}" data-tab="${id}">${npIcon(icon)}<span>${label}</span>${extra}</button>`;
+      party.innerHTML = `<div class="np-head np-tabs">${tab('ach', 'trophy', palabraLogros())}${tab('party', 'headset', 'Grupo', n ? `<em>${n}</em>` : '')}</div>
+        ${npTab === 'ach' ? logrosHtml() : grupoHtml(false)}
+        <div class="np-tabs-hint"><kbd class="np-key">Q / E</kbd><span>Cambiar</span></div>`;
+      party.querySelectorAll('[data-tab]').forEach((b) =>
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cambiarTab(b.dataset.tab);
+        })
+      );
+    }
+    function cambiarTab(id = npTab === 'ach' ? 'party' : 'ach') {
+      npTab = id;
+      renderParty();
+    }
+    function grupoHtml(conTitulo) {
+      const v = partyView(dc);
+      const n = v.members ? v.members.length : 0;
+      return `
+        ${conTitulo ? `<div class="np-head">${npIcon('headset')}<span>Grupo</span><em>${v.members ? `${n} ${n === 1 ? 'persona' : 'personas'}` : ''}</em></div>` : ''}
         ${
           v.message
             ? `<div class="np-msg">${escapeHtml(v.message)}</div>`
@@ -1448,6 +1490,52 @@
                  )
                  .join('')}</div>`
         }`;
+    }
+
+    // Cuántos lleva, los que ganó en esta partida (el más nuevo marcado) y los que le faltan que más gente tiene
+    function logrosHtml() {
+      if (!ach) return `<div class="np-msg">Cargando…</div>`;
+      if (ach.status !== 'ok') return `<div class="np-msg">${achievementMessage(ach)}</div>`;
+      const list = ach.list || [];
+      const total = list.length;
+      const hechos = list.filter((a) => a.done).length;
+      const pct = total ? Math.floor((hechos * 100) / total) : 0;
+      const ganados = list.filter((a) => a.done && a.unlockTime > desde).sort((a, b) => b.unlockTime - a.unlockTime);
+      const faltan = list.filter((a) => !a.done).sort((a, b) => (b.percent == null ? -1 : b.percent) - (a.percent == null ? -1 : a.percent));
+      const nG = Math.min(ganados.length, 3);
+      const nF = Math.max(2, 6 - Math.max(nG, 1)); // (los que no caben no se ven)
+      const fila = (a, sub, cls = '') => {
+        const ic = a.done ? a.icon : a.iconGray || a.icon;
+        return `<div class="np-ach-row${cls}${a.done ? '' : ' locked'}"><span class="np-ach-ic"${ic ? ` style="background-image:url('${escapeHtml(ic)}')"` : ''}></span>`
+          + `<span class="np-ach-tx"><b>${escapeHtml(achievementTexts(a).name)}</b><small>${escapeHtml(sub)}</small></span></div>`;
+      };
+      const pctTxt = (a) => (a.percent != null ? `Lo tiene el ${Number(a.percent).toFixed(1).replace('.', ',')} %` : achievementTexts(a).description);
+      const agoTxt = (a) => {
+        const t = ago(a.unlockTime);
+        return t.charAt(0).toUpperCase() + t.slice(1);
+      };
+      return `<div class="np-ach">
+        <div class="np-ach-prog"><b>${hechos}</b><span>de ${total}</span><em>${pct} %</em></div>
+        <div class="np-ach-bar"><i style="width:${pct}%"></i></div>
+        <div class="np-ach-h"><span>Ganados en esta partida</span>${ganados.length ? `<small>${ganados.length}</small>` : ''}</div>
+        ${nG ? ganados.slice(0, nG).map((a, i) => fila(a, agoTxt(a), i === 0 ? ' new' : '')).join('') : `<div class="np-ach-none">Todavía ninguno. ¡Suerte!</div>`}
+        ${
+          faltan.length
+            ? `<div class="np-ach-h"><span>Te faltan</span><small>los más comunes</small></div><div class="np-ach-list">${faltan.slice(0, nF).map((a) => fila(a, pctTxt(a))).join('')}</div>`
+            : `<div class="np-ach-none all">¡Los tienes todos!</div>`
+        }
+      </div>`;
+    }
+    let achPide = 0;
+    async function loadAch() {
+      if (!game || !game.hasAch || !has('getAchievements')) return;
+      const g = game;
+      const pide = ++achPide;
+      const res = (await api.getAchievements(g.appId)) || { status: 'error', list: [] };
+      if (pide !== achPide || g !== game || !active) return;
+      if (res.status === 'none') conLogros = false; // (no tiene: queda solo el Grupo)
+      else ach = res;
+      renderParty();
     }
 
     if (has('onSpotify'))
@@ -1465,29 +1553,54 @@
         })
       );
 
-    // A (Options en el control: gamepad.js usa body.dataset.jugando) abre los Ajustes rápidos
+    offs.push(
+      onNewAchievement(
+        api,
+        () => (active && conLogros && game ? game.appId : null),
+        () => {
+          npTab = 'ach';
+          loadAch();
+        }
+      )
+    );
+
+    // A (Options en el control: gamepad.js usa body.dataset.jugando) abre los Ajustes rápidos; Q / E (L1 / R1)
+    // cambian la pestaña del panel derecho
     function onKey(e) {
-      if (!active || sheet || e.ctrlKey || e.altKey || e.metaKey || (e.key !== 'a' && e.key !== 'A')) return;
+      if (!active || sheet || e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'a') quickSheet(api, { toast });
+      else if ((k === 'q' || k === 'e') && conLogros) cambiarTab();
+      else return;
       e.stopImmediatePropagation();
       e.preventDefault();
-      quickSheet(api, { toast });
     }
     window.addEventListener('keydown', onKey, true);
 
     return {
-      start() {
+      start(g = null, startedAt = 0) {
         if (active) return;
         active = true;
         document.body.dataset.jugando = '1';
+        game = g;
+        desde = startedAt || Date.now();
+        ach = null;
+        conLogros = !!(g && g.hasAch && has('getAchievements'));
         renderMusic();
         renderParty();
+        loadAch();
+        // "Hace 3 minutos" al día
+        clearInterval(achTimer);
+        achTimer = setInterval(() => active && conLogros && npTab === 'ach' && ach && renderParty(), 60000);
         if (has('spotifyWatch')) api.spotifyWatch(true).then((s) => s && ((sp = s), active && renderMusic()));
         if (has('discordWatch')) api.discordWatch(true).then((s) => s && ((dc = s), active && renderParty()));
       },
       stop() {
         if (!active) return;
         active = false;
+        clearInterval(achTimer);
+        game = null;
         delete document.body.dataset.jugando;
         if (has('spotifyWatch')) api.spotifyWatch(false);
         if (has('discordWatch')) api.discordWatch(false);
@@ -1498,6 +1611,7 @@
         offs.forEach((off) => off && off());
         music.remove();
         party.remove();
+        quickBtn.remove();
       },
     };
   }

@@ -1265,7 +1265,7 @@
         call('dismissPlaying');
         endPlaying('manual');
       });
-      nowPlaying.start();
+      nowPlaying.start(g, desde);
       const started = desde || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);

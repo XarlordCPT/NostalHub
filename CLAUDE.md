@@ -182,7 +182,9 @@ tests/                  `npm test`: logica/*.test.js (node --test) y pantallas.j
 - **Helpers de `NostalHubUtil`** (úsalos, no los dupliques):
   - Música: `spotifyView(estado)`, `progressHtml(v, clase)` (se mueve sola), `nextText`, `musicActions`,
     `musicRun`, `musicSheet('queue'|'device', …)`, `nowPlaying(contenedor, api, toast)` (panel al jugar:
-    música a la izquierda, Grupo a la derecha; su engranaje, la tecla A u Options abren `quickSheet`: Ajustes rápidos con la
+    música a la izquierda; a la derecha, pestañas Logros / Grupo (Q / E, L1 / R1; solo Grupo si el juego no tiene logros), con
+    `start(g, desde)`: el juego y la hora de inicio (`res.startedAt` de `launch`) para saber qué logros son "de esta partida".
+    El botón `.np-quick-btn` de abajo a la derecha, la tecla A u Options abren `quickSheet`: Ajustes rápidos con la
     app de música, el volumen, la barra y los atajos, leídos de `getMenu`/`getMusicBar`), `SHUFFLE_LABEL`, `REPEAT_LABEL`.
   - Amigos: `friendsFeed(api)` → `{ data, list, online, watch(on), onChange, profile(f), chat(f), dispose }`,
     `friendsGrouped`, `friendClass`, `friendStatus`, `friendsMessage`.
@@ -223,7 +225,8 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
    - `tests/pantallas.js`: entra a las 9 consolas con el mock, recorre sus pantallas con el teclado y compara cada captura
      píxel a píxel con `tests/capturas/referencia/` (fecha y azar fijos, animaciones congeladas, 3D y videos escondidos).
      Si un cambio de diseño es a propósito: revisa `tests/capturas/diferencias/` y guarda las nuevas con `npm run test:referencia`.
-   - Solo algunas consolas: `npm test -- wii ps2` o `npm run test:pantallas -- wii`. Pantalla nueva → agrégala a `PANTALLAS`.
+   - Solo algunas consolas: `npm test -- wii ps2` o `npm run test:pantallas -- wii`. Solo algunas pantallas: `npm run test:pantallas -- --solo=jugando,letra`
+     (mientras se trabaja, solo lo que cambió; el `npm test` completo, una vez al final). Pantalla nueva → agrégala a `PANTALLAS`.
 0b. **Con la app real** (NostalHub cerrada; se abre en la pantalla de Cristóbal con sus datos, sin mostrar claves):
    `npm run test:app-real` llama a 15 funciones de solo lectura del puente y compara la forma de lo que responden (para
    cambios en `main.js` / `src/`; `-- --base` guarda la referencia). `npm run test:app-real:consolas` entra a las 8
@@ -358,6 +361,8 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 
 ## Decisiones de Cristóbal
 
+- "Jugando a…" solo para los juegos abiertos desde NostalHub (se descartó mostrarlo con juegos abiertos por fuera: los que
+  no son de Steam son difíciles de seguir).
 - Spotify es la app de música por defecto; Apple Music, YouTube Music y Automático son opcionales.
 - El **Grupo** de Discord nunca va mezclado con la lista de amigos: siempre su propia opción (PS3: fila "Grupo";
   3DS: atajo con audífonos).

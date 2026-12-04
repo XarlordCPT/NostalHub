@@ -660,6 +660,51 @@ body[data-console='3ds'] .wb-close:hover { background: #fde8e8; color: #e2402a; 
 .np-music .np-next { margin-top: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 .np-next small { display: block; font-size: 15px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
 
+/* ============ "Jugando a…": pestañas Logros / Grupo del panel derecho y botón de Ajustes rápidos ============ */
+/* (common.js, nowPlaying). Cada consola pone su color en --np-ach (abajo) y ajusta lo demás en su theme.css */
+#theme-root .np-head.np-tabs { gap: 6px; flex: none; font-size: 27px; padding-bottom: 0; border-bottom: 2px solid color-mix(in srgb, currentColor 14%, transparent); }
+#theme-root .np-tab { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 -2px; padding: 2px 6px 12px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; opacity: 0.45; cursor: pointer; box-shadow: inset 0 -4px 0 transparent; transition: opacity 0.15s; }
+#theme-root .np-tab.on { opacity: 1; box-shadow: inset 0 -4px 0 var(--np-ach, currentColor); }
+#theme-root .np-tab:hover { opacity: 1; }
+#theme-root .np-tab .np-ic { width: 30px; height: 30px; }
+#theme-root .np-head.np-tabs .np-tab em { margin-left: 0; font-size: 0.75em; }
+.np-tabs-hint { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; opacity: 0.6; flex: none; }
+#theme-root .np-key { font: inherit; font-size: 0.9em; font-weight: 700; padding: 1px 9px; border-radius: 7px; box-shadow: inset 0 0 0 2px currentColor; white-space: nowrap; }
+.np-ach { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.np-ach-prog { display: flex; align-items: baseline; gap: 10px; margin: 18px 2px 10px; flex: none; }
+.np-ach-prog b { font-size: 46px; font-weight: 800; line-height: 1; color: var(--np-ach, currentColor); }
+.np-ach-prog span { font-size: 22px; opacity: 0.75; }
+.np-ach-prog em { margin-left: auto; font-style: normal; font-size: 24px; font-weight: 700; color: var(--np-ach, currentColor); }
+.np-ach-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, currentColor 16%, transparent); overflow: hidden; flex: none; }
+.np-ach-bar i { display: block; height: 100%; border-radius: inherit; background: var(--np-ach, currentColor); }
+.np-ach-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 20px 2px 8px; font-size: 19px; font-weight: 700; color: var(--np-ach, currentColor); flex: none; }
+.np-ach-h small { font-size: 16px; font-weight: 400; color: var(--np-sub, inherit); opacity: 0.8; }
+.np-ach-row { display: flex; align-items: center; gap: 14px; height: 62px; padding: 0 12px 0 7px; margin-bottom: 7px; border-radius: var(--np-r, 14px); background: color-mix(in srgb, currentColor 8%, transparent); flex: none; }
+.np-ach-row.new { background: color-mix(in srgb, #f5c84c 18%, transparent); box-shadow: inset 0 0 0 2px #f5c84c; }
+.np-ach-ic { width: 48px; height: 48px; flex: none; border-radius: min(10px, var(--np-r, 14px)); background: color-mix(in srgb, currentColor 15%, transparent) center / cover no-repeat; }
+.np-ach-row.locked .np-ach-ic { filter: grayscale(1); opacity: 0.8; }
+.np-ach-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.np-ach-tx b { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-ach-tx small { font-size: 16px; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-ach-none { padding: 8px 4px 10px; font-size: 19px; opacity: 0.65; flex: none; }
+/* Los que le faltan: los que no caben pasan a una segunda columna, escondida (así no queda una fila cortada) */
+.np-ach-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; overflow: hidden; }
+.np-ach-list .np-ach-row { width: 100%; }
+#theme-root .np-quick-btn { position: absolute; right: 44px; bottom: 36px; z-index: 4; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px 0 16px; border: 0; border-radius: 30px; background: var(--np-qb-bg, rgba(0, 0, 0, 0.5)); color: var(--np-qb-fg, #fff); box-shadow: var(--np-qb-sh, 0 6px 18px rgba(0, 0, 0, 0.25)); font: inherit; font-size: 22px; cursor: pointer; pointer-events: auto; transition: transform 0.15s, filter 0.15s; }
+#theme-root .np-quick-btn .np-ic { width: 32px; height: 32px; flex: none; }
+#theme-root .np-quick-btn:hover { transform: scale(1.04); filter: brightness(1.12); }
+#theme-root .np-quick-btn .np-key { font-size: 18px; }
+/* Colores de cada consola */
+.theme-wii { --np-ach: #2a9fd0; --np-r: 18px; --np-qb-bg: #fff; --np-qb-fg: #4b4b4b; }
+.theme-ps2 { --np-ach: #ffd84a; --np-r: 8px; }
+.theme-x360 { --np-ach: #8fd400; --np-r: 4px; }
+.theme-ps3 { --np-ach: #fff; --np-r: 4px; }
+.theme-ps4 { --np-ach: #fff; --np-r: 2px; --np-qb-bg: rgba(255, 255, 255, 0.14); }
+.theme-vita { --np-ach: #1d6cf0; --np-r: 16px; --np-qb-bg: #fff; --np-qb-fg: #1d3b6e; }
+.theme-switch { --np-ach: #00c3e3; --np-r: 8px; }
+.theme-3ds { --np-ach: #29a8e0; --np-r: 14px; --np-qb-bg: #fff; --np-qb-fg: #4a4a4a; }
+.theme-xone { --np-ach: var(--xo-acc, #107c10); --np-r: 0px; --np-qb-bg: rgba(0, 0, 0, 0.6); }
+
 /* ============ Ventanita de la cola y los dispositivos (cada consola cambia las variables --ms-…) ============ */
 .ms-overlay { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); animation: ms-in 0.2s ease both; font-family: var(--ms-font, 'Segoe UI', sans-serif); }
 .ms-overlay.leave { animation: ms-in 0.18s ease reverse both; }

@@ -809,6 +809,9 @@
     const { $, api, ctx, root } = s;
     const detail = $('.ps-detail');
     const nowPlaying = U.nowPlaying(detail, api, ctx.toast);
+    // (Ajustes rápidos: junto a las pistas de abajo a la derecha, como una pista más)
+    const quickBtn = detail.querySelector('.np-quick-btn');
+    if (quickBtn) $('.ps-foot-right').prepend(quickBtn);
     const big = $('.ps-big');
     let action = 0; // botón marcado
     let playTimer = null;
@@ -955,7 +958,7 @@
       s.setHints([['Enter', 'Volver al menú']]);
       document.body.classList.add('playing');
       s.view = 'playing';
-      nowPlaying.start(); // Spotify y Grupo a los lados
+      nowPlaying.start(g, res && res.startedAt); // Spotify, logros y Grupo a los lados
 
       const started = (res && res.startedAt) || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {

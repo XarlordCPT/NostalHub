@@ -1715,7 +1715,7 @@ void main(){
       p.classList.remove('leave');
       document.body.classList.add('playing');
       root.classList.add('is-playing');
-      nowPlaying.start();
+      nowPlaying.start(g, desde);
       const started = desde || Date.now(); // (si ya estabas jugando, sigue desde que empezó)
       const upd = () => {
         const s = Math.floor((Date.now() - started) / 1000);

@@ -103,15 +103,17 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
 
 ## 3. Funciones nuevas recomendadas
 
-- [ ] **Logros del juego abierto en "Jugando a…"** (mediano). Boceto: `mockups/logros-jugando/` (opción A: pestañas
+- [x] **Logros del juego abierto en "Jugando a…"** (mediano). Boceto: `mockups/logros-jugando/` (opción A: pestañas
       Logros / Grupo en el panel derecho; opción B: una tira en el centro). Mostrar:
   - el avance ("23 de 50")
   - los logros sacados en esta sesión
   - 3 o 4 de los que faltan, empezando por los más comunes
 
   Se hace con un panel común, como el de la música.
-- [ ] **"Jugando a…" aunque el juego se abra fuera de NostalHub** (mediano). `trackTick` ya sabe qué juego de Steam está
-      abierto: avisar a la consola para que muestre su pantalla de juego (y la barra de música), sin volver a lanzarlo.
+  - Hecho con la opción A en `U.nowPlaying` (las 9 consolas); el engranaje de Ajustes rápidos pasó a un botón propio abajo a
+    la derecha (pedido de Cristóbal). Pruebas `jugando-logro` y `jugando-grupo`.
+- ~~**"Jugando a…" aunque el juego se abra fuera de NostalHub**~~ Descartada (decisión de Cristóbal: los juegos que no
+  son de Steam son difíciles de seguir desde afuera).
 - [ ] **Ocultar, quitar y renombrar juegos desde la app** (chico a mediano).
   - Hoy hay que editar `config.json` a mano.
   - Agregarlo al editor de clic derecho / tecla I.

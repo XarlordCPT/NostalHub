@@ -1005,7 +1005,7 @@
       box.innerHTML = '';
       box.appendChild(buildCase(g, 'mid'));
       $('.xb-play-name').textContent = g.name;
-      nowPlaying.start(); // Spotify y Grupo a los lados
+      nowPlaying.start(g, res && res.startedAt); // Spotify, logros y Grupo a los lados
       s.hints([['Enter', 'Volver al menú']]);
       s.setFocus(root.querySelector('[data-pact="stop"]'));
       document.body.classList.add('playing');

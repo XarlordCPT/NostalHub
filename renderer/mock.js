@@ -97,7 +97,7 @@
     icon: achIcon(i, false),
     iconGray: achIcon(i, true),
     done: i < 13,
-    unlockTime: i < 13 ? Date.now() - i * 5 * DAY : null,
+    unlockTime: i < 13 ? Date.now() - (i ? i * 5 * DAY : 12 * 60000) : null, // (el primero, en esta partida)
     percent: 60 - i * 3.1,
   }));
   // Logros con sets: el juego base y dos más (como el DLC de Steam o los subsets de RetroAchievements)
@@ -164,7 +164,7 @@
     getState: async () => ({ games }),
     launch: async (id) => {
       console.log('[mock] lanzar', id);
-      return { ok: true, tracking: true };
+      return { ok: true, tracking: true, startedAt: Date.now() - 25 * 60000 }; // (como si llevaras 25 minutos)
     },
     dismissPlaying: async () => {},
     openMenu: async () => console.log('[mock] menú'),
