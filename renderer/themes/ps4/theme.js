@@ -1117,28 +1117,24 @@
   }
 
   function pantallaAmigos(p4) {
-    const { $, $$, ctx, call } = p4;
+    const { $, $$, ctx } = p4;
     // ---------- Amigos (de Steam) ----------
-    // La lista se pide a Steam al abrir y cada 30 segundos mientras está a la vista.
-    let friends = { status: 'loading', list: [] };
-    let friendsAt = 0;
+    // La lista la pide el ayudante común (U.friendsFeed): al abrir y cada 30 segundos mientras está a la vista.
+    const feed = U.friendsFeed(p4.api);
+    let friends = feed.data;
     let fSel = 0;
-    let fTimer = null;
     const friendClass = U.friendClass;
     const friendStatus = U.friendStatus;
     function friendAvatar(f, size = '') {
       return `<span class="p4f-av ${size} ${friendClass(f)}">${f.avatar ? `<img src="${esc(f.avatar)}" alt="" />` : `<b>${esc((f.name || '?').trim().charAt(0).toUpperCase())}</b>`}<i></i></span>`;
     }
     const friendsMessage = () => U.friendsMessage(friends.status);
-    async function loadFriends() {
-      friendsAt = Date.now();
-      const res = (await call('getFriends')) || { status: 'error', list: [] };
-      friendsAt = Date.now();
-      // Si falla una actualización, se queda la última lista buena
-      if (res.status === 'ok' || friends.status !== 'ok' || res.status !== 'error') friends = res;
+    feed.onChange((d) => {
+      friends = d;
       if (p4.view === 'friends') paintFriends();
+      else feed.watch(false); // (se salió de Amigos sin Esc)
       p4.rapido.refresh('friends');
-    }
+    });
     function openFriends() {
       p4.showScreen('friends');
       p4.fondo.setArt(null);
@@ -1146,9 +1142,7 @@
       fBtn = 0;
       $('.p4f-viewport').scrollTop = 0;
       paintFriends();
-      if (Date.now() - friendsAt > 5000) loadFriends();
-      clearInterval(fTimer);
-      fTimer = setInterval(() => (p4.view === 'friends' ? loadFriends() : clearInterval(fTimer)), 30000);
+      feed.watch(true);
     }
     function paintFriends() {
       const list = $('.p4f-list');
@@ -1163,7 +1157,7 @@
         msg.hidden = false;
         msg.innerHTML = `${friends.status === 'loading' ? '<div class="p4-spin"></div>' : icon('people', 'p4p-big')}<div class="p4p-t">${esc(m.t)}</div><div class="p4p-d">${esc(m.d)}</div>${m.btn ? `<div class="p4p-btns"><button class="p4-btn sel" data-fb="${m.btn[0]}"><span>${m.btn[1]}</span></button></div>` : ''}`;
         const b = msg.querySelector('[data-fb]');
-        if (b) b.addEventListener('click', () => call('open', b.dataset.fb));
+        if (b) b.addEventListener('click', () => p4.call('open', b.dataset.fb));
         return;
       }
       msg.hidden = true;
@@ -1207,12 +1201,12 @@
     // El orden de la pantalla (los grupos) es el mismo de la lista, así que ↑ ↓ siguen el índice
     function openFriendProfile(f) {
       if (!f || !f.id) return;
-      call('open', `steam-user:${f.id}`);
+      feed.profile(f);
       ctx.toast(`Se abrió el perfil de ${f.name} en Steam`);
     }
     function openFriendChat(f) {
       if (!f || !f.id) return;
-      call('open', `steam-chat:${f.id}`);
+      feed.chat(f);
       ctx.toast(`Se abrió el chat con ${f.name} en Steam`);
     }
     // Botón marcado a la derecha: 0 = Ver perfil, 1 = Enviar mensaje (← → para cambiar)
@@ -1236,21 +1230,20 @@
           if (b) b.click();
         }
       } else if (k === 'Escape' || k === 'Backspace') {
-        clearInterval(fTimer);
+        feed.watch(false);
         p4.back();
       }
     }
     return {
       open: openFriends,
       key: friendsKey,
-      load: loadFriends,
-      // Para el menú rápido: la lista, hace cuánto se pidió, la foto y el mensaje de "no hay"
+      // Para el menú rápido: la lista (y pedirla de nuevo si tiene más de 20 s), la foto y el mensaje de "no hay"
       data: () => friends,
-      age: () => Date.now() - friendsAt,
+      refresh: () => feed.refresh(20000),
       avatar: friendAvatar,
       message: friendsMessage,
       openProfile: openFriendProfile,
-      dispose: () => clearInterval(fTimer),
+      dispose: () => feed.dispose(),
     };
   }
 
@@ -1535,7 +1528,7 @@
       qm.classList.remove('leave');
       qmCol = 'list';
       renderQm();
-      if (p4.amigos.age() > 20000) p4.amigos.load();
+      p4.amigos.refresh();
     }
     async function closeQm() {
       if (!qmOpen) return;
@@ -1685,7 +1678,7 @@
           closeQm();
           goFromQm(() => p4.amigos.open());
         });
-        if (p4.amigos.data().status !== 'loading' && p4.amigos.age() > 20000) p4.amigos.load();
+        if (p4.amigos.data().status !== 'loading') p4.amigos.refresh();
       } else if (q.id === 'power') {
         addBtn(`${icon('swap')}<span>Cambiar de consola</span>`, () => ctx.openSelector());
         addBtn(`${icon('restart')}<span>Reiniciar NostalHub</span>`, () => call('runMenu', 'reload'));

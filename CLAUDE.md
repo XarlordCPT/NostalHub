@@ -198,6 +198,9 @@ tests/                  `npm test`: logica/*.test.js (node --test) y pantallas.j
   - Orden de juegos: `gameOrder(id, { manual, def })` → `{ sorts, mode, label(), set(m), next(), apply(games,
     summary), save(lista) }` (Jugado recientemente, Nombre, Horas jugadas, % de logros y, con `manual`, A mano).
     Uno por consola, guardado en `localStorage` (`nostalhub.<id>.gameSort` / `gameOrder`).
+  - Buscar un juego: `gameFinder(api, { games, open, toast })` (la ventanita de la cola con un cuadro para escribir;
+    arriba *Juego al azar*; `open(g)` = lo que hace la consola al elegir, su ficha, nunca abrir el juego). Tecla **B** en
+    todas; en el control, L1 en PS2 y Switch (`gamepad.js`), y en las demás en sus opciones (△).
   - Fondo propio (PS3, PS4, 3DS): `wallpaper(api, id)` → `{ value, set, load(), choices(games), url(games), label,
     openFolder() }`. Lee `consolas\<id>\fondos\` (`api.getConsoleBackgrounds`) o usa el `hero` de un juego.
   - Otros: `partyView`, `hours`, `ago`, `playLine`, `escapeHtml` (también `'`; el 0 se muestra), `npIcon`, `fmtTime`,

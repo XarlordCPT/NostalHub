@@ -210,6 +210,8 @@
     // =====================================================================
     // Teclado y botones de la carcasa
     // =====================================================================
+    // Buscar un juego o uno al azar (la ventanita común): O sobre un juego → Buscar, o tecla B. Al elegir: sus opciones
+    ds.buscar = () => U.gameFinder(api, { games: () => ds.games, toast: ctx.toast, open: (g) => ds.inicio.gameDlg(g) });
     function onKey(e) {
       const k = e.key;
       if (k === 'Enter' || k === ' ' || k.startsWith('Arrow')) e.preventDefault();
@@ -680,6 +682,7 @@
           { label: 'Cambiar imágenes', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
           { label: 'Ordenar', run: () => sortDlg() },
           { label: 'Mover', run: () => startMove() },
+          { label: 'Buscar un juego', run: () => ds.buscar() },
           { label: 'Cancelar' },
         ]
       );
@@ -757,12 +760,14 @@
       else if (k === 'o' || k === 'O' || k === 'x' || k === 'X') {
         const it = items[sel];
         if (it && it.game) gameDlg(it.game);
-      } else if (k === '+' || k === 'y' || k === 'Y') zoom(-1);
+      } else if (k === 'b' || k === 'B') ds.buscar();
+      else if (k === '+' || k === 'y' || k === 'Y') zoom(-1);
       else if (k === '-') zoom(1);
       else if (k === 'Escape' || k === 'Backspace') ctx.openSelector();
     }
     return {
       key,
+      gameDlg,
       zoom,
       recentGames,
       paintBanner,

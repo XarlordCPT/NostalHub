@@ -18,10 +18,16 @@
   <div class="ps-scroll up" hidden></div>
   <div class="ps-scroll down" hidden></div>
 </section>
+<div class="ps-top-btns">
+<button class="ps-cfg-btn ps-find-btn" title="Buscar un juego o elegir uno al azar (tecla B)">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/></svg>
+  <span class="ps-key">B</span><b>Buscar</b>
+</button>
 <button class="ps-cfg-btn ps-sort-btn" title="Cambiar el orden de los juegos (tecla O)">
   <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 9v30M8 32l7 7 7-7M33 39V9M26 16l7-7 7 7"/></svg>
   <span class="ps-key">O</span><span class="ps-sort-t"><b>Ordenar</b><small></small></span>
 </button>
+</div>
 
 <section class="ps-detail" hidden>
   <div class="ps-big"></div>
@@ -600,6 +606,10 @@
     }
     window.addEventListener('keydown', onKey);
 
+    // Buscar un juego o uno al azar (la ventanita común): botón de arriba, tecla B o L1
+    s.buscar = () => s.view === 'grid' && U.gameFinder(api, { games: () => s.games, toast: ctx.toast, open: (g) => s.juegos.abrir(g) });
+    s.$('.ps-find-btn').addEventListener('click', () => s.buscar());
+
     // ---------- Datos ----------
     s.setHints([['Enter', 'Entrar'], ['Esc', 'Consolas']]);
     const offGames = api.onGamesUpdated(s.juegos.setGames);
@@ -757,6 +767,7 @@
       else if (e.key === 'Enter') s.detalle.open(sel);
       else if (e.key === 'c' || e.key === 'C') s.config.open();
       else if (e.key === 'o' || e.key === 'O') nextSort();
+      else if (e.key === 'b' || e.key === 'B') s.buscar();
       else if (e.key === 'a' || e.key === 'A') s.amigos.open();
       else if (e.key === 'Escape') ctx.openSelector();
     }
@@ -766,6 +777,13 @@
       setSel,
       setGames,
       redrawDone,
+      // Abre la ficha de un juego (lo elegido en Buscar)
+      abrir(g) {
+        const i = s.games.findIndex((x) => x.id === g.id);
+        if (i < 0 || s.view !== 'grid') return;
+        setSel(i);
+        s.detalle.open(i);
+      },
       // El orden por logros cambia cuando llega un resumen nuevo
       summaryChanged() {
         if (order.mode === 'ach' && s.view === 'grid') setGames(rawGames);
@@ -1224,7 +1242,7 @@
       else if (e.key === 'Escape' || e.key === 'Backspace') closeConfig();
     }
 
-    $('.ps-cfg-btn:not(.ps-fr-btn):not(.ps-sort-btn)').addEventListener('click', () => openConfig());
+    $('.ps-cfg-btn:not(.ps-fr-btn):not(.ps-sort-btn):not(.ps-find-btn)').addEventListener('click', () => openConfig());
     cfg.addEventListener('wheel', (e) => {
       if (s.view !== 'config' || cfgConfirm || Math.abs(e.deltaY) < 10) return;
       setCfg(cfgSel + (e.deltaY > 0 ? 1 : -1));

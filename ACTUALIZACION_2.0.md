@@ -92,16 +92,19 @@ proyecto (un agente que lo leyó sin saber de esa conversación). Se marca `[x]`
     Ordenar, Logros y Amigos, y en los avisos de logro. Falta la Wii donde se habla de buscar juegos de emulador.
   - `LEEME.txt` de `personalizar\`: falta `caratula`, `burbuja` y `cuadrado`, y `musica.mp3` también sirve en la Wii.
   - El texto de "Logros sobre el juego" dice solo Steam: también sirve con RetroAchievements y Minecraft.
-- [ ] **Buscar juego y Juego al azar en todas las consolas.**
+- [x] **Buscar juego y Juego al azar en todas las consolas.**
   - Hoy, buscar está solo en Wii y PS4, y al azar en Wii, Xbox 360, PS4 y Vita.
   - Hacerlo con una ventanita común, como la de la cola de música.
-- [ ] **PS4 y Xbox 360: amigos con el ayudante común.** Hoy los piden con código propio en vez de `U.friendsFeed`.
+  - Hecho: `U.gameFinder` (Juego al azar arriba) en PS2, Xbox 360, PS3, Vita, Switch, 3DS y Xbox One; Wii y PS4 siguen
+    con los suyos. Pruebas `buscar` y `buscar-azar`.
+- [x] **PS4 y Xbox 360: amigos con el ayudante común.** Hoy los piden con código propio en vez de `U.friendsFeed`.
 
 ---
 
 ## 3. Funciones nuevas recomendadas
 
-- [ ] **Logros del juego abierto en "Jugando a…"** (mediano). Mostrar:
+- [ ] **Logros del juego abierto en "Jugando a…"** (mediano). Boceto: `mockups/logros-jugando/` (opción A: pestañas
+      Logros / Grupo en el panel derecho; opción B: una tira en el centro). Mostrar:
   - el avance ("23 de 50")
   - los logros sacados en esta sesión
   - 3 o 4 de los que faltan, empezando por los más comunes

@@ -365,6 +365,8 @@
     };
 
     // ---------- Teclado ----------
+    // Buscar un juego (la ventanita común): O en el inicio → Buscar un juego, o tecla B. Al elegir: su tarjeta
+    vita.buscar = () => U.gameFinder(api, { games: () => vita.games, toast: ctx.toast, open: (g) => vita.tarjetas.open({ key: `g:${g.id}`, kind: 'game', game: g }) });
     function onKey(e) {
       const k = e.key;
       if (k === 'Enter' || k === ' ') e.preventDefault();
@@ -387,6 +389,7 @@
       if (k === 'q' || k === 'Q') return vita.at >= 0 && vita.tarjetas.goTo(vita.at - 1);
       if (k === 'e' || k === 'E') return vita.at < vita.cards.length - 1 && vita.tarjetas.goTo(vita.at + 1);
       if (vita.view === 'home' && (k === 'o' || k === 'O')) return vita.inicio.openSort();
+      if (vita.view === 'home' && (k === 'b' || k === 'B')) return vita.buscar();
       if (vita.view === 'home') vita.inicio.key(k);
       else if (vita.view === 'card') vita.tarjetas.key(k);
     }
@@ -710,6 +713,7 @@
       const g = entry && entry.game;
       vita.ventanita.open('Ordenar', [
         ...order.sorts.map((s) => ({ label: s.label, on: s.id === order.mode, run: () => resort(s.id) })),
+        { label: 'Buscar un juego', run: () => vita.buscar() },
         { icon: 'sort', label: g ? `Mover "${g.name}"` : 'Mover una burbuja', run: () => startMove(g ? linear(page, sel) : null) },
       ]);
     }

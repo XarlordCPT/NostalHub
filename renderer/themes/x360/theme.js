@@ -3,6 +3,7 @@
 (() => {
   // ---------- Íconos (dibujos propios, trazo blanco) ----------
   const I = {
+    search: '<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>',
     clock: '<circle cx="24" cy="24" r="17"/><path d="M24 13v12l8 5"/>',
     pad: '<path d="M14 15h20c6 0 9 4 10 10l1 6c1 6-5 9-9 5l-5-5H17l-5 5c-4 4-10 1-9-5l1-6c1-6 4-10 10-10Z"/><path d="M15 22v7M11.5 25.5h7"/><circle cx="32" cy="23" r="1.6" fill="currentColor"/><circle cx="36" cy="27" r="1.6" fill="currentColor"/>',
     trophy: '<path d="M16 8h16v10a8 8 0 0 1-16 0Z"/><path d="M16 11H9v3a6 6 0 0 0 7 6M32 11h7v3a6 6 0 0 1-7 6"/><path d="M24 26v8M17 40h14M19 34h10v6H19z"/>',
@@ -56,7 +57,7 @@
       <div class="xb-last-art"></div>
       <span class="xb-label">Jugar</span>
     </button>
-    <button class="xb-tile t-random" data-nav data-act="random">${icon('dice')}<span class="xb-label">Al azar</span></button>
+    <button class="xb-tile t-random" data-nav data-act="search">${icon('search')}<span class="xb-label">Buscar</span></button>
 
     <div class="xb-spotify">
       <div class="sp-disc"><div class="sp-disc-center">${icon('music')}</div></div>
@@ -324,12 +325,15 @@
     s.amigos = pantallaAmigos(s);
 
     // ---------- Teclado ----------
+    // Buscar un juego o uno al azar (la ventanita común): mosaico Buscar o tecla B
+    s.buscar = () => U.gameFinder(api, { games: () => s.games, toast: ctx.toast, open: (g) => s.ficha.open(g) });
     function onKey(e) {
       const k = e.key;
       const dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[k];
       // Enter/espacio no deben "apretar" además el último botón clickeado con el mouse
       if (k === 'Enter' || k === ' ') e.preventDefault();
       if (s.view === 'guide') return s.guia.key(e);
+      if ((k === 'b' || k === 'B') && (s.view === 'home' || s.view === 'shelf')) return s.buscar();
       if ((k === 'g' || k === 'G') && (s.view === 'home' || s.view === 'shelf' || s.view === 'detail')) return s.guia.open();
       if (s.view === 'home') s.inicio.key(k, dir);
       else if (s.view === 'shelf') s.estante.key(k, dir);
@@ -591,9 +595,8 @@
       if (name === 'last') {
         const g = lastGame();
         if (g) s.ficha.open(g);
-      } else if (name === 'random') {
-        if (s.games.length) s.ficha.open(s.games[Math.floor(Math.random() * s.games.length)]);
-      } else if (name === 'recent') s.estante.open('recent');
+      } else if (name === 'search') s.buscar();
+      else if (name === 'recent') s.estante.open('recent');
       else if (name === 'games') s.estante.open('games');
       else if (name === 'profile') s.inicio.setTab(1);
       else if (name === 'party') s.grupo.open();
@@ -1275,10 +1278,10 @@
   // ---------- Amigos (de Steam) ----------
   function pantallaAmigos(s) {
     const { $, $$, ctx, call } = s;
-    // Se piden a Steam al entrar y cada 30 segundos mientras miras la lista.
-    let friends = { status: 'loading', list: [] };
+    // La lista la pide el ayudante común (U.friendsFeed): al entrar y cada 30 segundos mientras miras la lista.
+    const feed = U.friendsFeed(s.api);
+    let friends = feed.data;
     let frSel = 0;
-    let frTimer = null;
     function gamerpic(f, cls = '') {
       return `<span class="xb-fr-pic ${cls} ${U.friendClass(f)}">${f.avatar ? `<img src="${escapeHtml(f.avatar)}" alt="" />` : `<b>${escapeHtml((f.name || '?').trim().charAt(0).toUpperCase())}</b>`}</span>`;
     }
@@ -1286,13 +1289,12 @@
       const online = (friends.list || []).filter((f) => f.state !== 0).length;
       $('.xb-friends-sub').textContent = friends.status === 'ok' ? `${online} ${online === 1 ? 'amigo en línea' : 'amigos en línea'}` : '';
     }
-    async function loadFriends() {
-      const res = (await call('getFriends')) || { status: 'error', list: [] };
-      // Si falla una actualización, se queda la última lista buena
-      if (res.status === 'ok' || friends.status !== 'ok' || res.status !== 'error') friends = res;
+    feed.onChange((d) => {
+      friends = d;
       renderFriendsTile();
       if (s.view === 'friends') renderFriends();
-    }
+      else feed.watch(false); // (se salió de Amigos sin Esc)
+    });
     function openFriends() {
       s.showView('friends', '');
       s.hints([['↑ ↓', 'Amigo'], ['← →', 'Perfil / Mensaje'], ['Enter', 'Abrir'], ['Esc', 'Volver']]);
@@ -1301,9 +1303,8 @@
       frBtn = 0;
       $('.xb-fr-list').scrollTop = 0;
       renderFriends();
-      loadFriends();
-      clearInterval(frTimer);
-      frTimer = setInterval(() => (s.view === 'friends' ? loadFriends() : clearInterval(frTimer)), 30000);
+      feed.load();
+      feed.watch(true);
     }
     function renderFriends() {
       const rows = friends.list || [];
@@ -1372,12 +1373,12 @@
     }
     function openFriendProfile(f) {
       if (!f || !f.id) return;
-      call('open', `steam-user:${f.id}`);
+      feed.profile(f);
       ctx.toast(`Se abrió el perfil de ${f.name} en Steam`);
     }
     function openFriendChat(f) {
       if (!f || !f.id) return;
-      call('open', `steam-chat:${f.id}`);
+      feed.chat(f);
       ctx.toast(`Se abrió el chat con ${f.name} en Steam`);
     }
     // Botón marcado de la tarjeta: 0 = Ver perfil, 1 = Enviar mensaje (← → para cambiar)
@@ -1398,10 +1399,10 @@
         if (friends.status === 'ok' && rows.length) (frBtn ? openFriendChat : openFriendProfile)(rows[frSel]);
         else if (s.focused) s.focused.click();
       } else if (k === 'Escape' || k === 'Backspace') {
-        clearInterval(frTimer);
+        feed.watch(false);
         s.back();
       }
     }
-    return { open: openFriends, load: loadFriends, key: friendsKey, dispose: () => clearInterval(frTimer) };
+    return { open: openFriends, load: () => feed.load(), key: friendsKey, dispose: () => feed.dispose() };
   }
 })();

@@ -696,6 +696,8 @@ body[data-console='3ds'] .wb-close:hover { background: #fde8e8; color: #e2402a; 
 :is(#theme-root, #selector) .ms-input .np-ic { flex: none; width: 30px; height: 30px; color: var(--ms-acc, #1ed760); }
 .ms-input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 26px; }
 .ms-input input::placeholder { color: inherit; opacity: 0.5; }
+/* Buscar juego (U.gameFinder): la imagen ancha del juego */
+.ms-buscar .ms-cov.game { width: 128px; height: 60px; font-size: 28px; font-weight: 700; }
 .ms-estado { min-height: 30px; padding: 6px 4px 0; font-size: 21px; line-height: 1.3; color: var(--ms-acc, #1ed760); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ms-estado.bad { color: #e5484d; }
 .ms-sub { padding: 12px 14px 6px; font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; }

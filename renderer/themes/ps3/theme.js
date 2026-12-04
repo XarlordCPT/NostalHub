@@ -410,6 +410,8 @@ void main(){
     // =====================================================================
     // Teclado, mouse y rueda
     // =====================================================================
+    // Buscar un juego o uno al azar (la ventanita común): △ sobre un juego → Buscar, o tecla B
+    ps.buscar = () => U.gameFinder(api, { games: () => ps.games, toast: ctx.toast, open: (g) => ps.menu.irA(g) });
     function onKey(e) {
       const k = e.key;
       if (k === 'Enter' || k === ' ' || k.startsWith('Arrow')) e.preventDefault();
@@ -1018,6 +1020,7 @@ void main(){
         { label: 'Información', run: () => ps.info.open(g) },
         ...(g.hasAch ? [{ label: 'Logros', run: () => ps.trofeos.openOf(g) }] : []),
         { label: 'Cambiar imágenes y descripción', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
+        { label: 'Buscar un juego', run: () => ps.buscar() },
         { label: `Ordenar: ${order.label()}`, run: () => openSortOpts() },
       ];
       ps.opciones.show(list);
@@ -1052,6 +1055,7 @@ void main(){
       else if (k === 'End') setItem(items.length - 1);
       else if (k === 'Enter' || k === ' ') activate();
       else if (k === 'o' || k === 'O' || k === '+') openOpts();
+      else if (k === 'b' || k === 'B') ps.buscar();
       else if (k === 'Escape' || k === 'Backspace') ctx.openSelector();
     }
     function wheel(horiz, d) {
@@ -1065,6 +1069,13 @@ void main(){
       refreshCat,
       paintCats,
       renderItems,
+      // Marca un juego en la columna Juego (lo elegido en Buscar)
+      irA(g) {
+        const ci = CATS.findIndex((c) => c.id === 'game');
+        if (ci >= 0 && catSel !== ci) setCat(ci);
+        const j = items.findIndex((x) => x.game && x.game.id === g.id);
+        if (j >= 0) setItem(j);
+      },
       // Al entrar queda elegido el primer juego (no los trofeos)
       firstEntry() {
         if (!itemSel.game) delete itemSel.game;

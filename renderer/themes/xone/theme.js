@@ -4,6 +4,7 @@
 (() => {
   const P = (d) => `<path d="${d}"/>`;
   const I = {
+    search: '<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>',
     grid: '<rect x="7" y="7" width="15" height="15"/><rect x="26" y="7" width="15" height="15"/><rect x="7" y="26" width="15" height="15"/><rect x="26" y="26" width="15" height="15"/>',
     people: '<circle cx="18" cy="16" r="6"/>' + P('M6 39c0-8 5-12 12-12s12 4 12 12') + '<circle cx="33" cy="18" r="5"/>' + P('M31 27c7 0 11 4 11 11'),
     headset: P('M8 30v-6a16 16 0 0 1 32 0v6') + '<rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/>',
@@ -205,6 +206,9 @@
     tick();
     const clockTimer = setInterval(tick, 10000);
 
+    // Buscar un juego o uno al azar (la ventanita común): O sobre un juego → Buscar, o tecla B
+    xo.buscar = () => U.gameFinder(api, { games: () => xo.games, toast: ctx.toast, open: (g) => xo.ficha.open(g) });
+
     // ---------- Teclado ----------
     function onKey(e) {
       const k = e.key;
@@ -214,6 +218,7 @@
       if (xo.ventanita.isOpen()) return xo.ventanita.key(k, dir);
       if (k === 'Enter') return xo.focused && xo.focused.click();
       if ((k === 'o' || k === 'O' || k === '+') && (xo.view === 'home' || xo.view === 'lib')) return xo.inicio.options();
+      if ((k === 'b' || k === 'B') && (xo.view === 'home' || xo.view === 'lib')) return xo.buscar();
       if (xo.view === 'home') return xo.inicio.key(k, dir);
       if (k === 'Escape' || k === 'Backspace') return xo.sound('back'), xo.back();
       const scr = { set: xo.ajustes, fr: xo.amigos }[xo.view];
@@ -586,6 +591,7 @@
         ...(g.hasAch ? [{ icon: 'trophy', label: 'Logros', run: () => xo.logros.open(g) }] : []),
         { icon: 'image', label: 'Cambiar imágenes y descripción', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
         { icon: 'sort', label: `Ordenar: ${xo.order.label()}`, run: () => sortMenu() },
+        { icon: 'search', label: 'Buscar un juego', run: () => xo.buscar() },
       ]);
     }
     // Rueda: pasar de página

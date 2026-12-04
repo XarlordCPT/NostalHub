@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Boceto: logros del juego en "Jugando a…"</title>
+<!-- Boceto (HTML y CSS encima de capturas de la prueba de pantallas). Dos lugares posibles para los logros del juego
+     abierto en "Jugando a…", en la Wii y en la PS4. ?f=1 … 4 muestra un solo cuadro (así se sacan las capturas). -->
+<style>
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 400; src: url(../../node_modules/@fontsource/m-plus-rounded-1c/files/m-plus-rounded-1c-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 700; src: url(../../node_modules/@fontsource/m-plus-rounded-1c/files/m-plus-rounded-1c-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 800; src: url(../../node_modules/@fontsource/m-plus-rounded-1c/files/m-plus-rounded-1c-latin-800-normal.woff2) format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #101216; }
+body::-webkit-scrollbar { display: none; }
+.frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background-size: 1920px 1080px; margin-bottom: 40px; }
+.frame.wii { background-image: url(base-wii.png); font-family: 'M PLUS Rounded 1c', 'Segoe UI', sans-serif; }
+.frame.ps4 { background-image: url(base-ps4.png); font-family: 'Segoe UI', sans-serif; }
+.solo .frame { display: none; margin: 0; }
+.solo .frame.on { display: block; }
+.label { position: absolute; left: 60px; top: 18px; padding: 8px 18px; border-radius: 10px; background: rgba(0,0,0,0.72); color: #fff; font: 600 24px 'Segoe UI', sans-serif; z-index: 5; }
+.ic { flex: none; border-radius: 10px; background-size: cover; }
+.ic.gray { filter: grayscale(1) brightness(1.1); opacity: 0.85; }
+
+/* ---------- Wii: panel derecho (Logros / Grupo) ---------- */
+.w-card { position: absolute; left: 1393px; top: 98px; width: 415px; height: 647px; border-radius: 40px; padding: 26px 26px 20px;
+  background: linear-gradient(180deg, #f6f6f8, #e6e7ec); color: #333; display: flex; flex-direction: column; }
+.w-tabs { display: flex; gap: 8px; padding: 5px; border-radius: 22px; background: #dde0e6; }
+.w-tabs span { flex: 1; height: 46px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 23px; font-weight: 700; color: #7a8290; }
+.w-tabs span.on { background: #fff; color: #333; box-shadow: 0 0 0 3px #43c2ee, 0 2px 6px rgba(0,0,0,0.12); }
+.w-tabs small { font-size: 18px; color: #34a8d8; font-weight: 700; }
+.w-prog { margin: 20px 4px 6px; display: flex; align-items: baseline; gap: 10px; }
+.w-prog b { font-size: 40px; font-weight: 800; color: #34a8d8; }
+.w-prog span { font-size: 22px; color: #666; }
+.w-prog em { margin-left: auto; font-style: normal; font-size: 22px; font-weight: 700; color: #34a8d8; }
+.w-bar { height: 12px; margin: 0 4px; border-radius: 6px; background: #d7dbe2; overflow: hidden; }
+.w-bar i { display: block; height: 100%; width: 65%; border-radius: 6px; background: linear-gradient(90deg, #7fd9f7, #34b7e8); }
+.w-h { margin: 18px 4px 8px; font-size: 19px; font-weight: 700; color: #34a8d8; display: flex; justify-content: space-between; }
+.w-h small { font-size: 17px; color: #999; font-weight: 400; }
+.w-row { display: flex; align-items: center; gap: 14px; height: 62px; padding: 0 12px 0 6px; border-radius: 18px; background: #fff; margin-bottom: 7px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.w-row .ic { width: 48px; height: 48px; }
+.w-row div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.w-row b { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-row small { font-size: 16px; color: #888; }
+.w-row.new { box-shadow: 0 0 0 2px #ffd36b, 0 1px 3px rgba(0,0,0,0.08); }
+.w-hint { margin-top: auto; text-align: center; font-size: 17px; color: #999; }
+
+/* ---------- Wii: tira en el centro ---------- */
+.w-strip { position: absolute; left: 610px; top: 585px; width: 700px; padding: 20px 28px; border-radius: 34px; background: rgba(255, 255, 255, 0.92); color: #333; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+.w-strip .top { display: flex; align-items: center; gap: 16px; }
+.w-strip .top b { font-size: 30px; font-weight: 800; color: #34a8d8; white-space: nowrap; }
+.w-strip .top .w-bar { flex: 1; margin: 0; }
+.w-strip .top em { font-style: normal; font-size: 22px; font-weight: 700; color: #34a8d8; }
+.w-strip .bot { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 19px; color: #666; }
+.w-strip .bot .ic { width: 40px; height: 40px; border-radius: 8px; }
+.w-strip .bot .sep { width: 2px; height: 34px; background: #ddd; margin: 0 8px; }
+.w-strip .bot b { color: #333; font-size: 19px; }
+
+/* ---------- PS4: panel derecho ---------- */
+.p-card { position: absolute; left: 1420px; top: 183px; width: 380px; height: 667px; padding: 26px 26px 20px; background: rgb(9, 33, 110); border: 1px solid rgb(34, 55, 125); color: #fff; display: flex; flex-direction: column; }
+.p-tabs { display: flex; gap: 26px; font-size: 25px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+.p-tabs span { padding-bottom: 10px; color: rgba(255,255,255,0.55); display: flex; gap: 8px; align-items: center; }
+.p-tabs span.on { color: #fff; box-shadow: inset 0 -3px 0 #fff; }
+.p-tabs small { font-size: 17px; }
+.p-prog { margin: 20px 0 8px; display: flex; align-items: baseline; gap: 10px; }
+.p-prog b { font-size: 40px; font-weight: 300; }
+.p-prog span { font-size: 20px; color: rgba(255,255,255,0.7); }
+.p-prog em { margin-left: auto; font-style: normal; font-size: 20px; color: rgba(255,255,255,0.8); }
+.p-bar { height: 6px; background: rgba(255,255,255,0.18); }
+.p-bar i { display: block; height: 100%; width: 65%; background: #fff; }
+.p-h { margin: 20px 0 8px; font-size: 17px; color: rgba(255,255,255,0.65); display: flex; justify-content: space-between; }
+.p-row { display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 10px 0 6px; margin-bottom: 6px; background: rgba(255,255,255,0.07); }
+.p-row .ic { width: 46px; height: 46px; border-radius: 4px; }
+.p-row div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.p-row b { font-size: 19px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-row small { font-size: 15px; color: rgba(255,255,255,0.6); }
+.p-row.new { background: rgba(255,255,255,0.16); box-shadow: inset 3px 0 0 #f5c84c; }
+.p-hint { margin-top: auto; font-size: 16px; color: rgba(255,255,255,0.55); }
+
+/* ---------- PS4: tira en el centro ---------- */
+.p-strip { position: absolute; left: 898px; top: 752px; width: 500px; color: #fff; }
+.p-strip .top { display: flex; align-items: baseline; gap: 12px; font-size: 22px; }
+.p-strip .top b { font-size: 26px; font-weight: 400; }
+.p-strip .top em { margin-left: auto; font-style: normal; color: rgba(255,255,255,0.75); font-size: 20px; }
+.p-strip .p-bar { margin: 8px 0 12px; }
+.p-strip .bot { display: flex; align-items: center; gap: 10px; font-size: 18px; color: rgba(255,255,255,0.7); white-space: nowrap; margin-bottom: 8px; }
+.p-strip .bot .ic { width: 36px; height: 36px; border-radius: 4px; }
+.p-strip .bot .sep { width: 1px; height: 30px; background: rgba(255,255,255,0.25); margin: 0 6px; }
+.p-strip .bot b { color: #fff; font-weight: 400; }
+</style>
+</head>
+<body>
+<!-- 1. Wii, panel derecho con pestañas -->
+<div class="frame wii" data-f="1">
+  <div class="w-card">
+    <div class="w-tabs"><span class="on">🏆 Logros</span><span>🎧 Grupo <small>3</small></span></div>
+    <div class="w-prog"><b>20</b><span>de 31 logros</span><em>65 %</em></div>
+    <div class="w-bar"><i></i></div>
+    <div class="w-h">Ganados en esta partida <small>2</small></div>
+    <div class="w-row new"><span class="ic" data-ic="13"></span><div><b>Primeros pasos 13</b><small>Hace 3 min</small></div></div>
+    <div class="w-row"><span class="ic" data-ic="0"></span><div><b>Implacable</b><small>Hace 12 min</small></div></div>
+    <div class="w-h">Te faltan <small>los más comunes</small></div>
+    <div class="w-row"><span class="ic gray" data-ic="14"></span><div><b>Velocista 14</b><small>Lo tiene el 17,3 %</small></div></div>
+    <div class="w-row"><span class="ic gray" data-ic="15"></span><div><b>Maestro 15</b><small>Lo tiene el 14,2 %</small></div></div>
+    <div class="w-row"><span class="ic gray" data-ic="16"></span><div><b>Logro secreto</b><small>Lo tiene el 8,1 %</small></div></div>
+  </div>
+  <div class="label">Opción A · Wii: el panel de la derecha con dos pestañas, Logros y Grupo</div>
+</div>
+
+<!-- 2. PS4, panel derecho con pestañas -->
+<div class="frame ps4" data-f="2">
+  <div class="p-card">
+    <div class="p-tabs"><span class="on">Trofeos</span><span>Grupo <small>3</small></span></div>
+    <div class="p-prog"><b>20</b><span>de 31</span><em>65 %</em></div>
+    <div class="p-bar"><i></i></div>
+    <div class="p-h">Ganados en esta partida <span>2</span></div>
+    <div class="p-row new"><span class="ic" data-ic="13"></span><div><b>Primeros pasos 13</b><small>Hace 3 min</small></div></div>
+    <div class="p-row"><span class="ic" data-ic="0"></span><div><b>Implacable</b><small>Hace 12 min</small></div></div>
+    <div class="p-h">Te faltan (los más comunes)</div>
+    <div class="p-row"><span class="ic gray" data-ic="14"></span><div><b>Velocista 14</b><small>17,3 % de los jugadores</small></div></div>
+    <div class="p-row"><span class="ic gray" data-ic="15"></span><div><b>Maestro 15</b><small>14,2 % de los jugadores</small></div></div>
+    <div class="p-row"><span class="ic gray" data-ic="16"></span><div><b>Logro secreto</b><small>8,1 % de los jugadores</small></div></div>
+  </div>
+  <div class="label">Opción A · PS4: el mismo panel con el estilo de la PS4</div>
+</div>
+
+<!-- 3. Wii, tira en el centro -->
+<div class="frame wii" data-f="3">
+  <div class="w-strip">
+    <div class="top">🏆 <b>20 de 31</b><div class="w-bar"><i></i></div><em>65 %</em></div>
+    <div class="bot">Esta partida: <span class="ic" data-ic="13"></span><span class="ic" data-ic="0"></span><span class="sep"></span>Te falta: <span class="ic gray" data-ic="14"></span><b>Velocista 14</b> · 17,3 %</div>
+  </div>
+  <div class="label">Opción B · Wii: una tira chica en el centro; el Grupo queda donde está</div>
+</div>
+
+<!-- 4. PS4, tira en el centro -->
+<div class="frame ps4" data-f="4">
+  <div class="p-strip">
+    <div class="top">Trofeos <b>20 de 31</b><em>65 %</em></div>
+    <div class="p-bar"><i></i></div>
+    <div class="bot">Ganados en esta partida: <span class="ic" data-ic="13"></span><span class="ic" data-ic="0"></span></div>
+    <div class="bot">Te falta: <span class="ic gray" data-ic="14"></span><b>Velocista 14</b> · 17,3 % de los jugadores</div>
+  </div>
+  <div class="label">Opción B · PS4: la tira debajo de "Volver al menú"</div>
+</div>
+
+<script>
+  // Íconos de logro inventados (los mismos de los datos de prueba)
+  const pal = [['#ff7f50', '#7b2cbf'], ['#00b4d8', '#023e8a'], ['#80ed99', '#38a3a5'], ['#ffd166', '#ef476f'], ['#c77dff', '#3c096c'], ['#f4a261', '#264653'], ['#90e0ef', '#0077b6'], ['#ff99c8', '#9b5de5'], ['#b5e48c', '#1e6091'], ['#ffbe0b', '#fb8500'], ['#e63946', '#1d3557'], ['#06d6a0', '#118ab2'], ['#d0bfff', '#5a189a'], ['#f72585', '#4361ee'], ['#fee440', '#00bbf9'], ['#ff006e', '#8338ec'], ['#3a86ff', '#ffbe0b']];
+  document.querySelectorAll('[data-ic]').forEach((el) => {
+    const i = Number(el.dataset.ic);
+    const c = pal[i % pal.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${c[1]}"/><circle cx="32" cy="32" r="20" fill="${c[0]}"/><text x="32" y="40" font-size="22" text-anchor="middle" fill="white" font-family="sans-serif">${i + 1}</text></svg>`;
+    el.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+  });
+  const f = new URLSearchParams(location.search).get('f');
+  if (f) {
+    document.body.classList.add('solo');
+    document.querySelector(`.frame[data-f="${f}"]`).classList.add('on');
+  }
+</script>
+</body>
+</html>

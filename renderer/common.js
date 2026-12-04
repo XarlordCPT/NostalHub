@@ -773,6 +773,115 @@
     return sheet;
   }
 
+  // ---------- Buscar juego y Juego al azar (la misma ventanita de la cola; cada consola le da su estilo con --ms-…) ----------
+  // Arriba el cuadro para escribir; abajo "Juego al azar" y todos los juegos por nombre (con lo escrito, los que calzan).
+  // Con el control no se escribe: ↑ ↓ recorre la lista entera. games(): la lista de la consola; open(g): lo que hace la
+  // consola al elegir un juego (su ficha o su canal, nunca lo abre directo).
+  const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function gameFinder(api, { games = () => [], open = () => {}, toast = () => {} } = {}) {
+    if (sheet) sheet.close();
+    const host = sheetHost();
+    const el = document.createElement('div');
+    el.className = 'ms-overlay ms-buscar';
+    el.innerHTML = `<div class="ms-box"><div class="ms-head">${npIcon('search')}<span>Buscar un juego</span><button class="ms-x">${npIcon('close')}</button></div>
+      <div class="ms-add"><label class="ms-input">${npIcon('search')}<input type="text" spellcheck="false" autocomplete="off" placeholder="Escribe el nombre" /></label></div>
+      <div class="ms-list"></div><div class="ms-foot">Escribe para buscar · ↑ ↓ elegir · Enter abrir · Esc cerrar</div></div>`;
+    host.appendChild(el);
+    const list = el.querySelector('.ms-list');
+    const input = el.querySelector('input');
+    let rows = [];
+    let sel = 0;
+    const todos = () => (games() || []).filter((g) => g && g.name);
+    function azar() {
+      const lista = todos();
+      if (!lista.length) return;
+      const g = lista[Math.floor(Math.random() * lista.length)];
+      close();
+      toast(`Juego al azar: ${g.name}`);
+      open(g);
+    }
+    function paint() {
+      const q = sinTildes(input.value.trim());
+      let lista = todos().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      if (q) {
+        lista = lista.filter((g) => sinTildes(g.name).includes(q));
+        // primero los que empiezan con lo escrito
+        lista.sort((a, b) => Number(!sinTildes(a.name).startsWith(q)) - Number(!sinTildes(b.name).startsWith(q)));
+      }
+      rows = lista.map((g) => ({ game: g, title: g.name, sub: playLine(g) || 'Sin jugar todavía', run: () => (close(), open(g)) }));
+      if (!q && rows.length) rows.unshift({ icon: 'dice', title: 'Juego al azar', sub: 'Elige uno por ti', run: azar });
+      list.innerHTML = rows.length ? rows.map(rowHtml).join('') : `<div class="ms-empty">${q ? `Ningún juego se llama "${escapeHtml(input.value.trim())}".` : 'Todavía no hay juegos.'}</div>`;
+      list.querySelectorAll('.ms-row').forEach((b) => {
+        b.addEventListener('mouseenter', () => setSel(Number(b.dataset.i), false));
+        b.addEventListener('click', () => rows[Number(b.dataset.i)] && rows[Number(b.dataset.i)].run());
+      });
+      setSel(0);
+    }
+    function rowHtml(r, i) {
+      const g = r.game;
+      const art = g && ((!g.tileIsVideo && g.tile) || g.header || g.hero);
+      const cov = g ? `<span class="ms-cov game"${art ? ` style="background-image:url('${escapeHtml(art)}')"` : ''}>${art ? '' : `<b>${escapeHtml(g.name.charAt(0))}</b>`}</span>` : `<span class="ms-cov ic">${npIcon(r.icon)}</span>`;
+      return `<button class="ms-row" data-i="${i}"${g ? ` data-game-id="${escapeHtml(g.id)}"` : ''}>${cov}<span class="ms-tx"><b>${escapeHtml(r.title)}</b><em>${escapeHtml(r.sub || '')}</em></span></button>`;
+    }
+    function setSel(i, scroll = true) {
+      if (!rows.length) return;
+      sel = Math.max(0, Math.min(rows.length - 1, i));
+      list.querySelectorAll('.ms-row').forEach((b) => b.classList.toggle('sel', Number(b.dataset.i) === sel));
+      const b = list.querySelector(`.ms-row[data-i="${sel}"]`);
+      if (b && scroll) b.scrollIntoView({ block: 'nearest' });
+    }
+    function key(e) {
+      e.stopImmediatePropagation(); // las teclas son solo de esta ventanita (también las letras del cuadro)
+      const k = e.key;
+      const enCuadro = document.activeElement === input || e.target === input;
+      if (k === 'ArrowDown' || k === 'ArrowUp') {
+        e.preventDefault();
+        setSel(sel + (k === 'ArrowDown' ? 1 : -1));
+      } else if (k === 'PageDown' || k === 'PageUp') {
+        e.preventDefault();
+        setSel(sel + (k === 'PageDown' ? 6 : -6));
+      } else if (k === 'Enter') {
+        e.preventDefault();
+        if (rows[sel]) rows[sel].run();
+      } else if (k === 'Escape' || (k === 'Backspace' && !input.value)) {
+        e.preventDefault();
+        close();
+      } else if (!enCuadro && k.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        // una letra con el cuadro sin el cursor (se hizo clic en la lista): va al cuadro igual
+        e.preventDefault();
+        input.value += k;
+        input.focus();
+        paint();
+      } else if (!enCuadro && k === 'Backspace') {
+        e.preventDefault();
+        input.value = input.value.slice(0, -1);
+        paint();
+      }
+    }
+    let closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', key, true);
+      el.classList.add('leave');
+      setTimeout(() => el.remove(), 180);
+      if (sheet && sheet.el === el) sheet = null;
+    }
+    input.addEventListener('input', paint);
+    window.addEventListener('keydown', key, true);
+    el.addEventListener('pointerdown', (e) => e.target === el && close());
+    el.querySelector('.ms-x').addEventListener('click', close);
+    sheet = { el, close };
+    paint();
+    setTimeout(() => !closed && input.focus(), 0);
+    return sheet;
+  }
+  // Un juego al azar de la lista, sin abrir la ventanita (los temas que ya tienen su propio botón de azar no lo usan)
+  function randomGame(list) {
+    const l = (list || []).filter((g) => g && g.name);
+    return l.length ? l[Math.floor(Math.random() * l.length)] : null;
+  }
+
   // ---------- Ventana de la letra (la misma ventanita de la cola: cada consola le da su estilo con --ms-…) ----------
   // La letra sale de LRCLIB (src/letras.js, api.getLyrics). Si viene sincronizada (y está el avance de la API de Spotify),
   // se marca la línea que se canta y la lista la sigue; con ↑ ↓ o la rueda se mira el resto, y a los 4 s vuelve sola a la
@@ -1220,6 +1329,8 @@
 
   // Íconos simples (trazo del color del texto)
   const NP_ICONS = {
+    search: '<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>',
+    dice: '<rect x="8" y="8" width="32" height="32" rx="7"/><circle cx="17" cy="17" r="2.6" fill="currentColor"/><circle cx="31" cy="31" r="2.6" fill="currentColor"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/><circle cx="31" cy="17" r="2.6" fill="currentColor"/><circle cx="17" cy="31" r="2.6" fill="currentColor"/>',
     music: '<path d="M19 35V11l20-4v23"/><circle cx="14" cy="35" r="5.5" fill="currentColor"/><circle cx="34" cy="30" r="5.5" fill="currentColor"/>',
     headset: '<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/><path d="M40 40c0 4-5 6-12 6"/>',
     prev: '<path d="M14 10v28M38 10 18 24l20 14Z" fill="currentColor"/>',
@@ -1648,6 +1759,8 @@
     escapeHtml,
     achievementMessage,
     onNewAchievement,
+    gameFinder,
+    randomGame,
     sortAchievements,
     achievementSetHead,
     setHeadHtml,

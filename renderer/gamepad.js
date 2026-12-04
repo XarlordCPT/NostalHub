@@ -38,7 +38,8 @@
     xone: { l1: 'q', r1: 'e', options: 'o' }, // páginas (Pins / Inicio / Tienda) y opciones del juego
     vita: { l1: 'q', r1: 'e', options: 'p' }, // tarjetas y menú rápido
     ps4: { options: 'p' }, // menú rápido
-    ps2: { options: 'c', create: 'a' }, // Configuración y Amigos (ordenar: △)
+    ps2: { options: 'c', create: 'a', l1: 'b' }, // Configuración, Amigos y Buscar (ordenar: △)
+    switch: { l1: 'b' }, // Buscar (opciones: △)
     wii: { create: 'a' }, // Amigos (ordenar: △)
   };
   // Los que se repiten al mantenerlos apretados (como una tecla)
@@ -47,7 +48,7 @@
   const REPEAT_EVERY = 110;
 
   // Lo que muestran las pistas cuando se usa el control
-  const PAD_LABEL = { Enter: '✕', Esc: '○', Escape: '○', O: '△', o: '△', I: '□', 'Q / E': 'L1 / R1', 'Z / C': 'L2 / R2', G: 'Options', P: 'Options', C: 'Options', S: 'Create', A: 'Create', R: 'Create', '+': '△' };
+  const PAD_LABEL = { Enter: '✕', Esc: '○', Escape: '○', O: '△', o: '△', I: '□', 'Q / E': 'L1 / R1', 'Z / C': 'L2 / R2', G: 'Options', P: 'Options', C: 'Options', S: 'Create', A: 'Create', R: 'Create', B: 'L1', '+': '△' };
   const HINT_KEYS = '.ps-key, .xb-key, .xo-key, .p4-key, .p3-hints kbd, .sw-hint > b, .sw-fr-hint > b, .st-key, .gc-key, #sel-sort kbd, #sel-stats kbd, #sel-cfg kbd, .vit-btn kbd, .gu-at kbd, .mu-btn kbd, .di-b kbd, .sel-move-hint kbd';
 
   const consoleId = () => (document.body.dataset.stats ? 'stats' : document.body.dataset.jugando ? 'jugando' : document.body.dataset.console || 'selector');

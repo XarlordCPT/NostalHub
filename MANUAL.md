@@ -642,6 +642,24 @@ consolas reales: eliges *Mover* y llevas el juego a otro lugar.
 | 3DS | **O** o **X** sobre un juego → **Ordenar** o **Mover** (flechas para llevarlo, **A** lo deja, **B** cancela) |
 | Xbox One | **O** en cualquier mosaico (sobre un juego: sus opciones → Ordenar). En **Pins** quedan en el orden que elijas |
 
+### Buscar un juego o uno al azar
+
+Todas las consolas tienen **Buscar un juego**: una ventanita con un cuadro para escribir parte del nombre (no importan
+las tildes). Sin escribir nada salen **Juego al azar** (arriba) y todos tus juegos por nombre; con el control, ↑ ↓ y
+✕. Al elegir uno se abre su ficha (o sus opciones), no el juego: así decides si jugarlo.
+
+| Consola | Dónde |
+| --- | --- |
+| Wii | La **lupa** y el **dado** de abajo (los suyos de siempre) |
+| PS2 | Botón **Buscar** (arriba a la derecha), tecla **B** o **L1** |
+| Xbox 360 | Mosaico **Buscar** en *home*, o tecla **B** |
+| PS3 | **O** (el triángulo) sobre un juego → **Buscar un juego**, o tecla **B** |
+| PS4 | Biblioteca → **Buscar**; *Juego al azar* en el menú rápido (los suyos de siempre) |
+| PS Vita | **O** en el inicio → **Buscar un juego**, o tecla **B**. *Juego al azar* tiene su burbuja |
+| Switch | **O** sobre un juego → **Buscar un juego**, tecla **B** o **L1** |
+| 3DS | **O** o **X** sobre un juego → **Buscar un juego**, o tecla **B** |
+| Xbox One | **O** sobre un juego → **Buscar un juego**, o tecla **B** |
+
 ### Fondo propio (PS3, PS4 y 3DS)
 
 Como los temas de esas consolas: pon tus imágenes (JPG o PNG, ideal 1920×1080) en `consolas\<consola>\fondos\` y
@@ -810,7 +828,7 @@ terminan: usa **Volver al menú**.
 ### Xbox 360
 
 - Tres pestañas que se cambian con **Q / E** (o RePág / AvPág):
-  - **home**: *Jugar* (el último juego), *Al azar*, la **música**, *Recientes*, *Mis juegos*, *Perfil*, *Ajustes* y
+  - **home**: *Jugar* (el último juego), *Buscar* (adentro está *Juego al azar*), la **música**, *Recientes*, *Mis juegos*, *Perfil*, *Ajustes* y
     *Consolas*.
   - **social**: **Amigos**, **Grupo**, *Tienda*, *Mi perfil*, tu tarjeta con el total de logros y los jugados
     recientemente.
@@ -929,7 +947,7 @@ mientras usas el control en otra cosa o en un juego.
 | ○ | Volver (Esc). En "¿Cerrar NostalHub?", ○ **cancela** |
 | △ | Opciones del juego (tecla O) |
 | □ | Cambiar imágenes del juego (tecla I) |
-| L1 / R1 | Pestaña, página o tarjeta anterior / siguiente (Xbox 360 y PS Vita: Q / E) |
+| L1 / R1 | Pestaña, página o tarjeta anterior / siguiente (Xbox 360 y PS Vita: Q / E). En la PS2 y la Switch, L1 = Buscar |
 | L2 / R2 | Subir / bajar rápido (RePág / AvPág) |
 | Options | Menú de la consola: Guía (Xbox 360), menú rápido (PS4 y PS Vita), Configuración (PS2), Ajustes (selector) |
 | Create | Ordenar (tecla S); en la Wii y la PS2, Amigos; en el selector, el Resumen de horas |
@@ -958,14 +976,14 @@ juegos. En el selector, **△** ordena las consolas y **Options** abre los Ajust
 | Recortar una imagen | Flechas mover · **Q / E** o la rueda cambiar el tamaño · **O** forma · **I** usar completa · Enter recortar y guardar · Esc cancelar |
 | Cualquier consola | **Clic derecho** sobre un juego, o **I** con el juego marcado: cambiar imágenes y descripción · **F3** FPS · **Ctrl + Alt + Shift + L** logro de prueba |
 | Wii | Flechas elegir canal (↓ a los botones de abajo) · RePág / AvPág páginas · ← → cambiar de canal (dentro de un canal) · Enter abrir / iniciar · ↓ logros (en el canal) · **A** amigos · **O** ordenar · Esc volver (en el menú: selector) |
-| PS2 | Flechas moverse · Enter elegir · **A** amigos · **C** configuración · **O** ordenar · Esc volver (en la Memory Card: selector) |
-| Xbox 360 | Flechas moverse · **Q / E** cambiar de pestaña · **G** la Guía · Enter seleccionar · **O** ordenar (Mis juegos) · Esc volver |
-| PS3 | ← → categorías · ↑ ↓ opciones · Enter elegir / iniciar · **O** opciones (el triángulo) · Esc volver (en la barra: selector) |
+| PS2 | Flechas moverse · Enter elegir · **A** amigos · **C** configuración · **O** ordenar · **B** buscar · Esc volver (en la Memory Card: selector) |
+| Xbox 360 | Flechas moverse · **Q / E** cambiar de pestaña · **G** la Guía · Enter seleccionar · **O** ordenar (Mis juegos) · **B** buscar · Esc volver |
+| PS3 | ← → categorías · ↑ ↓ opciones · Enter elegir / iniciar · **O** opciones (el triángulo) · **B** buscar · Esc volver (en la barra: selector) |
 | PS4 | ← → juegos · **↑** funciones · **↓** ficha del juego · Enter jugar · **P** menú rápido · **O** ordenar el inicio · **S** orden (Biblioteca) · Esc volver (en el menú principal: selector) |
-| PS Vita | Flechas entre burbujas (↑ ↓ en los bordes, la rueda o RePág / AvPág cambian de página) · Enter abrir · **O** ordenar (inicio) · **Q / E** cambiar de tarjeta · **Retroceso** cerrar la tarjeta · **P** menú rápido · **N** avisos · Esc inicio (en el inicio: selector) |
-| Switch | ← → juegos · **↓** botones redondos · Enter iniciar · **O** opciones del juego · **S** ordenar (Todo el software) · Esc volver (en el inicio: selector) |
-| Xbox One | Flechas moverse por los mosaicos · **Q / E** cambiar de página (Pins / Inicio / Tienda) · Enter elegir · **O** opciones del juego u ordenar · Esc volver (en el inicio: selector) |
-| 3DS | Flechas por la cuadrícula · Enter abrir · **O** o **X** opciones del juego · **+** o **Y** íconos más grandes · **−** íconos más chicos · Esc volver (en el menú: selector) |
+| PS Vita | Flechas entre burbujas (↑ ↓ en los bordes, la rueda o RePág / AvPág cambian de página) · Enter abrir · **O** ordenar (inicio) · **B** buscar · **Q / E** cambiar de tarjeta · **Retroceso** cerrar la tarjeta · **P** menú rápido · **N** avisos · Esc inicio (en el inicio: selector) |
+| Switch | ← → juegos · **↓** botones redondos · Enter iniciar · **O** opciones del juego · **S** ordenar (Todo el software) · **B** buscar · Esc volver (en el inicio: selector) |
+| Xbox One | Flechas moverse por los mosaicos · **Q / E** cambiar de página (Pins / Inicio / Tienda) · Enter elegir · **O** opciones del juego u ordenar · **B** buscar · Esc volver (en el inicio: selector) |
+| 3DS | Flechas por la cuadrícula · Enter abrir · **O** o **X** opciones del juego · **B** buscar · **+** o **Y** íconos más grandes · **−** íconos más chicos · Esc volver (en el menú: selector) |
 
 ---
 

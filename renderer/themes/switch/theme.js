@@ -3,6 +3,7 @@
    (se elige en Ajustes → Tema) y "Jugando a…". Se registra en window.Themes.switch. */
 (() => {
   const I = {
+    search: '<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>',
     headset: '<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/><path d="M40 40c0 4-5 6-12 6"/>',
     music: '<path d="M19 35V11l20-4v23"/><circle cx="14" cy="35" r="5.5" fill="currentColor"/><circle cx="34" cy="30" r="5.5" fill="currentColor"/>',
     bag: '<path d="M9 16h30l-3 25H12Z"/><path d="M17 16v-3a7 7 0 0 1 14 0v3"/>',
@@ -185,7 +186,7 @@
       const h = (k, t) => `<span class="sw-hint"><b>${k}</b>${t}</span>`;
       let html;
       if (s.view === 'home') html = s.inicio.selectedGame() ? h('O', 'Opciones') + h('Enter', 'Iniciar') : h('Enter', 'Abrir');
-      else if (s.view === 'library') html = h('O', 'Opciones') + h('Esc', 'Atrás') + h('Enter', 'Ver');
+      else if (s.view === 'library') html = h('B', 'Buscar') + h('O', 'Opciones') + h('Esc', 'Atrás') + h('Enter', 'Ver');
       else if (s.view === 'friends') html = h('Esc', 'Atrás') + h('Enter', 'Opciones');
       else if (s.view === 'game') html = h('Esc', 'Atrás') + h('Enter', 'Aceptar');
       else html = h('Esc', 'Atrás') + h('Enter', 'Aceptar');
@@ -213,11 +214,14 @@
     s.ventanita = ventanita(s);
 
     // ---------- Teclado ----------
+    // Buscar un juego o uno al azar (la ventanita común): O → Buscar un juego, tecla B o L
+    s.buscar = () => U.gameFinder(api, { games: () => s.games, toast: ctx.toast, open: (g) => s.ficha.open(g, s.view === 'library' ? 'library' : 'home') });
     function onKey(e) {
       const k = e.key;
       if (k === 'Enter' || k === ' ') e.preventDefault();
       if (s.view === 'playing') return s.jugando.key(k);
       if (s.ventanita.isOpen()) return s.ventanita.key(k);
+      if ((k === 'b' || k === 'B') && (s.view === 'home' || s.view === 'library')) return s.buscar();
       if (k === 'o' || k === 'O' || k === '+') {
         if (s.view === 'home' && s.inicio.selectedGame()) return s.ventanita.gameOptions(s.inicio.selectedGame());
         if (s.view === 'library' && s.software.selected()) return s.ventanita.gameOptions(s.software.selected());
@@ -1167,6 +1171,7 @@
         { icon: 'grid', label: 'Información del software', run: () => s.ficha.open(g, s.view === 'library' ? 'library' : 'home') },
         ...(g.hasAch ? [{ icon: 'trophy', label: 'Logros', run: () => s.ficha.open(g, s.view === 'library' ? 'library' : 'home', 'ach') }] : []),
         { icon: 'image', label: 'Cambiar imágenes y descripción', run: () => window.NostalHubGameEditor && window.NostalHubGameEditor.open(g.id) },
+        { icon: 'search', label: 'Buscar un juego', run: () => s.buscar() },
       ]);
     }
     function key(k) {

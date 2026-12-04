@@ -59,6 +59,7 @@ const PANTALLAS = {
   },
   ps2: {
     inicio: { pasos: [], ve: '.ps-cell, [data-game-id]' },
+    buscar: { pasos: [k('b'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     ficha: { pasos: [k('Enter')], ve: '[data-game-current]' },
     logros: { pasos: [k('Enter'), espera(1300), texto('Logros')], ve: '.pa-cell' },
     'logro-nuevo': { pasos: [k('Enter'), espera(1300), texto('Logros'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.pa-cell' },
@@ -67,13 +68,15 @@ const PANTALLAS = {
     // Con el mouse: abrir un juego, iniciarlo, volver al menú, Amigos y Configuración
     jugando: { pasos: [clic('.ps-cell[data-index="1"]'), espera(1300), texto('Iniciar')], ve: '.is-playing .ps-btn' },
     'vuelta-con-mouse': {
-      pasos: [clic('.ps-cell[data-index="1"]'), espera(1300), texto('Iniciar'), espera(600), texto('Volver al menú'), espera(1200), clic('.ps-fr-btn'), espera(600), k('Escape'), espera(700), clic('.ps-cfg-btn:not(.ps-fr-btn):not(.ps-sort-btn)')],
+      pasos: [clic('.ps-cell[data-index="1"]'), espera(1300), texto('Iniciar'), espera(600), texto('Volver al menú'), espera(1200), clic('.ps-fr-btn'), espera(600), k('Escape'), espera(700), clic('.ps-cfg-btn:not(.ps-fr-btn):not(.ps-sort-btn):not(.ps-find-btn)')],
       ve: '.pc-row.sel',
     },
   },
   x360: {
     inicio: { pasos: [], ve: '[data-act="games"]' },
+    buscar: { pasos: [clic('[data-act="search"]'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     juegos: { pasos: [clic('[data-act="games"]')], ve: '[data-game-id]' },
+    'buscar-azar': { pasos: [clic('[data-act="search"]'), espera(400), ['js', 'Math.random = () => 0.4, 1'], k('Enter'), espera(1200)], ve: '[data-dact="play"]' },
     ficha: { pasos: [clic('[data-act="games"]'), espera(900), k('Enter')], ve: '[data-dact="play"]' },
     logros: { pasos: [clic('[data-act="games"]'), espera(900), k('Enter'), espera(900), texto('Logros')], ve: '.xb-ach-cell' },
     'logro-nuevo': { pasos: [clic('[data-act="games"]'), espera(900), k('Enter'), espera(900), texto('Logros'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.xb-ach-cell' },
@@ -90,6 +93,7 @@ const PANTALLAS = {
   },
   ps3: {
     inicio: { pasos: [], ve: '.p3-row, [class*="p3-"]' },
+    buscar: { pasos: [espera(600), k('b'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     trofeos: { pasos: [k('ArrowUp', 3), espera(400), k('Enter'), espera(1200), k('Enter')], ve: '.p3-sub-list .p3-row' },
     'logro-nuevo': { pasos: [k('ArrowUp', 3), espera(400), k('Enter'), espera(1200), k('Enter'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.p3-sub-list .p3-row' },
     ajustes: { pasos: [k('ArrowLeft', 2)], ve: '[class*="p3-"]' },
@@ -132,6 +136,7 @@ const PANTALLAS = {
   vita: {
     bloqueo: { pasos: [], ve: '[class*="v-"]' },
     inicio: { pasos: [k('Enter')], ve: '.v-bub' },
+    buscar: { pasos: [k('Enter'), espera(1200), k('b'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     trofeos: { pasos: [k('Enter'), espera(1800), texto('Trofeos'), espera(2200), k('Enter')], ve: '.v-tr-row.ach' },
     'logro-nuevo': { pasos: [k('Enter'), espera(1800), texto('Trofeos'), espera(2200), k('Enter'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.v-tr-row.ach' },
     amigos: { pasos: [k('Enter'), espera(1800), texto('Amigos')], ve: '[class*="v-card"]' },
@@ -156,6 +161,7 @@ const PANTALLAS = {
   },
   switch: {
     inicio: { pasos: [], ve: '[data-game-id]' },
+    buscar: { pasos: [k('b'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     botones: { pasos: [k('ArrowDown')], ve: '.sw-rb.sel, .sw-rb.on, .sw-btns' },
     logros: { pasos: [k('ArrowDown'), k('ArrowRight', 3), k('Enter'), espera(1400), k('ArrowRight')], ve: '.sw-ach-row' },
     'logro-nuevo': { pasos: [k('ArrowDown'), k('ArrowRight', 3), k('Enter'), espera(1400), k('ArrowRight'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.sw-ach-row' },
@@ -175,6 +181,7 @@ const PANTALLAS = {
   },
   '3ds': {
     inicio: { pasos: [], ve: '.b-slot.full' },
+    buscar: { pasos: [k('b'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     logros: { pasos: [clic('[data-s="notes"]'), espera(1300), k('Enter')], ve: '.b-app .ba-row' },
     amigos: { pasos: [clic('[data-s="friends"]')], ve: '.b-app' },
     ajustes: { pasos: [clic('.b-slot[data-i="0"]'), espera(300), clic('.b-slot[data-i="0"]')], ve: '.b-app .ba-row' },
@@ -194,9 +201,11 @@ const PANTALLAS = {
   },
   xone: {
     inicio: { pasos: [], ve: '.xo-tile.main.focus' },
+    buscar: { pasos: [k('b'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     pins: { pasos: [k('q'), espera(700), k('ArrowLeft'), k('ArrowDown')], ve: '.xo-page.on[data-page="pins"] .xo-tile.focus' },
     tienda: { pasos: [k('e'), espera(700)], ve: '.xo-page.on[data-page="store"] .xo-tile.focus' },
     ficha: { pasos: [k('Enter'), espera(700)], ve: '[data-game-current] [data-g="play"].focus' },
+    'buscar-azar': { pasos: [k('b'), espera(400), ['js', 'Math.random = () => 0.4, 1'], k('Enter'), espera(900)], ve: '[data-game-current] [data-g="play"]' },
     logros: { pasos: [k('Enter'), espera(700), k('ArrowRight'), k('Enter'), espera(1300), k('ArrowDown', 2)], ve: '.xo-row.ach.focus' },
     'logro-nuevo': { pasos: [k('Enter'), espera(700), k('ArrowRight'), k('Enter'), espera(1300), k('ArrowDown', 2), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.xo-row.ach.focus' },
     'logros-juegos': { pasos: [k('ArrowRight', 2), k('Enter'), espera(800), k('ArrowDown')], ve: '.xo-row.ag.focus' },

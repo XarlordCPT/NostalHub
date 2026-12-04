@@ -832,6 +832,7 @@ body.playing .theme-ps2 .ps-big * { animation-play-state: running !important; }
 .ps-sort-btn svg { animation: none; stroke-linejoin: round; }
 .ps-sort-t { display: flex; flex-direction: column; line-height: 1.05; }
 .ps-sort-t small { font-size: 22px; font-weight: 700; opacity: 0.8; }
-.ps-sort-btn { position: absolute; right: 80px; top: 64px; z-index: 3; }
-.ps-sort-btn { transition: opacity 0.3s ease, transform 0.18s ease; }
-.ps-grid-view.away ~ .ps-sort-btn, .theme-ps2.is-playing .ps-sort-btn { opacity: 0; pointer-events: none; }
+/* Buscar y Ordenar, arriba a la derecha */
+.ps-top-btns { position: absolute; right: 80px; top: 64px; z-index: 3; display: flex; align-items: center; gap: 22px; transition: opacity 0.3s ease; }
+.ps-find-btn svg { animation: none; }
+.ps-grid-view.away ~ .ps-top-btns, .theme-ps2.is-playing .ps-top-btns { opacity: 0; pointer-events: none; }
