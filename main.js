@@ -1376,6 +1376,12 @@ ipcMain.handle('steam:achievements', async (_e, appId) => {
   // Sets de Steam (juego base y DLC): cada logro lleva el nombre de su set
   const sets = !ra && r && r.status === 'ok' ? achWatcher.setsOf(String(appId)) : null;
   if (sets && sets.size) r = { ...r, list: r.list.map((a) => (sets.has(a.id) ? { ...a, set: sets.get(a.id) } : a)) };
+  // Logros secretos: la Web API no dice qué hay que hacer; sale del archivo de Steam ("Jugando a…" lo muestra, las
+  // demás pantallas lo siguen escondiendo con achievementTexts)
+  if (!ra && r && r.status === 'ok' && r.list.some((a) => a.hidden && !a.description)) {
+    const descs = achWatcher.descriptionsOf(String(appId));
+    if (descs.size) r = { ...r, list: r.list.map((a) => (a.hidden && !a.description && descs.has(a.id) ? { ...a, description: descs.get(a.id) } : a)) };
+  }
   // Recién ganados que Steam todavía no tiene en su lista: se marcan igual
   const rec = !ra && r && r.status === 'ok' && recientes.get(String(appId));
   if (rec && rec.size) {

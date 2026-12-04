@@ -1389,6 +1389,7 @@
     let ach = null; // su lista de logros (la respuesta de getAchievements)
     let conLogros = false;
     let achTimer = null;
+    let achScroll = 0; // dónde ibas en la lista de los que faltan
     const offs = [];
     const has = (fn) => typeof api[fn] === 'function';
 
@@ -1453,13 +1454,17 @@
         party.innerHTML = grupoHtml(true);
         return;
       }
+      const antes = party.querySelector('.np-ach-list');
+      if (antes) achScroll = antes.scrollTop;
       const v = partyView(dc);
       const n = v.members ? v.members.length : 0;
       const tab = (id, icon, label, extra = '') =>
         `<button class="np-tab${npTab === id ? ' on' : ''}" data-tab="${id}">${npIcon(icon)}<span>${label}</span>${extra}</button>`;
       party.innerHTML = `<div class="np-head np-tabs">${tab('ach', 'trophy', palabraLogros())}${tab('party', 'headset', 'Grupo', n ? `<em>${n}</em>` : '')}</div>
         ${npTab === 'ach' ? logrosHtml() : grupoHtml(false)}
-        <div class="np-tabs-hint"><kbd class="np-key">Q / E</kbd><span>Cambiar</span></div>`;
+        <div class="np-tabs-hint"><kbd class="np-key">Q / E</kbd><span>Cambiar</span>${npTab === 'ach' && ach && ach.status === 'ok' ? `<kbd class="np-key" data-pad="L2 / R2">Re Pág / Av Pág</kbd><span>Bajar</span>` : ''}</div>`;
+      const lista = party.querySelector('.np-ach-list');
+      if (lista) lista.scrollTop = achScroll;
       party.querySelectorAll('[data-tab]').forEach((b) =>
         b.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1492,7 +1497,8 @@
         }`;
     }
 
-    // Cuántos lleva, los que ganó en esta partida (el más nuevo marcado) y los que le faltan que más gente tiene
+    // Cuántos lleva, los últimos 3 que ganó (los de esta partida, marcados) y todos los que le faltan, con qué hay que
+    // hacer (la descripción de Steam o RetroAchievements), en una lista con barra: primero los que más gente tiene
     function logrosHtml() {
       if (!ach) return `<div class="np-msg">Cargando…</div>`;
       if (ach.status !== 'ok') return `<div class="np-msg">${achievementMessage(ach)}</div>`;
@@ -1500,16 +1506,17 @@
       const total = list.length;
       const hechos = list.filter((a) => a.done).length;
       const pct = total ? Math.floor((hechos * 100) / total) : 0;
-      const ganados = list.filter((a) => a.done && a.unlockTime > desde).sort((a, b) => b.unlockTime - a.unlockTime);
+      const ultimos = list.filter((a) => a.done && a.unlockTime).sort((a, b) => b.unlockTime - a.unlockTime).slice(0, 3);
+      const enPartida = list.filter((a) => a.done && a.unlockTime > desde).length;
       const faltan = list.filter((a) => !a.done).sort((a, b) => (b.percent == null ? -1 : b.percent) - (a.percent == null ? -1 : a.percent));
-      const nG = Math.min(ganados.length, 3);
-      const nF = Math.max(2, 6 - Math.max(nG, 1)); // (los que no caben no se ven)
-      const fila = (a, sub, cls = '') => {
+      // Los secretos también: su nombre y qué hay que hacer (decisión de Cristóbal; en las otras pantallas siguen escondidos)
+      const queHacer = (a) => (a.hidden ? `Secreto: ${a.description || 'Steam no dice qué hay que hacer.'}` : a.description || '—');
+      const fila = (a, sub, cls = '', pct = '') => {
         const ic = a.done ? a.icon : a.iconGray || a.icon;
         return `<div class="np-ach-row${cls}${a.done ? '' : ' locked'}"><span class="np-ach-ic"${ic ? ` style="background-image:url('${escapeHtml(ic)}')"` : ''}></span>`
-          + `<span class="np-ach-tx"><b>${escapeHtml(achievementTexts(a).name)}</b><small>${escapeHtml(sub)}</small></span></div>`;
+          + `<span class="np-ach-tx"><b>${escapeHtml(a.name)}</b><small>${escapeHtml(sub)}</small></span>${pct}</div>`;
       };
-      const pctTxt = (a) => (a.percent != null ? `Lo tiene el ${Number(a.percent).toFixed(1).replace('.', ',')} %` : achievementTexts(a).description);
+      const pctTxt = (a) => (a.percent != null ? `<em class="np-ach-pct" title="Lo tiene el ${Number(a.percent).toFixed(1).replace('.', ',')} % de los jugadores">${Number(a.percent).toFixed(1).replace('.', ',')} %</em>` : '');
       const agoTxt = (a) => {
         const t = ago(a.unlockTime);
         return t.charAt(0).toUpperCase() + t.slice(1);
@@ -1517,11 +1524,12 @@
       return `<div class="np-ach">
         <div class="np-ach-prog"><b>${hechos}</b><span>de ${total}</span><em>${pct} %</em></div>
         <div class="np-ach-bar"><i style="width:${pct}%"></i></div>
-        <div class="np-ach-h"><span>Ganados en esta partida</span>${ganados.length ? `<small>${ganados.length}</small>` : ''}</div>
-        ${nG ? ganados.slice(0, nG).map((a, i) => fila(a, agoTxt(a), i === 0 ? ' new' : '')).join('') : `<div class="np-ach-none">Todavía ninguno. ¡Suerte!</div>`}
+        <div class="np-ach-h"><span>Últimos obtenidos</span>${enPartida ? `<small>${enPartida} en esta partida</small>` : ''}</div>
+        ${ultimos.length ? ultimos.map((a) => fila(a, agoTxt(a), a.unlockTime > desde ? ' new' : '')).join('') : `<div class="np-ach-none">Todavía ninguno. ¡Suerte!</div>`}
         ${
           faltan.length
-            ? `<div class="np-ach-h"><span>Te faltan</span><small>los más comunes</small></div><div class="np-ach-list">${faltan.slice(0, nF).map((a) => fila(a, pctTxt(a))).join('')}</div>`
+            ? `<div class="np-ach-h"><span>Te faltan ${faltan.length}</span><small>primero los más comunes</small></div>
+               <div class="np-ach-list">${faltan.map((a) => fila(a, queHacer(a), ' todo', pctTxt(a))).join('')}</div>`
             : `<div class="np-ach-none all">¡Los tienes todos!</div>`
         }
       </div>`;
@@ -1572,11 +1580,26 @@
       const k = e.key.toLowerCase();
       if (k === 'a') quickSheet(api, { toast });
       else if ((k === 'q' || k === 'e') && conLogros) cambiarTab();
+      else if ((e.key === 'PageUp' || e.key === 'PageDown') && listaLogros()) bajarLista(e.key === 'PageUp' ? -1 : 1);
       else return;
       e.stopImmediatePropagation();
       e.preventDefault();
     }
     window.addEventListener('keydown', onKey, true);
+    const listaLogros = () => (active && conLogros && npTab === 'ach' ? party.querySelector('.np-ach-list') : null);
+    function bajarLista(dir, px) {
+      const l = listaLogros();
+      if (l) l.scrollBy({ top: px != null ? px : dir * Math.round(l.clientHeight * 0.6), behavior: 'smooth' });
+    }
+    // La rueda en cualquier parte de "Jugando a…" mueve la lista (el stick derecho del control llega como rueda,
+    // donde esté el mouse). Encima de la lista la mueve el navegador solo.
+    function onWheel(e) {
+      const l = listaLogros();
+      if (!l || sheet || l.contains(e.target) || (e.target.closest && e.target.closest('.ms-overlay'))) return;
+      e.preventDefault();
+      bajarLista(0, e.deltaY);
+    }
+    window.addEventListener('wheel', onWheel, { passive: false });
 
     return {
       start(g = null, startedAt = 0) {
@@ -1586,6 +1609,7 @@
         game = g;
         desde = startedAt || Date.now();
         ach = null;
+        achScroll = 0;
         conLogros = !!(g && g.hasAch && has('getAchievements'));
         renderMusic();
         renderParty();
@@ -1608,6 +1632,7 @@
       dispose() {
         this.stop();
         window.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('wheel', onWheel);
         offs.forEach((off) => off && off());
         music.remove();
         party.remove();

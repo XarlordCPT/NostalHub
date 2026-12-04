@@ -726,9 +726,11 @@ En "Jugando a…", el panel de la derecha tiene dos pestañas: **Logros** (en PS
 (tu canal de Discord). Se cambia con **Q / E**, **L1 / R1** en el control o con un clic. En Logros se ve:
 
 - Cuántos llevas del juego ("21 de 31") y el porcentaje.
-- Los que ganaste **en esta partida**, el más nuevo marcado en amarillo. Al ganar uno, la lista se actualiza sola y vuelve
-  a la pestaña Logros.
-- Los que **te faltan** que más jugadores tienen (los más fáciles de sacar), con su porcentaje.
+- Los **últimos 3 que ganaste**; los de esta partida, marcados en amarillo. Al ganar uno, la lista se actualiza sola y
+  vuelve a la pestaña Logros.
+- **Todos los que te faltan**, con **qué hay que hacer** (la descripción de Steam o RetroAchievements) y cuántos jugadores
+  lo tienen; primero los más comunes (los más fáciles). Los **secretos** también, marcados con "Secreto:". La lista se baja con la rueda del
+  mouse, **Re Pág / Av Pág** o **L2 / R2** (y el stick derecho) en el control.
 
 Si el juego no tiene logros, el panel muestra solo el Grupo, como antes. NostalHub recuerda la última pestaña que elegiste.
 

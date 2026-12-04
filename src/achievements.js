@@ -181,6 +181,15 @@ class AchievementWatcher {
     return out;
   }
 
+  // Qué hay que hacer en cada logro, del mismo archivo de Steam (la Web API no lo da en los secretos):
+  // Map(nombre interno → descripción)
+  descriptionsOf(appId) {
+    const out = new Map();
+    if (!this.dir) return out;
+    for (const s of schemaOf(path.join(this.dir, `UserGameStatsSchema_${appId}.bin`), appId).values()) if (s.api && s.desc) out.set(s.api, s.desc);
+    return out;
+  }
+
   stop() {
     if (this.watcher) this.watcher.close();
     this.watcher = null;

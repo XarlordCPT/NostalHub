@@ -663,7 +663,8 @@ body.playing .theme-ps2 .ps-big * { animation-play-state: running !important; }
 .theme-ps2.is-playing .ps-name { font-size: 66px; }
 .theme-ps2 .ps-clock { display: none; }
 .theme-ps2.is-playing .ps-clock { display: flex; margin-top: 10px; font-size: 30px; color: #dfe6ff; }
-.theme-ps2.is-playing .ps-actions { margin-top: 8px; } /* (abajo van las pistas, con Ajustes rápidos) */
+.theme-ps2.is-playing .ps-actions { margin-top: 14px; } /* (abajo va Ajustes rápidos) */
+.theme-ps2.is-playing .ps-btn { min-width: 0; padding: 12px 36px; font-size: 32px; border-width: 2px; }
 .theme-ps2 .np-panel, #theme-root.theme-ps2:not(.is-playing) .np-quick-btn { display: none; }
 #theme-root.theme-ps2 .np-quick-btn { position: static; height: auto; padding: 0; gap: 14px; background: none; box-shadow: none; border-radius: 0; font-size: 40px; font-weight: 800; color: #fff; }
 #theme-root.theme-ps2 .np-quick-btn .np-ic { display: none; }

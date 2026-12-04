@@ -79,7 +79,8 @@ const PANTALLAS = {
     inicio: { pasos: [], ve: '[data-act="games"]' },
     buscar: { pasos: [clic('[data-act="search"]'), espera(400), ['js', `(() => { const i = document.querySelector('.ms-buscar input'); i.value = 'ho'; i.dispatchEvent(new Event('input')); return 1; })()`], espera(300)], ve: '.ms-buscar .ms-row.sel' },
     juegos: { pasos: [clic('[data-act="games"]')], ve: '[data-game-id]' },
-    'buscar-azar': { pasos: [clic('[data-act="search"]'), espera(400), ['js', 'Math.random = () => 0.4, 1'], k('Enter'), espera(1200)], ve: '[data-dact="play"]' },
+    // (espera a que se vaya el aviso "Juego al azar": según lo cargado que esté el PC salía o no en la captura)
+    'buscar-azar': { pasos: [clic('[data-act="search"]'), espera(400), ['js', 'Math.random = () => 0.4, 1'], k('Enter'), espera(3800)], ve: '[data-dact="play"]' },
     ficha: { pasos: [clic('[data-act="games"]'), espera(900), k('Enter')], ve: '[data-dact="play"]' },
     logros: { pasos: [clic('[data-act="games"]'), espera(900), k('Enter'), espera(900), texto('Logros')], ve: '.xb-ach-cell' },
     'logro-nuevo': { pasos: [clic('[data-act="games"]'), espera(900), k('Enter'), espera(900), texto('Logros'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.xb-ach-cell' },
@@ -245,6 +246,8 @@ for (const pantallas of Object.values(PANTALLAS)) {
   if (pantallas.jugando) pantallas['ajustes-rapidos'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-quick-btn'), espera(800)], ve: '.ms-quick .ms-row.sel' };
   // "Jugando a…": un logro recién ganado (queda arriba, marcado) y la otra pestaña del panel derecho, el Grupo
   if (pantallas.jugando) pantallas['jugando-logro'] = { pasos: [...pantallas.jugando.pasos, espera(700), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2000)], ve: '.np-party.tab-ach .np-ach-row.new' };
+  // Av Pág (R2 en el control) baja la lista de los logros que faltan
+  if (pantallas.jugando) pantallas['jugando-bajar'] = { pasos: [...pantallas.jugando.pasos, espera(700), k('PageDown'), espera(900), ['js', `(() => { const l = document.querySelector('.np-ach-list'); if (l && l.scrollTop > 0) l.dataset.bajo = '1'; return 1; })()`]], ve: '.np-ach-list[data-bajo]' };
   if (pantallas.jugando) pantallas['jugando-grupo'] = { pasos: [...pantallas.jugando.pasos, espera(700), clic('.np-tab[data-tab="party"]'), espera(500)], ve: '.np-party.has-tabs:not(.tab-ach) .np-list' };
 }
 // Pantallas que no son de una consola

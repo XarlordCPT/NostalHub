@@ -955,7 +955,7 @@
       $('.ps-label').textContent = 'Jugando a';
       $('.ps-sub').textContent = '0:00';
       renderActions([['Volver al menú', stopPlaying]]);
-      s.setHints([['Enter', 'Volver al menú']]);
+      s.setHints([]); // (el botón ya lo dice)
       document.body.classList.add('playing');
       s.view = 'playing';
       nowPlaying.start(g, res && res.startedAt); // Spotify, logros y Grupo a los lados
