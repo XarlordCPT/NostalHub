@@ -332,8 +332,9 @@
   z-index: 1;
 }
 .theme-ps2.is-playing::after { background: rgba(8, 10, 24, 0.5); }
-body.playing .theme-ps2 *:not(.np-panel),
-body.playing .theme-ps2 *::before { animation-play-state: paused !important; }
+/* (menos las ventanitas: la letra, Ajustes rápidos… entran con animación y pausadas quedaban invisibles) */
+body.playing .theme-ps2 *:not(.np-panel, .ms-overlay, .ms-overlay *),
+body.playing .theme-ps2 *:not(.ms-overlay *)::before { animation-play-state: paused !important; }
 /* El ícono grande sigue girando mientras juegas (si no, puede quedar congelado de canto) */
 body.playing .theme-ps2 .ps-big * { animation-play-state: running !important; }
 
@@ -838,5 +839,7 @@ body.playing .theme-ps2 .ps-big * { animation-play-state: running !important; }
 .ps-sort-t small { font-size: 22px; font-weight: 700; opacity: 0.8; }
 /* Buscar y Ordenar, arriba a la derecha */
 .ps-top-btns { position: absolute; right: 80px; top: 64px; z-index: 3; display: flex; align-items: center; gap: 22px; transition: opacity 0.3s ease; }
-.ps-find-btn svg { animation: none; }
+.ps-find-btn svg, .ps-lyrics-btn svg { animation: none; }
+/* La letra va debajo de Ordenar (en la misma fila no cabe: tapaba el título de la Memory Card) */
+.ps-top-btns .ps-lyrics-btn { position: absolute; right: 0; top: calc(100% + 16px); }
 .ps-grid-view.away ~ .ps-top-btns, .theme-ps2.is-playing .ps-top-btns { opacity: 0; pointer-events: none; }

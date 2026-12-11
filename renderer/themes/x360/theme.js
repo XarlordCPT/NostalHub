@@ -75,7 +75,7 @@
           <button class="sp-open" data-nav data-sp="open">Abrir Spotify</button>
         </div>
       </div>
-      <div class="sp-extra">${['shuffle', 'repeat', 'like', 'voldown', 'volup', 'device', 'queue'].map((id) => `<button class="sp-x" data-nav data-mx="${id}"></button>`).join('')}</div>
+      <div class="sp-extra">${['shuffle', 'repeat', 'like', 'voldown', 'volup', 'device', 'queue', 'lyrics'].map((id) => `<button class="sp-x" data-nav data-mx="${id}"></button>`).join('')}</div>
     </div>
 
     <button class="xb-tile row r0" data-nav data-act="recent">${icon('clock')}<span class="xb-label">Recientes</span></button>
@@ -832,14 +832,19 @@
       else if (k === 'o' || k === 'O') nextSort();
       else if (k === 'Escape' || k === 'Backspace') s.back();
     }
-    // Llegó la lista de juegos de nuevo: se mantiene marcado el mismo
+    // Llegó la lista de juegos de nuevo (por ejemplo, al terminar de jugar): se vuelve a ordenar, así el que jugaste
+    // queda primero en Recientes, y se mantiene marcado el mismo. Antes quedaba el orden viejo hasta salir y volver a entrar.
     function gamesChanged() {
-      if (s.view !== 'shelf') return;
+      if (!shelfList.length) return; // (todavía no se abre)
       const keepId = shelfList[shelfSel] && shelfList[shelfSel].id;
-      shelfList = shelfList.map((g) => s.games.find((x) => x.id === g.id) || g);
+      const antes = shelfList.map((g) => g.id).join();
+      const nueva = shelfGames(shelfMode);
+      if (!nueva.length) return;
+      shelfList = nueva;
       const idx = shelfList.findIndex((g) => g.id === keepId);
-      if (idx >= 0) shelfSel = idx;
-      layoutShelf(false);
+      shelfSel = idx >= 0 ? idx : Math.min(shelfSel, shelfList.length - 1);
+      if (shelfList.map((g) => g.id).join() !== antes) renderShelf();
+      else layoutShelf(false);
     }
     return { key, gamesChanged, open: openShelf, showAgain: showShelfAgain, render: renderShelf };
   }

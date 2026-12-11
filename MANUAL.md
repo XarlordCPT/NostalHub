@@ -411,18 +411,21 @@ la música esté en pausa):
 - **Me gusta** (el corazón), **volumen** de Spotify y **dispositivo** (pasar la música al PC, al teléfono o a un
   parlante). Si suena en el teléfono, también se ve y se controla desde aquí.
 
-**Letra de la canción**: mientras juegas, en el panel de la música, el botón del **micrófono** abre la letra en una
-ventana al medio de la pantalla, con los colores de esa consola. Si la letra viene sincronizada, se marca la línea que se
+**Letra de la canción**: el botón del **micrófono** (o la opción **Letra**) abre la letra en una ventana al medio de la
+pantalla, con los colores de esa consola. Está en el panel de la música de "Jugando a…" y también sin jugar: en la música de
+cada consola (Wii, Xbox 360, PS4, PS Vita, Switch, 3DS y Xbox One: un botón más junto a aleatorio, repetir…; PS3: la fila
+**Letra** de la columna Música) y en la PS2, que no tiene sección de música, con el botón **Letra** de arriba (tecla **L**,
+o **R1** en el control). Si la letra viene sincronizada, se marca la línea que se
 está cantando y la ventana la va siguiendo sola (con ↑ ↓ o la rueda miras el resto; a los 4 s vuelve a la línea actual).
 Si cambias de canción, se carga la nueva. Esc la cierra. La letra sale de **LRCLIB** (lrclib.net, gratis): NostalHub le
 manda solo el nombre de la canción, el artista y la duración. Si no la tiene, dice "No hay letra para esta canción"; las
 instrumentales lo dicen; sin internet, "No se pudo cargar la letra". Sin Spotify conectado la letra sale completa, sin
 marcar la línea (para eso hace falta saber en qué segundo va la canción).
 
-**Barra de música encima del juego**: mientras estás en "Jugando a…", arriba de la pantalla del juego (la misma de los
-avisos de logros) sale una barra con la canción, el artista, el minuto, la canción que viene y un ecualizador, con el
+**Barra de música encima del juego**: arriba de la pantalla del juego (la misma de los avisos de logros) sale una barra con la canción, el artista, el minuto, la canción que viene y un ecualizador, con el
 estilo de la última consola que elegiste. Aparece unos segundos cuando empieza el juego, cuando cambia la canción y cuando
-aprietas un atajo; después se esconde sola. Funciona en juegos en **ventana sin bordes** (en pantalla completa exclusiva
+aprietas un atajo; después se esconde sola. Por defecto sale **siempre**, también sin jugar (encima de lo que estés viendo
+en esa pantalla); si la quieres solo mientras juegas, en sus opciones: *Cuándo sale → Solo al jugar*. Funciona en juegos en **ventana sin bordes** (en pantalla completa exclusiva
 Windows no deja dibujar nada encima). Los clics pasan al juego: se maneja con atajos, que funcionan con el juego abierto:
 
 | Atajo (por defecto) | Qué hace |
@@ -433,11 +436,12 @@ Windows no deja dibujar nada encima). Los clics pasan al juego: se maneja con at
 | Ctrl + Alt + → / ← | Canción siguiente / anterior |
 | Ctrl + Alt + ↑ | Me gusta (con Spotify conectado) |
 
-En **Ajustes → Sonido**: *Barra de música al jugar* (apagarla) y *Opciones de la barra de música*, una ventanita con:
-**Lugar** (arriba o abajo, a la izquierda, al centro o a la derecha) y **Tamaño** (chica, normal o grande), que se cambian
+En **Ajustes → Sonido**: *Barra de música* (apagarla) y *Opciones de la barra de música*, una ventanita con: **Cuándo
+sale** (Siempre o Solo al jugar), **Lugar** (arriba o abajo, a la izquierda, al centro o a la derecha) y **Tamaño** (chica, normal o grande), que se cambian
 con ← → y la barra aparece un momento donde va a quedar; **Moverla a mano** (aparece en la pantalla del juego: arrástrala
 con el mouse o muévela con las flechas; Enter la deja ahí y Esc deshace) y **Atajos** (eliges uno, Enter, y aprietas la
-combinación nueva, con Ctrl o Alt; Supr vuelve al de por defecto). Los atajos solo se usan mientras juegas. Si otro programa
+combinación nueva, con Ctrl o Alt; Supr vuelve al de por defecto). Los atajos se usan mientras la barra está encendida
+(con *Solo al jugar*, solo mientras juegas). Si otro programa
 ya usa uno (por ejemplo, Claude usa Ctrl + Alt + Espacio), en Atajos sale en rojo con "Lo usa otro programa" y NostalHub no
 te deja elegir uno ocupado.
 

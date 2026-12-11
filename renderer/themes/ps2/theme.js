@@ -19,6 +19,10 @@
   <div class="ps-scroll down" hidden></div>
 </section>
 <div class="ps-top-btns">
+<button class="ps-cfg-btn ps-lyrics-btn" title="La letra de la canción que suena (tecla L)">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14"/></svg>
+  <span class="ps-key">L</span><b>Letra</b>
+</button>
 <button class="ps-cfg-btn ps-find-btn" title="Buscar un juego o elegir uno al azar (tecla B)">
   <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/></svg>
   <span class="ps-key">B</span><b>Buscar</b>
@@ -189,14 +193,18 @@
     frame() {
       this.raf = 0;
       if (!this.handles.size || !this.renderer) return;
+      // Mientras juegas solo se dibuja el ícono grande de "Jugando a…", a 30 cuadros por segundo (antes se paraba todo y
+      // el ícono quedaba congelado de canto)
       const paused = document.body.classList.contains('playing');
+      this.odd = !this.odd;
       const t = (performance.now() - this.start) / 1000;
       for (const h of [...this.handles]) {
         if (!h.canvas.isConnected) {
           this.dispose(h);
           continue;
         }
-        if (paused || h.canvas.closest('.away, [hidden]')) continue;
+        if (paused && (this.odd || !h.canvas.closest('.ps-big'))) continue;
+        if (h.canvas.closest('.away, [hidden]')) continue;
         // Los que están fuera de la pantalla (filas de más abajo) no se dibujan
         const box = h.canvas.getBoundingClientRect();
         if (box.bottom < 0 || box.top > window.innerHeight || box.width === 0) continue;
@@ -609,6 +617,8 @@
     // Buscar un juego o uno al azar (la ventanita común): botón de arriba, tecla B o L1
     s.buscar = () => s.view === 'grid' && U.gameFinder(api, { games: () => s.games, toast: ctx.toast, open: (g) => s.juegos.abrir(g) });
     s.$('.ps-find-btn').addEventListener('click', () => s.buscar());
+    // La letra de la canción que suena (la PS2 no tiene sección de música): botón de arriba, tecla L o R1
+    s.$('.ps-lyrics-btn').addEventListener('click', () => s.view === 'grid' && U.lyricsSheet(api));
 
     // ---------- Datos ----------
     s.setHints([['Enter', 'Entrar'], ['Esc', 'Consolas']]);
@@ -768,6 +778,7 @@
       else if (e.key === 'c' || e.key === 'C') s.config.open();
       else if (e.key === 'o' || e.key === 'O') nextSort();
       else if (e.key === 'b' || e.key === 'B') s.buscar();
+      else if (e.key === 'l' || e.key === 'L') U.lyricsSheet(s.api);
       else if (e.key === 'a' || e.key === 'A') s.amigos.open();
       else if (e.key === 'Escape') ctx.openSelector();
     }

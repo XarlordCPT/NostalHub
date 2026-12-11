@@ -79,3 +79,33 @@ test('la barra choca con el aviso de logro solo si quedan en el mismo lugar', ()
   assert.equal(barra.chocaCon('center', { pos: 'free', free: { x: 0.5, y: 0.05 } }), true);
   assert.equal(barra.chocaCon('center', { pos: 'free', free: { x: 0.5, y: 0.8 } }), false);
 });
+
+test('cuándo sale: "Siempre" la enciende al abrir y sigue al terminar de jugar; "Solo al jugar", solo mientras juegas', async () => {
+  const config = { data: {}, save() {} };
+  let mirando = 0; // la música se mantiene al día mientras la barra está encendida
+  barra.registrar({ config, dir: __dirname, spotify: { view: () => ({}), watch: (on) => (mirando += on ? 1 : -1) }, pickDisplay: () => null, send() {}, anotar() {}, mostrarVentana() {} });
+  const get = handlers.get('musicbar:get');
+  const set = handlers.get('musicbar:set');
+  assert.equal(get().when, 'siempre', 'por defecto, siempre');
+  barra.iniciar();
+  assert.equal(mirando, 1, 'encendida desde que abre');
+  barra.activar();
+  barra.desactivar();
+  assert.equal(mirando, 1, 'jugar y terminar no la apaga');
+  set(null, 'when', 'jugando');
+  assert.equal(config.data.musicBar.when, 'jugando');
+  assert.equal(mirando, 0, 'solo al jugar: se apaga');
+  barra.activar();
+  assert.equal(mirando, 1, 'al jugar se enciende');
+  barra.desactivar();
+  assert.equal(mirando, 0);
+  set(null, 'when', 'nunca'); // no existe: no cambia
+  assert.equal(get().when, 'jugando');
+  set(null, 'when', 'siempre');
+  assert.equal(mirando, 1);
+  barra.opciones()[0].set(false); // el interruptor la apaga del todo
+  assert.equal(mirando, 0);
+  barra.opciones()[0].set(true);
+  assert.equal(mirando, 1);
+  set(null, 'when', 'jugando'); // (que no quede encendida para las otras pruebas)
+});

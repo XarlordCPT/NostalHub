@@ -809,6 +809,7 @@ void main(){
           },
         ];
         if (v.next) list.push({ svg: U.npIcon('next'), title: `Siguiente: ${v.next.title}`, sub: v.next.artist, run: () => ps.musica.cmd('next') });
+        if (v.on && v.title) list.push({ svg: U.npIcon('lyrics'), title: 'Letra', sub: 'La letra de la canción que suena', run: () => U.lyricsSheet(ps.api) });
         if (v.on) list.push({ icon: 'gear', title: 'Opciones de música', sub: v.api ? 'Pista, orden, repetir, me gusta, volumen, dispositivo y cola' : `Pista anterior, siguiente y abrir ${v.app}`, run: () => ps.sub.open(ps.musica.level()) });
         else if (v.appId !== 'auto') list.push({ icon: 'open', title: `Abrir ${v.app}`, run: () => ps.musica.cmd('open') });
         if (v.appId === 'spotify' && !v.api) list.push({ svg: U.npIcon('queue'), title: 'Conectar Spotify (debes tener Premium)', sub: 'Para ver la cola, la barra de la canción, aleatorio, repetir y más', run: () => call('open', 'setup-spotify') });

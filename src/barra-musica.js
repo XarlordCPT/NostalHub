@@ -1,10 +1,10 @@
-// Barra de música encima del juego (solo mientras estás en "Jugando a…"): la canción que suena, el minuto, la que viene y,
+// Barra de música encima del juego (o siempre, encima de lo que estés viendo: config.musicBar.when): la canción que suena, el minuto, la que viene y,
 // si quieres, la línea de la letra que se está cantando. Con el estilo de la última consola elegida, como el aviso de logros.
 //
 // Es una ventanita transparente, siempre encima y que deja pasar los clics (como src/overlay.js): sale encima de los juegos
 // en "ventana sin bordes", no de la pantalla completa exclusiva. Aparece unos segundos cuando cambia la canción o aprietas
-// un atajo y se esconde sola; con el atajo de mostrar queda fija. Los atajos se registran en Windows solo mientras juegas
-// (así funcionan dentro del juego y no le quitan esas teclas a nadie el resto del tiempo).
+// un atajo y se esconde sola; con el atajo de mostrar queda fija. Los atajos se registran en Windows mientras la barra está
+// encendida: siempre, o con "Solo al jugar" solo mientras juegas (así no le quitan esas teclas a nadie el resto del tiempo).
 // La página es renderer/barra/ (su puente: barra-preload.js). La letra la busca con el mismo canal de la ventana de la
 // letra (music:lyrics, src/letras.js).
 
@@ -26,6 +26,11 @@ const POSICIONES = [
   ['bc', 'Abajo al centro'],
   ['br', 'Abajo a la derecha'],
   ['free', 'Donde la dejaste al moverla'],
+];
+// Cuándo sale (config.musicBar.when)
+const CUANDO = [
+  ['siempre', 'Siempre'],
+  ['jugando', 'Solo al jugar'],
 ];
 // Tamaños (se multiplica la escala de la pantalla)
 const TAMANOS = [
@@ -104,7 +109,8 @@ function forma(pos, free) {
 let nh = null; // lo que pasa main.js (registrar)
 let win = null;
 let ready = null;
-let active = false; // estás en "Jugando a…"
+let active = false; // la barra está encendida (siempre, o mientras juegas)
+let jugando = false; // estás en "Jugando a…"
 let moving = null; // { before } mientras la mueves
 let shown = false;
 let hideTimer = null;
@@ -130,6 +136,7 @@ const cfg = () => {
   return c.musicBar;
 };
 const enabled = () => cfg().on !== false;
+const siempre = () => cfg().when !== 'jugando';
 const estilo = () => (ESTILOS.includes(nh.config.data.lastConsole) ? nh.config.data.lastConsole : 'x360');
 
 function ensure() {
@@ -332,21 +339,38 @@ function texto(acc) {
   return String(acc).split('+').map((p) => N[p] || p).join(' + ');
 }
 
-// ---------- "Jugando a…": empieza y termina ----------
+// ---------- Encendida o apagada ----------
+// Encendida = la música se mantiene al día y los atajos están registrados. Con "Siempre", desde que abre NostalHub;
+// con "Solo al jugar", mientras estás en "Jugando a…".
+function actualizar() {
+  const debe = enabled() && (jugando || siempre());
+  if (debe && !active) {
+    active = true;
+    songKey = '';
+    nh.spotify.watch(true);
+    registrarAtajos();
+    // Se muestra apenas se sepa qué suena (musica(), abajo); si no suena nada, no aparece
+  } else if (!debe && active) {
+    active = false;
+    nh.spotify.watch(false);
+    soltarAtajos();
+    conceal(true);
+  }
+}
+// Al abrir NostalHub (después de app.whenReady: los atajos de Windows no se pueden registrar antes)
+function iniciar() {
+  actualizar();
+}
+// "Jugando a…": empieza y termina
 function activar() {
-  if (active) return;
-  active = true;
-  songKey = '';
-  nh.spotify.watch(true); // que la música se mantenga al día mientras juegas
-  if (enabled()) registrarAtajos();
-  // Se muestra apenas se sepa qué suena (musica(), abajo); si no suena nada, no aparece
+  jugando = true;
+  songKey = ''; // al empezar a jugar se muestra la canción que suena, aunque la barra ya estuviera encendida
+  actualizar();
 }
 function desactivar() {
-  if (!active) return;
-  active = false;
-  nh.spotify.watch(false);
-  soltarAtajos();
-  conceal(true);
+  if (!jugando) return;
+  jugando = false;
+  actualizar();
 }
 
 // Llega el estado de la música (lo llama main.js en cada cambio): otra canción → se muestra un rato
@@ -415,14 +439,19 @@ function registrar(o) {
   const estado = () => {
     const c = cfg();
     const positions = POSICIONES.filter(([id]) => id !== 'free' || c.free).map(([id, label]) => ({ id, label }));
-    return { on: enabled(), pos: positions.some((x) => x.id === c.pos) ? c.pos : 'tc', positions, size: TAMANOS.some(([id]) => id === c.size) ? c.size : 'm', sizes: TAMANOS.map(([id, label]) => ({ id, label })) };
+    return { on: enabled(), when: siempre() ? 'siempre' : 'jugando', whens: CUANDO.map(([id, label]) => ({ id, label })), pos: positions.some((x) => x.id === c.pos) ? c.pos : 'tc', positions, size: TAMANOS.some(([id]) => id === c.size) ? c.size : 'm', sizes: TAMANOS.map(([id, label]) => ({ id, label })) };
   };
   ipcMain.handle('musicbar:get', () => estado());
   ipcMain.handle('musicbar:set', (_e, key, value) => {
     const c = cfg();
     if (key === 'pos' && POSICIONES.some(([id]) => id === value) && (value !== 'free' || c.free)) c.pos = value;
     else if (key === 'size' && TAMANOS.some(([id]) => id === value)) c.size = value;
-    else return estado();
+    else if (key === 'when' && CUANDO.some(([id]) => id === value)) {
+      c.when = value;
+      nh.config.save();
+      actualizar();
+      return estado();
+    } else return estado();
     nh.config.save();
     vistaPrevia().catch((e) => nh.anotar('barra de música', e));
     return estado();
@@ -457,18 +486,17 @@ function opciones() {
     {
       id: 'musicBar',
       type: 'toggle',
-      label: 'Barra de música al jugar',
-      desc: 'Sale encima del juego al cambiar de canción o al apretar un atajo (en juegos en ventana sin bordes).',
+      label: 'Barra de música',
+      desc: 'Sale encima del juego (o de lo que estés viendo) al cambiar de canción o al apretar un atajo.',
       value: enabled(),
       set: (v) => {
         c().on = !!v;
         nh.config.save();
-        if (!active) return;
-        if (v) (registrarAtajos(), reveal());
-        else (soltarAtajos(), conceal(true));
+        actualizar();
+        if (v && active) reveal();
       },
     },
-    { id: 'musicbar', type: 'action', label: 'Opciones de la barra de música', desc: 'Lugar, tamaño, moverla a mano y sus atajos.', closes: true, run: () => (nh.mostrarVentana(), nh.send('shell:musicbar')) },
+    { id: 'musicbar', type: 'action', label: 'Opciones de la barra de música', desc: 'Cuándo sale, lugar, tamaño, moverla a mano y sus atajos.', closes: true, run: () => (nh.mostrarVentana(), nh.send('shell:musicbar')) },
   ];
 }
 
@@ -478,4 +506,4 @@ function destroy() {
   win = null;
 }
 
-module.exports = { registrar, activar, desactivar, musica, opciones, destroy, tapar, chocaCon, atajoValido, atajos, lugar, fraccion, forma, texto, escala, POR_DEFECTO, ACCIONES, POSICIONES, TAMANOS };
+module.exports = { registrar, iniciar, activar, desactivar, musica, opciones, destroy, tapar, chocaCon, atajoValido, atajos, lugar, fraccion, forma, texto, escala, POR_DEFECTO, ACCIONES, POSICIONES, TAMANOS, CUANDO };

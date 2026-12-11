@@ -453,9 +453,11 @@
   function nextText(v) {
     return v && v.next ? `${v.next.title}${v.next.artist ? ` — ${v.next.artist}` : ''}` : '';
   }
-  // Botones extra (solo con Spotify conectado): { id, icon, label, value, on }
+  // Botones extra (con Spotify conectado; la letra, con cualquier canción sonando): { id, icon, label, value, on }
   function musicActions(v) {
-    if (!v || !v.api) return [];
+    if (!v) return [];
+    const letra = v.on && v.title ? [{ id: 'lyrics', icon: 'lyrics', label: 'Letra', value: '' }] : [];
+    if (!v.api) return letra;
     const yt = v.appId === 'youtube';
     const out = [
       { id: 'shuffle', icon: v.shuffle === 'smart' ? 'smart' : 'shuffle', label: 'Orden', value: SHUFFLE_LABEL[v.shuffle], on: v.shuffle !== 'off' },
@@ -464,7 +466,7 @@
     ];
     if (v.canVolume) out.push({ id: 'voldown', icon: 'volDown', label: 'Bajar volumen', value: `${v.volume} %` }, { id: 'volup', icon: 'volUp', label: 'Subir volumen', value: `${v.volume} %` });
     if (!yt) out.push({ id: 'device', icon: 'device', label: 'Dispositivo', value: v.device || '—' });
-    out.push({ id: 'queue', icon: 'queue', label: 'Cola de reproducción', value: v.queue.length ? `${v.queue.length}` : '' }, yt ? { id: 'addqueue', icon: 'plus', label: 'Agregar a la cola', value: '' } : { id: 'playlists', icon: 'playlist', label: 'Playlists', value: '' });
+    out.push({ id: 'queue', icon: 'queue', label: 'Cola de reproducción', value: v.queue.length ? `${v.queue.length}` : '' }, yt ? { id: 'addqueue', icon: 'plus', label: 'Agregar a la cola', value: '' } : { id: 'playlists', icon: 'playlist', label: 'Playlists', value: '' }, ...letra);
     return out;
   }
   // Hace lo de un botón extra. toast: para avisar (por ejemplo, el aleatorio inteligente).
@@ -1147,6 +1149,7 @@
     let closed = false;
     const label = (arr, id) => (arr.find((x) => x.id === id) || {}).label || '';
     const rows = () => [
+      ...(st.whens ? [{ id: 'when', title: 'Cuándo sale', sub: 'Siempre (encima de lo que estés viendo) o solo mientras juegas', value: label(st.whens, st.when), list: st.whens, cur: st.when }] : []),
       { id: 'pos', title: 'Lugar', sub: 'Arriba o abajo, a la izquierda, al centro o a la derecha', value: label(st.positions, st.pos), list: st.positions, cur: st.pos },
       { id: 'size', title: 'Tamaño', sub: 'Chica, normal o grande', value: label(st.sizes, st.size), list: st.sizes, cur: st.size },
       { id: 'move', title: 'Moverla a mano', sub: 'Aparece en la pantalla del juego: arrástrala o muévela con las flechas', run: () => (close(), typeof api.musicBarMove === 'function' && api.musicBarMove()) },

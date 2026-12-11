@@ -1215,7 +1215,7 @@
       const v = U.spotifyView(st);
       const acts = U.musicActions(v);
       main.innerHTML = `
-        <div class="v-mu${acts.length ? ' has-api' : ''}">
+        <div class="v-mu${v.api ? ' has-api' : ''}">
           <div class="v-mu-disc${v.playing ? ' spin' : ''}"><div class="v-mu-cover"${v.cover ? ` style="background-image:url('${esc(v.cover)}')"` : ''}>${v.cover ? '' : icon('music')}</div></div>
           <div class="v-mu-info">
             <div class="v-mu-state">${v.on ? `${v.playing ? 'Reproduciendo' : 'En pausa'}${v.device && v.deviceType !== 'Computer' ? ` · en ${esc(v.device)}` : ''}` : esc(v.app)}</div>

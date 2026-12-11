@@ -322,7 +322,7 @@ const overlay = new Overlay({
   onShow: (pos) => barraMusica.tapar(true, pos),
   onHide: () => barraMusica.tapar(false),
 });
-// Barra de música encima del juego (src/barra-musica.js): en la misma pantalla que los logros, solo en "Jugando a…"
+// Barra de música encima del juego (src/barra-musica.js): en la misma pantalla que los logros, siempre o solo en "Jugando a…"
 barraMusica.registrar({ dir: __dirname, config, spotify, pickDisplay: achievementDisplay, send: (...a) => send(...a), anotar, mostrarVentana: () => showWindow() });
 const ACH_STYLES = ['x360', 'ps3', 'ps4', 'vita', 'wii', 'ps2', 'switch', '3ds', 'xone']; // las que tienen aviso propio (ver renderer/overlay)
 const PLAYSTATION = ['ps3', 'ps4', 'vita'];
@@ -1692,6 +1692,7 @@ app.whenReady().then(async () => {
 
   createWindow();
   createTray();
+  barraMusica.iniciar(); // con "Siempre", la barra de música queda encendida desde ya (sus atajos también)
   applyAutoStart();
   if (config.broken) win.webContents.once('did-finish-load', () => setTimeout(warnBrokenConfig, 1500));
   // Recién actualizada: las novedades de esta versión (las notas de su Release en GitHub)

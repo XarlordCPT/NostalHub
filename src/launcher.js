@@ -18,6 +18,11 @@ const STORE_APPS = /^(epicgameslauncher|steam|galaxyclient|battle\.net|eadesktop
 // El aviso de "terminó" nunca llega antes de esto: así no se pierde durante la animación de abrir el juego
 // (si llegaba en medio, la pantalla "Jugando" quedaba pegada)
 const MIN_PLAY_MS = 4000;
+// Fortnite a veces se queda pegado al cerrarse: la ventana se va, pero el programa sigue abierto (sin ventana) para siempre
+// y las horas seguían contando. Por eso en los accesos directos se revisa cada tanto si el juego todavía tiene ventana: si
+// la tuvo y lleva este rato sin ella, se da por cerrado.
+const VENTANA_CADA_MS = 30 * 1000;
+const FANTASMA_MS = 2 * 60 * 1000;
 
 // Los programas abiertos ahora (en minúscula), o null si no se pudo saber
 function runningPrograms() {
@@ -28,12 +33,29 @@ function runningPrograms() {
     });
   });
 }
+// Los programas que tienen una ventana a la vista ("juego.exe", en minúscula), o null si no se pudo saber.
+// (tasklist /v también lo dice, pero con un programa pegado tarda casi un minuto)
+function programsWithWindow() {
+  return new Promise((resolve) => {
+    const cmd = 'Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName }';
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { windowsHide: true, timeout: 20000 }, (err, out) => {
+      if (err) return resolve(null);
+      resolve(new Set(String(out).split(/\r?\n/).map((n) => n.trim().toLowerCase()).filter(Boolean).map((n) => `${n}.exe`)));
+    });
+  });
+}
 const anyOf = (abiertos, nombres) => nombres.some((n) => abiertos.has(n.toLowerCase()));
 
 class Launcher {
   constructor(onEnded) {
     this.onEnded = onEnded; // (gameId, reason) => void
     this.session = null;
+    // (las pruebas cambian estos)
+    this.programas = runningPrograms;
+    this.ventanas = programsWithWindow;
+    this.pollMs = POLL_MS;
+    this.ventanaCadaMs = VENTANA_CADA_MS;
+    this.fantasmaMs = FANTASMA_MS;
   }
 
   async launch(game, extraArgs = []) {
@@ -100,13 +122,13 @@ class Launcher {
         // Acceso directo a un .exe: se vigila ese programa para volver solo al menú cuando se cierre
         const exe = this.shortcutExe(game.target);
         if (exe) {
-          this.watchProcess(game, [path.basename(exe)]);
+          this.watchProcess(game, [path.basename(exe)], STEAM_START_TIMEOUT_MS, 0, null, true);
           return { ok: true, tracking: true };
         }
         // Acceso directo de otro launcher (.url de Epic): se vigilan los programas de la carpeta del juego
         const programs = this.urlShortcutPrograms(game.target);
         if (!programs) return { ok: true, tracking: false };
-        this.watchProcess(game, programs, LAUNCHER_START_TIMEOUT_MS, HANDOFF_MS);
+        this.watchProcess(game, programs, LAUNCHER_START_TIMEOUT_MS, HANDOFF_MS, null, true);
         return { ok: true, tracking: true };
       }
     }
@@ -158,25 +180,43 @@ class Launcher {
   // Si no aparece en 3 minutos (o el tiempo que se pida) se deja de vigilar (queda el botón "Volver al menú").
   // playNames: las horas cuentan solo mientras alguno de estos está abierto (League of Legends: la partida, no el
   // cliente). Sin playNames, cuentan todo el rato que el juego está abierto.
-  watchProcess(game, exeNames, startTimeout = STEAM_START_TIMEOUT_MS, handoffMs = 0, playNames = null) {
+  // ventana: si el juego tuvo ventana y lleva FANTASMA_MS sin ella, se da por cerrado (se quedó pegado al cerrarse).
+  watchProcess(game, exeNames, startTimeout = STEAM_START_TIMEOUT_MS, handoffMs = 0, playNames = null, ventana = false) {
     let seenRunning = false;
     let checking = false;
     let lastSeen = 0;
+    let revisada = 0; // la última vez que se revisó la ventana
+    let conVentana = 0; // la última vez que tenía ventana (0: todavía no la tiene)
+    const fantasma = async () => {
+      if (!ventana || Date.now() - revisada < this.ventanaCadaMs) return false;
+      revisada = Date.now();
+      const ventanas = await this.ventanas();
+      if (!ventanas) return false; // no se pudo saber: sigue como antes
+      if (anyOf(ventanas, exeNames)) conVentana = Date.now();
+      return conVentana > 0 && Date.now() - conVentana >= this.fantasmaMs;
+    };
     const timer = setInterval(async () => {
       if (checking) return;
       checking = true;
-      const abiertos = await runningPrograms();
-      checking = false;
-      if (!this.session || this.session.timer !== timer) return;
-      const running = abiertos ? anyOf(abiertos, exeNames) : null; // null: no se pudo saber
-      if (running) {
-        seenRunning = this.session.open = true; // open: el juego ya se abrió (Riot deja de reintentar "Jugar")
-        this.session.seen = playNames ? anyOf(abiertos, playNames) : true;
-        lastSeen = Date.now();
-      } else if (running === false && seenRunning) {
-        if (Date.now() - lastSeen >= handoffMs) this.end(game.id, 'exited');
-      } else if (!seenRunning && Date.now() - this.startedAt > startTimeout) this.stopWatching();
-    }, POLL_MS);
+      try {
+        const abiertos = await this.programas();
+        if (!this.session || this.session.timer !== timer) return;
+        const running = abiertos ? anyOf(abiertos, exeNames) : null; // null: no se pudo saber
+        if (running) {
+          if (await fantasma()) {
+            if (this.session && this.session.timer === timer) this.end(game.id, 'exited');
+            return;
+          }
+          seenRunning = this.session.open = true; // open: el juego ya se abrió (Riot deja de reintentar "Jugar")
+          this.session.seen = playNames ? anyOf(abiertos, playNames) : true;
+          lastSeen = Date.now();
+        } else if (running === false && seenRunning) {
+          if (Date.now() - lastSeen >= handoffMs) this.end(game.id, 'exited');
+        } else if (!seenRunning && Date.now() - this.startedAt > startTimeout) this.stopWatching();
+      } finally {
+        checking = false;
+      }
+    }, this.pollMs);
     this.session = { gameId: game.id, timer };
   }
 

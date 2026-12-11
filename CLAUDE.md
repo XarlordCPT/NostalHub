@@ -100,10 +100,11 @@ src/letras.js           Letra de la canción desde LRCLIB (sin clave): get exact
                         prefiere la sincronizada), parseLrc. Canal music:lyrics → api.getLyrics. En el renderer:
                         U.lyricsSheet (la misma ventanita .ms-overlay de la cola, con los colores --ms-… de cada consola),
                         botón 'lyrics' (micrófono) del panel de "Jugando a…" (nowPlaying)
-src/barra-musica.js     Barra de música encima del juego, solo en "Jugando a…" (activar al lanzar, desactivar al terminar
-                        o al "Volver al menú"): ventanita transparente que deja pasar los clics (como overlay.js), estilo de
+src/barra-musica.js     Barra de música encima del juego: siempre (por defecto, desde iniciar() en app.whenReady) o solo en
+                        "Jugando a…" (config.musicBar.when: 'siempre' | 'jugando'; activar al lanzar, desactivar al terminar
+                        o al "Volver al menú"; actualizar() la enciende o apaga): ventanita transparente que deja pasar los clics (como overlay.js), estilo de
                         la última consola (ESTILOS), se muestra 6 s al cambiar de canción o con un atajo; atajos globales
-                        (globalShortcut) solo mientras juegas; lugar (6 fijos o 'free' en fracciones de la pantalla, "Mover
+                        (globalShortcut) mientras está encendida; lugar (6 fijos o 'free' en fracciones de la pantalla, "Mover
                         la barra"), config.musicBar. Página: renderer/barra/ (barra.css: .b-<consola>), puente barra-preload.js.
                         En Ajustes son solo 2 opciones (el interruptor y "Opciones de la barra de música" → U.musicBarSheet:
                         lugar y tamaño con vista previa, moverla, y U.hotkeysSheet para los atajos). Los atajos se prueban
@@ -331,6 +332,10 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
   PC suspendido: corta la sesión.
 - Los juegos de Epic pasan por varios programas (Fortnite: Bootstrapper → Launcher → Client): por eso se vigilan todos los de
   la carpeta, con 15 s de margen (`HANDOFF_MS`) antes de dar el juego por cerrado.
+- Fortnite a veces se queda pegado al cerrarse ("LogExit: Preparing to exit" y nada más): sin ventana, abierto para siempre,
+  y las horas seguían contando (pasó: 2 h de más). En los accesos directos (`.url` y `.lnk`) `watchProcess(…, ventana)` revisa
+  cada 30 s si algún programa del juego tiene ventana (`programsWithWindow`, PowerShell `MainWindowHandle`); si la tuvo y lleva
+  2 min sin ella, el juego terminó. No uses `tasklist /v`: con un programa pegado tarda casi un minuto.
 - Sets de logros: Steam los guarda en `UserGameStatsSchema_<juego>.bin` (`groups` + `groupid` en cada logro; los del juego base
   no traen grupo) → `achWatcher.setsOf`. En RetroAchievements los subsets son otros juegos ("<juego> [Subset - Nombre]", a veces
   "A | B [Subset - …]") y se buscan por nombre en la lista de la consola (`retro.subsets`; `parentOf` lleva un subset a su
@@ -371,6 +376,12 @@ descripción), `cache\` (arte descargado, `spotify.log`, `discord.log`) y las cl
 - Toda pantalla tiene que poder usarse solo con flechas + Enter + Esc (el control llega así). Filas de botones
   horizontales se mueven con ← → (ver `moveQmSub` en la PS4), no con ↑ ↓.
 - Con Steam abierto, el DualSense queda en modo 0x31 y la Gamepad API no lo ve: por eso `gamepad.js` lo lee por HID.
+- PS2 mientras juegas (`body.playing`): se pausan todas sus animaciones CSS y el motor 3D solo dibuja el ícono grande (`.ps-big`,
+  a 30 cuadros). Las ventanitas `.ms-overlay` quedan fuera de la pausa: entran con animación y pausadas quedaban invisibles (la
+  letra "se abría en segundo plano"). Las pruebas de pantallas no lo ven porque terminan todas las animaciones antes de la captura.
+- Letra fuera de "Jugando a…": `musicActions` trae `lyrics` (con cualquier canción sonando, también sin la API), así sale en la
+  música de cada consola; PS3 tiene su fila en la columna Música, la 360 su `.sp-x`, y la PS2 (sin sección de música) el botón de
+  arriba (tecla L, R1 en el control).
 - PS2: el logo es una pieza 3D sólida (`logoDef` / `logoParts`: cara + una pared por cada píxel del contorno). No
   pongas una "cara de atrás" con el logo al derecho: desde atrás el canto se ve en espejo y no calza (salían líneas
   fantasma). Se usa siempre el frente y la pieza da media vuelta cuando está de canto.

@@ -68,6 +68,8 @@ const PANTALLAS = {
     'logro-nuevo': { pasos: [k('Enter'), espera(1300), texto('Logros'), espera(900), ['js', `window.mockNostalHub.__achievement('a13'), 1`], espera(2200)], ve: '.pa-cell' },
     ajustes: { pasos: [k('c')], ve: '.ps-cfg, [class*="cfg"]' },
     amigos: { pasos: [k('a')], ve: '[class*="fr"]' },
+    // La letra sin jugar (la PS2 no tiene sección de música: botón de arriba o tecla L)
+    'letra-menu': { pasos: [k('l'), espera(1200)], ve: '.ms-lyrics .ly-l.on' },
     // Con el mouse: abrir un juego, iniciarlo, volver al menú, Amigos y Configuración
     jugando: { pasos: [clic('.ps-cell[data-index="1"]'), espera(1300), texto('Iniciar')], ve: '.is-playing .ps-btn' },
     'vuelta-con-mouse': {

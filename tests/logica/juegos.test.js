@@ -96,3 +96,29 @@ test('Volver al menú: deja de esperar pero sigue contando; al cerrar no avisa d
   await new Promise((r) => setTimeout(r, 20));
   assert.deepEqual(avisos, [['otro', 'exited']], 'sin Volver al menú sí avisa');
 });
+
+test('juego pegado al cerrarse (Fortnite): sigue abierto sin ventana → se da por cerrado', async (t) => {
+  const avisos = [];
+  const l = new Launcher((id, reason) => avisos.push([id, reason]));
+  Object.assign(l, { pollMs: 5, ventanaCadaMs: 10, fantasmaMs: 60 });
+  let ventana = true;
+  l.programas = async () => new Set(['juegoclient.exe', 'otro.exe']); // el programa nunca se cierra
+  l.ventanas = async () => new Set(ventana ? ['juegoclient.exe'] : ['otro.exe']);
+  l.startedAt = Date.now() - 60 * 1000;
+  l.watchProcess({ id: 'juego' }, ['JuegoClient.exe'], 1000, 0, null, true);
+  t.after(() => l.stopWatching());
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(l.playingId(), 'juego', 'con ventana se juega');
+  ventana = false; // se cerró la ventana, el programa quedó pegado
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(l.playingId(), null, 'las horas dejan de contar');
+  assert.deepEqual(avisos, [['juego', 'exited']]);
+  // Si no se puede saber qué tiene ventana (PowerShell falla), sigue como antes
+  const l2 = new Launcher(() => {});
+  Object.assign(l2, { pollMs: 5, ventanaCadaMs: 10, fantasmaMs: 20, programas: async () => new Set(['juegoclient.exe']), ventanas: async () => null });
+  l2.startedAt = Date.now();
+  l2.watchProcess({ id: 'juego' }, ['JuegoClient.exe'], 1000, 0, null, true);
+  t.after(() => l2.stopWatching());
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(l2.playingId(), 'juego');
+});
